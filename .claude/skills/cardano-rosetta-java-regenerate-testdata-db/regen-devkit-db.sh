@@ -11,8 +11,7 @@
 #      writes to ./testData/devkit.db (assets-ext V2 schema).
 #   4. Runs the test-data-generator main, which submits transactions through the
 #      BlockFrost-compatible API on :8080 and walks the indexed data.
-#   5. Cleanly stops the indexer (so H2 flushes) and applies the genesis-block
-#      SQL workaround.
+#   5. Cleanly stops the indexer (so H2 flushes).
 #   6. Verifies the resulting devkit.db.mv.db has the new cip26_metadata and
 #      cip68_metadata tables.
 #
@@ -240,15 +239,7 @@ for _ in $(seq 1 30); do
 done
 INDEXER_PID=""
 
-# ---- step 6: apply genesis-block SQL workaround -----------------------------
-log "Applying genesis-block SQL workaround"
-java -cp "$H2_JAR" org.h2.tools.Shell \
-  -url "jdbc:h2:file:${REPO_ROOT}/testData/devkit.db" \
-  -user rosetta_db_admin -password "weakpwd#123_d" \
-  -sql "UPDATE block SET number = 0 WHERE number = -1; UPDATE transaction SET block = 0 WHERE block_hash = 'Genesis';" \
-  >"${LOG_DIR}/h2-patch.log" 2>&1
-
-# ---- step 7: verify ---------------------------------------------------------
+# ---- step 6: verify ---------------------------------------------------------
 log "Verifying schema"
 TABLES="$(java -cp "$H2_JAR" org.h2.tools.Shell \
   -url "jdbc:h2:file:${REPO_ROOT}/testData/devkit.db" \
