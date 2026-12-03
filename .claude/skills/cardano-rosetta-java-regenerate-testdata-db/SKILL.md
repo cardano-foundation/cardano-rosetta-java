@@ -41,7 +41,7 @@ If any are missing, stop and tell the user — do not try to install them withou
 .claude/skills/cardano-rosetta-java-regenerate-testdata-db/regen-devkit-db.sh
 ```
 
-The script handles everything: moves `~/.yaci-cli/local-clusters/` aside, starts yaci-cli with `topup_addresses` + `yaci_store_enabled=true`, waits for the BlockFrost API on `:8080` to index past the topup, builds rosetta with `mvn -pl test-data-generator,yaci-indexer -am install -DskipTests`, runs the indexer against the devnet (writes to `testData/devkit.db`), runs `TestDataGeneratorApp`, cleanly shuts the indexer, applies the genesis-block SQL workaround, and verifies `cip26_metadata` + `cip68_metadata` are present.
+The script handles everything: moves `~/.yaci-cli/local-clusters/` aside, starts yaci-cli with `topup_addresses` + `yaci_store_enabled=true`, waits for the BlockFrost API on `:8080` to index past the topup, builds rosetta with `mvn -pl test-data-generator,yaci-indexer -am install -DskipTests`, runs the indexer against the devnet (writes to `testData/devkit.db`), runs `TestDataGeneratorApp`, cleanly shuts the indexer, and verifies `cip26_metadata` + `cip68_metadata` are present.
 
 Wall-clock time: ~3 minutes. Run it in the background and monitor `build/regen-logs/*.log` for progress.
 
@@ -52,7 +52,6 @@ The script emits coloured `[regen HH:MM:SS]` log lines and exits non-zero on the
 - `build/regen-logs/yaci-cli.log` — node + yaci-store boot, topup transactions
 - `build/regen-logs/yaci-indexer.log` — rosetta yaci-indexer (most likely culprit)
 - `build/regen-logs/test-data-generator.log` — transaction-submission errors
-- `build/regen-logs/h2-patch.log` — H2 shell output for the genesis SQL workaround
 
 Common failure modes:
 
