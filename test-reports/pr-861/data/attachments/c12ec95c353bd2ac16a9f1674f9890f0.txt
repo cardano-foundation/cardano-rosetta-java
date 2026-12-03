@@ -1,0 +1,2 @@
+    assert currency is not None, f"Token {token['name']} not found at block {token['test_block']}"
+    assert metadata.get("logo") in (None, {}), (
