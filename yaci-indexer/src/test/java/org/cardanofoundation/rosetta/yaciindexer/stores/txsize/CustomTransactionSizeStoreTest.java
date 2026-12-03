@@ -1,5 +1,8 @@
 package org.cardanofoundation.rosetta.yaciindexer.stores.txsize;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import com.bloxbean.cardano.yaci.store.events.TransactionEvent;
@@ -59,6 +62,25 @@ class CustomTransactionSizeStoreTest {
     assertThat(captor.getValue())
             .extracting(TransactionSizeEntity::getTxHash)
             .containsExactlyInAnyOrder("txHash1", "txHash3");
+  }
+
+  @Test
+  void givenIssue574Tx_shouldStoreLedgerSize() throws IOException {
+    // preprod tx 9dd61bc7... (#574): 704 bytes on the wire, db-sync tx.size = 703
+    TransactionEvent transactionEvent = TestDataGenerator.newTransactionEvent();
+    try (InputStream in = getClass().getClassLoader().getResourceAsStream("tx-cbor/preprod-9dd61bc7.hex")) {
+      assertThat(in).isNotNull();
+      transactionEvent.getTransactions().get(0)
+              .setTxCbor(new String(in.readAllBytes(), StandardCharsets.UTF_8).trim());
+    }
+
+    customTransactionSizeStore.handleTransactionEvent(transactionEvent);
+
+    Mockito.verify(transactionSizeRepository).saveAll(captor.capture());
+    assertThat(captor.getValue())
+            .filteredOn(entity -> entity.getTxHash().equals("txHash1"))
+            .extracting(TransactionSizeEntity::getSize)
+            .containsExactly(703);
   }
 
 }
