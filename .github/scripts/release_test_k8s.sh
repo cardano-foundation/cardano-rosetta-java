@@ -122,7 +122,6 @@ reinstall_helm_release() {
 }
 
 release_helm() {
-  local postgres_version_ref=${POSTGRES_IMAGE#cardanofoundation/cardano-rosetta-java-postgres:}
   local chart storage_values
   local -a storage_args=() helm_args=()
   chart=$(mktemp -d "$RUNNER_TEMP/release-chart.XXXXXX") || return
@@ -145,7 +144,7 @@ release_helm() {
     --set-string global.indexerImage="$INDEXER_IMAGE" \
     --set-string global.cardanoNodeImage="$CARDANO_NODE_IMAGE" \
     --set-string global.mithrilImage="$MITHRIL_IMAGE" \
-    --set-string global.pgVersionTag="$postgres_version_ref" \
+    --set-string global.postgresImage="$POSTGRES_IMAGE" \
     --set-string global.db.existingSecret="$DB_SECRET_NAME" \
     "${storage_args[@]}" \
     --set-string rosetta-api.env.removeSpentUtxos=false \
