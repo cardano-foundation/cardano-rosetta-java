@@ -18,9 +18,12 @@ These values are shared across all subcharts via `global.*`.
 | `global.network` | `mainnet` | `NETWORK` | Blockchain network: `mainnet`, `preprod`, `preview` |
 | `global.protocolMagic` | `"764824073"` | `PROTOCOL_MAGIC` | Cardano protocol magic number (always a quoted string to prevent scientific notation) |
 | `global.releaseVersion` | `"3.0.0"` | `RELEASE_VERSION` | Docker image tag for API and indexer |
-| `global.cardanoNodeVersion` | `"11.1.3"` | `CARDANO_NODE_VERSION` | Cardano node image tag |
-| `global.pgVersionTag` | `REL_18_7` | `PG_VERSION_TAG` | PostgreSQL image tag |
-| `global.mithrilVersion` | `2642.0` | `MITHRIL_VERSION` | Mithril client image tag |
+| `global.cardanoNodeVersion` | `"11.1.3"` | `CARDANO_NODE_VERSION` | Cardano node version (image tag is `<version>_<revision>`) |
+| `global.cardanoNodeImageRevision` | `"1"` | `CARDANO_NODE_IMAGE_REVISION` | Cardano node image revision |
+| `global.pgVersionTag` | `REL_18_7` | `PG_VERSION_TAG` | PostgreSQL version (image tag is `<version>_<revision>`) |
+| `global.pgImageRevision` | `"1"` | `PG_IMAGE_REVISION` | PostgreSQL image revision |
+| `global.mithrilVersion` | `2642.0` | `MITHRIL_VERSION` | Mithril client version (image tag is `<version>_<revision>`) |
+| `global.mithrilImageRevision` | `"1"` | `MITHRIL_IMAGE_REVISION` | Mithril image revision |
 | `global.profile` | `mid` | — | Hardware profile: `entry`, `mid`, `advanced` |
 | `global.sync` | `true` | `SYNC` | Set `false` for offline (API-only) mode |
 | `global.offchainDataEnabled` | `true` | `OFFCHAIN_DATA_ENABLED` | Set `false` for on-chain data only: no CIP-26 sync or CIP-26 metadata, no Koios calls. Applied to both `rosetta-api` and `yaci-indexer` |

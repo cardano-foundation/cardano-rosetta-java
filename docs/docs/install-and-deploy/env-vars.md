@@ -41,6 +41,7 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `MITHRIL_SYNC`                                | Sync from Mithril snapshot                                            | true                                   | added in release 1.0.0  |
 | `PROTOCOL_MAGIC`                              | Cardano protocol magic                                                | 764824073                              | added in release 1.0.0  |
 | `PG_VERSION_TAG`                              | Postgres version tag for building from source                         | REL_18_7                               | added in release 1.2.9  |
+| `PG_IMAGE_REVISION`                           | Postgres image revision; image tag is `<PG_VERSION_TAG>_<revision>`   | 1                                      | added in release 3.0.0  |
 | `DB_NAME`                                     | Postgres database                                                     | rosetta-java                           | added in release 1.0.0  |
 | `DB_USER`                                     | Postgres admin user                                                   | rosetta_db_admin                       | added in release 1.0.0  |
 | `DB_SECRET`                                   | Postgres admin secret                                                 | weakpwd#123_d                          | added in release 1.0.0  |
@@ -51,6 +52,7 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `CARDANO_NODE_HOST`                           | Cardano node host                                                     | cardano-node                           | added in release 1.0.0  |
 | `CARDANO_NODE_PORT`                           | Cardano node port                                                     | 3001                                   | added in release 1.0.0  |
 | `CARDANO_NODE_VERSION`                        | Cardano node version                                                  | 11.1.3                                 | added in release 1.0.0  |
+| `CARDANO_NODE_IMAGE_REVISION`                 | Cardano node image revision; image tag is `<CARDANO_NODE_VERSION>_<revision>` | 1                                      | added in release 3.0.0  |
 | `CARDANO_NODE_SUBMIT_HOST`                    | Cardano node submit API host                                          | cardano-submit-api                     | added in release 1.0.0  |
 | `NODE_SUBMIT_API_PORT`                        | Cardano node submit API port                                          | 8090                                   | added in release 1.0.0  |
 | `CARDANO_NODE_DIR`                            | Cardano node base directory                                           | /node                                  | added in release 1.0.0  |
@@ -59,6 +61,7 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `CARDANO_CONFIG`                              | Cardano node config path (host side)                                  | ./config/node/mainnet                  | added in release 1.0.0  |
 | `CARDANO_CONFIG_CONTAINER_PATH`               | Cardano node config path inside container                             | /config                                | added in release 2.0.0  |
 | `MITHRIL_VERSION`                             | Mithril client version                                                | 2642.0                                        | added in release 1.2.9  |
+| `MITHRIL_IMAGE_REVISION`                      | Mithril image revision; image tag is `<MITHRIL_VERSION>_<revision>`   | 1                                      | added in release 3.0.0  |
 | `SNAPSHOT_DIGEST`                             | Mithril snapshot digest                                               | latest                                 | added in release 1.0.0  |
 | `AGGREGATOR_ENDPOINT`                         | Mithril aggregator endpoint (uses default if not set)                 | (empty)                                | added in release 1.0.0  |
 | `GENESIS_VERIFICATION_KEY`                    | Mithril genesis verification key (uses default if not set)            | (empty)                                | added in release 1.0.0  |
