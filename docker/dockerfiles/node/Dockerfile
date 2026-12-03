@@ -41,12 +41,14 @@ RUN bash -c "ghcup set ghc ${GHC_VERSION}"
 WORKDIR /usr/local/src
 
 # Install sodium
-# config.guess / config.sub come from the autotools-dev package that automake
-# pulls in (autogen.sh copies them into build-aux). No external download needed.
+# libsodium's autogen.sh downloads config.guess / config.sub from
+# git.savannah.gnu.org (curl without -f, so an error page can end up saved as
+# config.sub and break configure). DO_NOT_UPDATE_CONFIG_SCRIPTS=1 disables that
+# download and keeps the copies automake installs from autotools-dev.
 RUN git clone --branch master https://github.com/IntersectMBO/libsodium.git \
  && cd libsodium \
  && git checkout ${LIBSODIUM_VERSION} \
- && ./autogen.sh -b \
+ && DO_NOT_UPDATE_CONFIG_SCRIPTS=1 ./autogen.sh -b \
  && ./configure \
  && make \
  && make check \
