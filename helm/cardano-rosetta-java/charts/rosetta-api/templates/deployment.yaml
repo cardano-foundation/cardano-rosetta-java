@@ -65,7 +65,7 @@ spec:
             {{- toYaml .Values.global.initContainerResources | nindent 12 }}
 
         - name: copy-node-config
-          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s" .Values.global.cardanoNodeVersion) | quote }}
+          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s_%s" .Values.global.cardanoNodeVersion (toString .Values.global.cardanoNodeImageRevision)) | quote }}
           command: ["sh", "-c", "cp -a /config/{{ .Values.global.network }}/. /shared-config/"]
           volumeMounts:
             - name: node-config
