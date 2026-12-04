@@ -72,8 +72,9 @@ jobs:
             echo "Pre-release testing must run from $EXPECTED_REPOSITORY, not $GITHUB_REPOSITORY."
             exit 1
           fi
-          # 2.x and later, optionally a release candidate (3.0.0-rc1). 1.x
-          # releases predate this release-test automation.
+          # Accepted: any 2.x or later release, plain or a release candidate,
+          # e.g. 2.4.2, 3.0.0, 3.0.0-rc1, 4.0.0, 4.1.0-rc2. Rejected: 1.x (the
+          # 1.5.x line predates this automation) and other suffixes (-beta1).
           if [[ ! "$RELEASE_TAG" =~ ^([2-9]|[1-9][0-9]+)\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]; then
             echo "release_tag must identify a 2.x or later GitHub release, for example 2.4.0 or 3.0.0-rc1."
             exit 1

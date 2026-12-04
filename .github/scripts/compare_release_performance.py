@@ -342,6 +342,8 @@ def validate_documentation_name(name: str) -> str:
 
 
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+# Published results are stored under plain versions (2.1.0); the candidate
+# may also be a release candidate (3.0.0-rc1), compared as its base version.
 CANDIDATE_TAG = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-rc\d+)?$")
 
 
