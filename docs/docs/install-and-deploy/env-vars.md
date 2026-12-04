@@ -67,7 +67,7 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `GENESIS_VERIFICATION_KEY`                    | Mithril genesis verification key (uses default if not set)            | (empty)                                | added in release 1.0.0  |
 | `ANCILLARY_VERIFICATION_KEY`                  | Mithril ancillary verification key (uses default if not set)          | (empty)                                | added in release 1.2.9  |
 | `RELEASE_VERSION`                             | Docker image tag for API and Indexer images                           | 3.0.0                                  | added in release 2.0.0  |
-| `API_SPRING_PROFILES_ACTIVE`                  | API spring profile: `online`, `offline` or `h2`; add `mempool` to enable the mempool endpoints (e.g. `online,mempool`) | online                                 | added in release 1.0.0  |
+| `API_SPRING_PROFILES_ACTIVE`                  | API spring profile: `online`, `offline` or `h2` | online                                 | added in release 1.0.0  |
 | `API_PORT`                                    | Rosetta API exposed port                                              | 8082                                   | added in release 1.0.0  |
 | `TOPOLOGY_FILEPATH`                           | Topology file path                                                    | /config/topology.json                  | added in release 1.0.0  |
 | `GENESIS_SHELLEY_PATH`                        | Genesis file path                                                     | /config/shelley-genesis.json           | added in release 1.0.0  |
@@ -177,6 +177,6 @@ The following environment variables were available in previous versions but are 
 | `INDEXER_DOCKER_IMAGE_TAG` | Docker tag for Indexer image                               | main               | available in releases 1.0.0 - 1.4.x, replaced by `RELEASE_VERSION` in 2.0.0                   |
 | `ROSETTA_VERSION`     | Rosetta spec version (was incorrectly used for image tags)      | 1.4.13             | available in releases 1.0.0 - 1.4.x, removed in 2.0.0                                         |
 | `PRINT_EXCEPTION`     | Documented as printing stack traces in error responses; had no effect | true               | listed in releases 1.0.0 - 2.4.x without effect, removed in 3.0.0 |
-| `MEMPOOL_ENABLED`     | Documented as enabling mempool; had no effect. Add the `mempool` profile to `API_SPRING_PROFILES_ACTIVE` instead | false | listed in releases 1.0.0 - 2.4.x without effect, removed in 3.0.0 |
+| `MEMPOOL_ENABLED`     | Documented as enabling mempool; had no effect (mempool is not supported) | false | listed in releases 1.0.0 - 2.4.x without effect, removed in 3.0.0 |
 
 </div>
