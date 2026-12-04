@@ -67,7 +67,7 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `GENESIS_VERIFICATION_KEY`                    | Mithril genesis verification key (uses default if not set)            | (empty)                                | added in release 1.0.0  |
 | `ANCILLARY_VERIFICATION_KEY`                  | Mithril ancillary verification key (uses default if not set)          | (empty)                                | added in release 1.2.9  |
 | `RELEASE_VERSION`                             | Docker image tag for API and Indexer images                           | 3.0.0                                  | added in release 2.0.0  |
-| `API_SPRING_PROFILES_ACTIVE`                  | API spring profile                                                    | staging                                | added in release 1.0.0  |
+| `API_SPRING_PROFILES_ACTIVE`                  | API spring profile: `online`, `offline` or `h2`; add `mempool` to enable the mempool endpoints (e.g. `online,mempool`) | online                                 | added in release 1.0.0  |
 | `API_PORT`                                    | Rosetta API exposed port                                              | 8082                                   | added in release 1.0.0  |
 | `TOPOLOGY_FILEPATH`                           | Topology file path                                                    | /config/topology.json                  | added in release 1.0.0  |
 | `GENESIS_SHELLEY_PATH`                        | Genesis file path                                                     | /config/shelley-genesis.json           | added in release 1.0.0  |
