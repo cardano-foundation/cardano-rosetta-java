@@ -43,7 +43,7 @@ on:
           - kubernetes
           - docker-compose
       release_tag:
-        description: Existing non-draft 2.x GitHub release tag
+        description: Existing non-draft GitHub release tag, 2.x or later, plain or -rcN, for example 2.4.2, 3.0.0, 3.0.0-rc1 or 4.0.0
         required: true
         type: string
 
@@ -107,8 +107,10 @@ jobs:
             echo "target_source_sha must be a full Git commit SHA." >&2
             exit 1
           }
-          [[ "$IMAGE_TAG" =~ ^2\.[0-9]+\.[0-9]+(-pre-release)?$ ]] || {
-            echo "target_image_tag must identify a supported 2.x release image." >&2
+          # A release tag as accepted by release-test-resolve.yaml (2.x or later,
+          # plain or -rcN), plus -pre-release for a GitHub pre-release image.
+          [[ "$IMAGE_TAG" =~ ^([2-9]|[1-9][0-9]+)\.[0-9]+\.[0-9]+(-rc[0-9]+)?(-pre-release)?$ ]] || {
+            echo "target_image_tag must identify a supported 2.x or later release image." >&2
             exit 1
           }
           for image in \
@@ -138,8 +140,11 @@ jobs:
           RELEASE_TAG: ${{ inputs.baseline_tag || inputs.release_tag }}
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^2\.[0-9]+\.[0-9]+$ ]] || {
-            echo "release_tag must identify a 2.x GitHub release." >&2
+          # Accepted: any 2.x or later release, plain or a release candidate,
+          # e.g. 2.4.2, 3.0.0, 3.0.0-rc1, 4.0.0, 4.1.0-rc2. Rejected: 1.x (the
+          # 1.5.x line predates this automation) and other suffixes (-beta1).
+          [[ "$RELEASE_TAG" =~ ^([2-9]|[1-9][0-9]+)\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]] || {
+            echo "release_tag must identify a 2.x or later GitHub release." >&2
             exit 1
           }
           release=$(gh api "repos/cardano-foundation/cardano-rosetta-java/releases/tags/${RELEASE_TAG}")

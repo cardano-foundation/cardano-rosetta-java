@@ -342,11 +342,14 @@ def validate_documentation_name(name: str) -> str:
 
 
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+# Published results are stored under plain versions (2.1.0); the candidate
+# may also be a release candidate (3.0.0-rc1), compared as its base version.
+CANDIDATE_TAG = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-rc\d+)?$")
 
 
 def version_tuple(tag: str) -> tuple[int, int, int]:
     source_tag = tag.removesuffix("-pre-release")
-    match = SEMVER.fullmatch(source_tag)
+    match = CANDIDATE_TAG.fullmatch(source_tag)
     if match is None:
         raise ValueError(f"Expected a semantic release tag, found {tag}")
     return tuple(int(part) for part in match.groups())
@@ -365,7 +368,9 @@ def discover_baseline(
         if match is None or not path.is_file():
             continue
         version = tuple(int(part) for part in match.groups())
-        if version[0] == candidate_version[0] and version < candidate_version:
+        # Any earlier published release: the first release of a major version
+        # is compared with the last one of the previous major version.
+        if version < candidate_version:
             candidates.append((version, path.parents[1].name, path))
 
     if not candidates:
