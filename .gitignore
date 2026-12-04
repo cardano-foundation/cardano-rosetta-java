@@ -53,6 +53,9 @@ settings.xml
 !.env.docker-compose-profile-entry-level
 !.env.docker-compose-profile-mid-level
 
+# Allow Docker Compose profile configuration files
+!docker/.env.docker-profile-entry-level
+!docker/.env.docker-profile-mid-level
 !.claude/*
 .claude/settings.local.json
 
