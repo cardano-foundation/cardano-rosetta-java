@@ -62,6 +62,15 @@ resolve_published_image() {
   echo "Resolved published image: ${tagged_image}@${digest}"
 }
 
+# Component image tag = <version>_<revision>. Releases before the revision vars
+# (2.4.x and older) published the bare version, so fall back to it.
+get_component_image_tag() {
+  local version revision
+  version=$(get_release_env_value "$1") || return
+  revision=$(awk -F= -v key="$2" '$1 == key {print substr($0, index($0, "=") + 1)}' .env.docker-compose)
+  printf '%s' "${version}${revision:+_$revision}"
+}
+
 resolve_release_images() {
   local image_tag=$1
   resolve_published_image \
@@ -70,11 +79,11 @@ resolve_release_images() {
     cardanofoundation/cardano-rosetta-java-indexer "$image_tag" indexer_image
   resolve_published_image \
     cardanofoundation/cardano-rosetta-java-cardano-node \
-    "$(get_release_env_value CARDANO_NODE_VERSION)" cardano_node_image
+    "$(get_component_image_tag CARDANO_NODE_VERSION CARDANO_NODE_IMAGE_REVISION)" cardano_node_image
   resolve_published_image \
     cardanofoundation/cardano-rosetta-java-postgres \
-    "$(get_release_env_value PG_VERSION_TAG)" postgres_image
+    "$(get_component_image_tag PG_VERSION_TAG PG_IMAGE_REVISION)" postgres_image
   resolve_published_image \
     cardanofoundation/cardano-rosetta-java-mithril \
-    "$(get_release_env_value MITHRIL_VERSION)" mithril_image
+    "$(get_component_image_tag MITHRIL_VERSION MITHRIL_IMAGE_REVISION)" mithril_image
 }

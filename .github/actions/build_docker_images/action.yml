@@ -51,6 +51,17 @@ runs:
           PG_VAL="$(get_val "$PG_KEY")"
           MITHRIL_VAL="$(get_val "$MITHRIL_KEY")"
 
+          # Component image tag = <version>_<revision>, e.g. 11.1.3_1
+          for REV_KEY in CARDANO_NODE_IMAGE_REVISION PG_IMAGE_REVISION MITHRIL_IMAGE_REVISION; do
+            if [[ -z "$(get_val "$REV_KEY")" ]]; then
+              echo "ERROR: No value for $REV_KEY in .env.docker-compose"
+              exit 1
+            fi
+          done
+          NODE_VAL="${NODE_VAL:+${NODE_VAL}_$(get_val CARDANO_NODE_IMAGE_REVISION)}"
+          PG_VAL="${PG_VAL:+${PG_VAL}_$(get_val PG_IMAGE_REVISION)}"
+          MITHRIL_VAL="${MITHRIL_VAL:+${MITHRIL_VAL}_$(get_val MITHRIL_IMAGE_REVISION)}"
+
           if [[ -n "$NODE_VAL" ]]; then
             echo "node_version=$NODE_VAL" >> "$GITHUB_OUTPUT"
             echo "Found $NODE_KEY=$NODE_VAL"
