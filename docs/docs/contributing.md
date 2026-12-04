@@ -61,7 +61,7 @@ When contributing code, it helps to have discussed the rationale and (ideally) h
 
 - Build with _Maven_
 - Make sure **all** unit tests are successful
-- Make sure the [Postman collection](https://github.com/cardano-foundation/cardano-rosetta-java/blob/main/postmanTests/rosetta-java.postman_collection.json) and defined tests are successful
+- Make sure the [golden tests](https://github.com/cardano-foundation/cardano-rosetta-java/blob/main/tests/integration/README.md) are successful
 - Check the output of [PMD](https://pmd.github.io/) and [CPD](https://pmd.github.io/latest/pmd_userdocs_cpd.html) for any code quality issues with a priority higher than **4**
 
 ### Coding standards
@@ -69,6 +69,16 @@ When contributing code, it helps to have discussed the rationale and (ideally) h
 Make sure to follow the [Google style guide for Java](https://google.github.io/styleguide/javaguide.html) but more important check if the coding style you find is consistent and report or fix any inconsistencies by filing an issue or a pull request. Make sure to file a separate pull request.
 
 In general regarding code style, just take a look at the existing sources and make your code look like them.
+
+#### Git hooks
+
+The repository ships git hooks in `.githooks/`. Your first Maven build (any phase, e.g. `mvn validate`) enables them by setting `core.hooksPath` in the clone's git config. The step is skipped when the `CI` environment variable is set. To enable them without building:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+- `commit-msg` blocks commit messages that don't follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (`type(scope): description`, with `!` for breaking changes). Messages git generates, such as `Merge ...` and `Revert "..."`, are allowed.
 
 ### Creating a pull request
 

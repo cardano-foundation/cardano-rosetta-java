@@ -19,17 +19,21 @@ on:
         required: true
         type: string
       upgrade_api_image:
-        required: true
+        required: false
         type: string
+        default: ''
       upgrade_indexer_image:
-        required: true
+        required: false
         type: string
+        default: ''
       prerelease_tag:
         required: true
         type: string
       upgrade_from_tag:
-        required: true
+        # Empty for the first release of a major version: no upgrade test.
+        required: false
         type: string
+        default: ''
       source_sha:
         required: true
         type: string
@@ -51,7 +55,6 @@ env:
   INDEXER_IMAGE: ${{ inputs.candidate_indexer_image }}
   MITHRIL_IMAGE: ${{ inputs.candidate_mithril_image }}
   POSTGRES_IMAGE: ${{ inputs.candidate_postgres_image }}
-  TOKEN_REGISTRY_BASE_URL: http://zur2-s-d-100.colo2.cf-systems.internal:8080/api
   TOKEN_REGISTRY_ENABLED: "true"
   K8S_MIN_FREE_GIB: "1100"
   K8S_STORAGE_ROOT: /var/lib/rancher/k3s/storage
@@ -133,6 +136,7 @@ jobs:
           capture_release_machine "$K8S_STORAGE_ROOT" "Mainnet K8s" "$k3s_version"
 
   baseline:
+    if: inputs.upgrade_from_tag != ''
     needs: preflight
     uses: ./.github/workflows/release-test-mainnet-clean-resync.yaml
     with:
@@ -187,8 +191,9 @@ jobs:
           wait_for_k8s_target_live
 
   clean-resync:
-    # Recover only after a successful reinstall or a failure beyond the mutation boundary.
-    if: ${{ always() && !cancelled() && needs.preflight.result == 'success' && (needs.upgrade.result == 'success' || (needs.upgrade.result == 'failure' && needs.upgrade.outputs.mutation_started == 'true')) }}
+    # Without an upgrade baseline (first release of a major version), run directly after preflight.
+    # Otherwise recover only after a successful reinstall or a failure beyond the mutation boundary.
+    if: ${{ always() && !cancelled() && needs.preflight.result == 'success' && (needs.upgrade.result == 'success' || (needs.upgrade.result == 'failure' && needs.upgrade.outputs.mutation_started == 'true') || (needs.upgrade.result == 'skipped' && inputs.upgrade_from_tag == '')) }}
     needs:
       - preflight
       - upgrade
@@ -251,7 +256,7 @@ jobs:
           retention-days: 30
 
   cleanup:
-    if: ${{ always() && needs.baseline.result != 'skipped' }}
+    if: ${{ always() && (needs.baseline.result != 'skipped' || needs['clean-resync'].result != 'skipped') }}
     needs: [baseline, upgrade, clean-resync, performance]
     runs-on: [mainnet-server-colo2]
     timeout-minutes: 15

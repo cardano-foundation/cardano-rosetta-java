@@ -27,6 +27,7 @@ git clone https://github.com/cardano-foundation/cardano-rosetta-java.git
 ```
 2. Use the provided environment files or modify them if necessary:
    - The default configuration is in `.env.docker-compose`
+   - If your policy forbids data that does not come from the Cardano chain, set `OFFCHAIN_DATA_ENABLED=false` there (see [On-chain only mode](../advanced-configuration/token-metadata#on-chain-only-mode))
    - Choose a hardware profile from the available options (see [Hardware Profiles](./hardware-profiles) for details):
 
 ```bash
@@ -178,26 +179,21 @@ docker compose --env-file .env.IntegrationTest \
 ```
 
   </TabItem>
-  <TabItem value="cli" label="Using CLI">
+  <TabItem value="golden" label="Golden Tests">
+
+Run the golden tests, which compare API responses with the stored examples in
+`tests/integration/golden_examples` and validate them against the OpenAPI schema
+(requires [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-# Install newman (Node version 14+ needed)
-npm install -g newman
-
-# Run tests
-newman run ./postmanTests/rosetta-java.postman_collection.json \
-  -e ./postmanTests/Rosetta-java-env.postman_environment.json -r cli
+cd tests/integration
+uv run test_golden_examples.py \
+  -u http://localhost:8082 \
+  --network-id devkit \
+  --openapi ../../api/src/main/resources/rosetta-specifications-1.4.15/api.yaml
 ```
 
-  </TabItem>
-  <TabItem value="postman" label="Using Postman">
-
-1. Install [Postman](https://www.postman.com)
-2. Import the collection:
-   - `./postmanTests/rosetta-java.postman_collection.json`
-3. Import the environment:
-   - `./postmanTests/Rosetta-java-env.postman_environment.json`
-4. Run the collection
+See `tests/integration/README.md` for more options.
 
   </TabItem>
 </Tabs>

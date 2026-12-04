@@ -21,7 +21,7 @@ spec:
 
       containers:
         - name: postgresql
-          image: "cardanofoundation/cardano-rosetta-java-postgres:{{ .Values.global.pgVersionTag }}"
+          image: {{ .Values.global.postgresImage | default (printf "cardanofoundation/cardano-rosetta-java-postgres:%s_%s" .Values.global.pgVersionTag (toString .Values.global.pgImageRevision)) | quote }}
           env:
             - name: DB_USER
               value: {{ .Values.global.db.user | quote }}

@@ -22,7 +22,7 @@ spec:
       {{- if .Values.global.mithril.enabled }}
       initContainers:
         - name: mithril-download
-          image: {{ .Values.global.mithrilImage | default (printf "cardanofoundation/cardano-rosetta-java-mithril:%s" .Values.global.mithrilVersion) | quote }}
+          image: {{ .Values.global.mithrilImage | default (printf "cardanofoundation/cardano-rosetta-java-mithril:%s_%s" .Values.global.mithrilVersion (toString .Values.global.mithrilImageRevision)) | quote }}
           command:
             - sh
             - -c
@@ -57,7 +57,7 @@ spec:
 
       containers:
         - name: cardano-node
-          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s" .Values.global.cardanoNodeVersion) | quote }}
+          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s_%s" .Values.global.cardanoNodeVersion (toString .Values.global.cardanoNodeImageRevision)) | quote }}
           command: ["/sbin/entrypoint.sh", "cardano-node"]
           env:
             - name: CARDANO_NODE_SOCKET_PATH
@@ -181,7 +181,7 @@ spec:
             {{- toYaml .Values.global.initContainerResources | nindent 12 }}
 
         - name: cardano-submit-api
-          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s" .Values.global.cardanoNodeVersion) | quote }}
+          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s_%s" .Values.global.cardanoNodeVersion (toString .Values.global.cardanoNodeImageRevision)) | quote }}
           command: ["/sbin/entrypoint.sh", "cardano-submit-api"]
           env:
             - name: NETWORK
