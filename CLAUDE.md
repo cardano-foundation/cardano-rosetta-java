@@ -117,7 +117,7 @@ Each package contains:
 
 ### Configuration Management
 - Main config: `application.yaml`
-- Environment profiles: `application-{profile}.yaml` (h2, offline, online, staging, test)
+- Environment profiles: `application-{profile}.yaml` (h2, offline, online, test)
 - Spring profiles control database backend and operational mode
 - Environment variables documented in README.md and Docker configs
 

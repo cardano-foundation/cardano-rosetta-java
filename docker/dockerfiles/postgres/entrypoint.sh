@@ -81,10 +81,10 @@ configure_postgres() {
         done
         echo ""
         echo "Most likely, you are missing a hardware profile in your environment configuration."
-        echo "Make sure to pass an additional --env-file parameter when running the container."
+        echo "Make sure to pass a hardware profile as an additional --env-file."
         echo ""
-        echo "Example Docker run command for an 'entry_level' hardware profile:"
-        echo "docker run --env-file ./docker/.env.dockerfile --env-file ./docker/.env.docker-profile-mid-level -p 8082:8082 --shm-size=4g -d cardanofoundation/cardano-rosetta-java:latest"
+        echo "Example Docker Compose command with the 'mid-level' hardware profile:"
+        echo "docker compose --env-file .env.docker-compose --env-file .env.docker-compose-profile-mid-level up -d"
         echo ""
         exit 1
     fi

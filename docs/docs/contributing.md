@@ -61,7 +61,7 @@ When contributing code, it helps to have discussed the rationale and (ideally) h
 
 - Build with _Maven_
 - Make sure **all** unit tests are successful
-- Make sure the [Postman collection](https://github.com/cardano-foundation/cardano-rosetta-java/blob/main/postmanTests/rosetta-java.postman_collection.json) and defined tests are successful
+- Make sure the [golden tests](https://github.com/cardano-foundation/cardano-rosetta-java/blob/main/tests/integration/README.md) are successful
 - Check the output of [PMD](https://pmd.github.io/) and [CPD](https://pmd.github.io/latest/pmd_userdocs_cpd.html) for any code quality issues with a priority higher than **4**
 
 ### Coding standards

@@ -67,9 +67,8 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `GENESIS_VERIFICATION_KEY`                    | Mithril genesis verification key (uses default if not set)            | (empty)                                | added in release 1.0.0  |
 | `ANCILLARY_VERIFICATION_KEY`                  | Mithril ancillary verification key (uses default if not set)          | (empty)                                | added in release 1.2.9  |
 | `RELEASE_VERSION`                             | Docker image tag for API and Indexer images                           | 3.0.0                                  | added in release 2.0.0  |
-| `API_SPRING_PROFILES_ACTIVE`                  | API spring profile                                                    | staging                                | added in release 1.0.0  |
+| `API_SPRING_PROFILES_ACTIVE`                  | API spring profile: `online`, `offline` or `h2` | online                                 | added in release 1.0.0  |
 | `API_PORT`                                    | Rosetta API exposed port                                              | 8082                                   | added in release 1.0.0  |
-| `PRINT_EXCEPTION`                             | Print stack traces in error responses                                 | true                                   | added in release 1.0.0  |
 | `TOPOLOGY_FILEPATH`                           | Topology file path                                                    | /config/topology.json                  | added in release 1.0.0  |
 | `GENESIS_SHELLEY_PATH`                        | Genesis file path                                                     | /config/shelley-genesis.json           | added in release 1.0.0  |
 | `GENESIS_BYRON_PATH`                          | Genesis file path                                                     | /config/byron-genesis.json             | added in release 1.0.0  |
@@ -86,7 +85,6 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `INDEX_FAILED_RETRY_DELAY_MINUTES`            | Delay before retrying `FAILED -> APPLYING`                            | 5                                      | added in release 2.3.0  |
 | `INDEX_QUERY_TIMEOUT_SECONDS`                 | JDBC statement timeout per `CREATE/DROP INDEX CONCURRENTLY`           | 21600                                  | added in release 2.3.0  |
 | `YACI_SPRING_PROFILES`                        | Yaci indexer spring profile (postgres, n2c-socket)                    | postgres,n2c-socket                    | added in release 1.0.0  |
-| `MEMPOOL_ENABLED`                             | Enable mempool functionality                                          | false                                  | added in release 1.0.0  |
 | `DEVKIT_ENABLED`                              | Devkit enabled                                                        | false                                  | added in release 1.0.0  |
 | `DEVKIT_URL`                                  | Devkit URL                                                            | yaci-cli                               | added in release 1.0.0  |
 | `DEVKIT_PORT`                                 | Devkit port                                                           | 3333                                   | added in release 1.0.0  |
@@ -178,5 +176,7 @@ The following environment variables were available in previous versions but are 
 | `API_DOCKER_IMAGE_TAG`| Docker tag for API image                                        | main               | available in releases 1.0.0 - 1.4.x, replaced by `RELEASE_VERSION` in 2.0.0                   |
 | `INDEXER_DOCKER_IMAGE_TAG` | Docker tag for Indexer image                               | main               | available in releases 1.0.0 - 1.4.x, replaced by `RELEASE_VERSION` in 2.0.0                   |
 | `ROSETTA_VERSION`     | Rosetta spec version (was incorrectly used for image tags)      | 1.4.13             | available in releases 1.0.0 - 1.4.x, removed in 2.0.0                                         |
+| `PRINT_EXCEPTION`     | Documented as printing stack traces in error responses; had no effect | true               | listed in releases 1.0.0 - 2.4.x without effect, removed in 3.0.0 |
+| `MEMPOOL_ENABLED`     | Documented as enabling mempool; had no effect (mempool is not supported) | false | listed in releases 1.0.0 - 2.4.x without effect, removed in 3.0.0 |
 
 </div>
