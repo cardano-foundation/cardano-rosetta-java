@@ -43,7 +43,7 @@ on:
           - kubernetes
           - docker-compose
       release_tag:
-        description: Existing non-draft 2.x or later GitHub release tag
+        description: Existing non-draft GitHub release tag, 2.x or later, plain or -rcN, for example 2.4.2, 3.0.0, 3.0.0-rc1 or 4.0.0
         required: true
         type: string
 

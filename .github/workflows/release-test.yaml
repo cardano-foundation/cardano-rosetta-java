@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: GitHub release tag, for example 2.4.0 or 3.0.0-rc1
+        description: GitHub release tag, 2.x or later, plain or -rcN, for example 2.4.2, 3.0.0, 3.0.0-rc1 or 4.0.0
         required: true
         type: string
 
