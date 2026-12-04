@@ -19,17 +19,21 @@ on:
         required: true
         type: string
       upgrade_api_image:
-        required: true
+        required: false
         type: string
+        default: ''
       upgrade_indexer_image:
-        required: true
+        required: false
         type: string
+        default: ''
       prerelease_tag:
         required: true
         type: string
       upgrade_from_tag:
-        required: true
+        # Empty for the first release of a major version: no upgrade test.
+        required: false
         type: string
+        default: ''
       source_sha:
         required: true
         type: string
@@ -134,6 +138,7 @@ jobs:
           capture_release_machine "$DATA_ROOT" "Mainnet Compose" "Docker Compose $compose_version"
 
   baseline:
+    if: inputs.upgrade_from_tag != ''
     needs: preflight
     uses: ./.github/workflows/release-test-mainnet-clean-resync.yaml
     with:
@@ -186,8 +191,9 @@ jobs:
           wait_for_compose_target_live
 
   clean-resync:
-    # Recover only after a successful upgrade or a failure beyond the mutation boundary.
-    if: ${{ always() && !cancelled() && needs.preflight.result == 'success' && (needs.upgrade.result == 'success' || (needs.upgrade.result == 'failure' && needs.upgrade.outputs.mutation_started == 'true')) }}
+    # Without an upgrade baseline (first release of a major version), run directly after preflight.
+    # Otherwise recover only after a successful upgrade or a failure beyond the mutation boundary.
+    if: ${{ always() && !cancelled() && needs.preflight.result == 'success' && (needs.upgrade.result == 'success' || (needs.upgrade.result == 'failure' && needs.upgrade.outputs.mutation_started == 'true') || (needs.upgrade.result == 'skipped' && inputs.upgrade_from_tag == '')) }}
     needs:
       - preflight
       - upgrade
@@ -253,7 +259,7 @@ jobs:
           retention-days: 30
 
   cleanup:
-    if: ${{ always() && needs.baseline.result != 'skipped' }}
+    if: ${{ always() && (needs.baseline.result != 'skipped' || needs['clean-resync'].result != 'skipped') }}
     needs: [baseline, upgrade, clean-resync, performance]
     runs-on: [rosetta-server-colo2]
     timeout-minutes: 15

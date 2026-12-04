@@ -3,7 +3,8 @@ name: Mainnet Docker Compose
 run-name: Mainnet Docker Compose - ${{ inputs.release_tag }}
 
 # Standalone entry point for the Mainnet Docker Compose step of release
-# testing. The step clean-syncs the previous stable release, tests the upgrade,
+# testing. The step clean-syncs the previous stable release of the same major
+# version and tests the upgrade (skipped for the first release of a major version),
 # clean-syncs the candidate and generates performance evidence, so it resets
 # the deployment data before the upgrade and before the candidate sync. The
 # called workflow owns the host identity, path and artifact safety checks.
@@ -16,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: GitHub release tag, for example 2.4.0
+        description: GitHub release tag, for example 2.4.0 or 3.0.0-rc1
         required: true
         type: string
 

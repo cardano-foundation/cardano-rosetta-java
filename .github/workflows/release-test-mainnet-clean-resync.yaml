@@ -43,7 +43,7 @@ on:
           - kubernetes
           - docker-compose
       release_tag:
-        description: Existing non-draft 2.x GitHub release tag
+        description: Existing non-draft 2.x or later GitHub release tag
         required: true
         type: string
 
@@ -107,8 +107,8 @@ jobs:
             echo "target_source_sha must be a full Git commit SHA." >&2
             exit 1
           }
-          [[ "$IMAGE_TAG" =~ ^2\.[0-9]+\.[0-9]+(-pre-release)?$ ]] || {
-            echo "target_image_tag must identify a supported 2.x release image." >&2
+          [[ "$IMAGE_TAG" =~ ^([2-9]|[1-9][0-9]+)\.[0-9]+\.[0-9]+(-rc[0-9]+)?(-pre-release)?$ ]] || {
+            echo "target_image_tag must identify a supported 2.x or later release image." >&2
             exit 1
           }
           for image in \
@@ -138,8 +138,8 @@ jobs:
           RELEASE_TAG: ${{ inputs.baseline_tag || inputs.release_tag }}
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^2\.[0-9]+\.[0-9]+$ ]] || {
-            echo "release_tag must identify a 2.x GitHub release." >&2
+          [[ "$RELEASE_TAG" =~ ^([2-9]|[1-9][0-9]+)\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]] || {
+            echo "release_tag must identify a 2.x or later GitHub release." >&2
             exit 1
           }
           release=$(gh api "repos/cardano-foundation/cardano-rosetta-java/releases/tags/${RELEASE_TAG}")
