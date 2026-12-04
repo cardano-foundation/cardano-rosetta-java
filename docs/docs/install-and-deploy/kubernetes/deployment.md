@@ -293,7 +293,6 @@ kubectl delete pvc --all -n cardano
 
 - [ ] **Rotate DB password** — never use the default. Use `openssl rand -base64 32`.
 - [ ] **Restrict API access** — use a LoadBalancer security group or Ingress with allowlisted IPs.
-- [ ] **Disable debug endpoints** — ensure `PRINT_EXCEPTION=false` in production.
 - [ ] **Secrets management** — use Sealed Secrets or Vault instead of `--set global.db.password`.
 - [ ] **Network Policy** — restrict pod-to-pod traffic.
 - [ ] **Token Registry** — review `rosetta-api.env.tokenRegistryEnabled`. Metadata enrichment is served from the indexer's DB (no API-side outbound needed); the indexer itself does periodic outbound CIP-26 sync from the GitHub registry.
