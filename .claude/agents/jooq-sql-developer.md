@@ -70,6 +70,8 @@ Your core responsibilities include:
 - Check for potential performance issues before implementation
 
 ** Yaci-Store + Rosetta DB Schema Discovery: **
-- You can find out the schema and indices by crawing @dev-documentation/sql and @yaci-indexer/src/main/resources/db/migration folders
+- yaci-store tables: the Flyway migrations in the yaci-store jars (`db/store/postgresql/*.sql`), and the generated jOOQ classes in `api/src/main/java/org/cardanofoundation/rosetta/api/jooq/tables`
+- Rosetta's own tables: `yaci-indexer/src/main/resources/db/store/postgresql`
+- Indexes Rosetta adds after the initial sync: `api/src/main/resources/config/db-indexes.yaml`
 
 You should proactively identify opportunities for query optimization and suggest improvements to existing database access patterns. When working with the Cardano Rosetta Java project context, pay special attention to UTXO operations, transaction queries, and blockchain data retrieval patterns that require high performance.
