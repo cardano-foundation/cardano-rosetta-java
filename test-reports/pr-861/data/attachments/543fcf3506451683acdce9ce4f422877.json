@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "url": "http://localhost:8082/block/transaction",
+  "body": {
+    "network_identifier": {
+      "blockchain": "cardano",
+      "network": "preprod"
+    },
+    "block_identifier": {
+      "index": 5500255
+    },
+    "transaction_identifier": {
+      "hash": "ec6620a0f2f602d7d96afc6da8a993a11f357bfb4b96ee9ea96ab2ec3afd09e2"
+    }
+  }
+}

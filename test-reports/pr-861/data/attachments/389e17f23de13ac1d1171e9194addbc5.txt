@@ -1,0 +1,6 @@
+    assert currency is not None, f"444 token {token['name']} not found at block {token['test_block']}"
+    assert metadata.get("ticker") is None, "A 444 datum without a ticker must not get one"
+        assert logo in (None, {}), "Logo must be absent when TOKEN_REGISTRY_LOGO_FETCH is disabled"
+    assert isinstance(logo, dict), f"The image of 444 token {token['name']} must be served as its logo"
+    assert logo.get("format") == token["logo_format"]
+    assert logo.get("value") == token["logo_value"]
