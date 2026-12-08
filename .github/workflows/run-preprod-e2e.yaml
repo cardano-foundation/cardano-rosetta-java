@@ -1,6 +1,6 @@
 name: Preprod E2E
 
-run-name: Preprod E2E - ${{ inputs.release_tag }}
+run-name: Preprod E2E - ${{ inputs.release_tag }}${{ inputs.reuse_data && ' (reused data)' || '' }}
 
 # Standalone entry point for the Preprod E2E step of release testing, so a
 # failed or interrupted step can be repeated without repeating the Mainnet
@@ -17,6 +17,11 @@ on:
         description: GitHub release tag, for example 2.4.0
         required: true
         type: string
+      reuse_data:
+        description: Keep the existing release-test data and skip the clean resync (refused unless it reached LIVE with the same images)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -40,3 +45,4 @@ jobs:
       candidate_postgres_image: ${{ needs.resolve.outputs.postgres_image }}
       prerelease_tag: ${{ needs.resolve.outputs.prerelease_tag }}
       source_sha: ${{ needs.resolve.outputs.source_sha }}
+      reuse_data: ${{ inputs.reuse_data }}
