@@ -81,8 +81,8 @@ class TokenQueryServiceTest {
     }
 
     @Nested
-    @DisplayName("Single-subject merge semantics")
-    class SingleSubjectMergeTests {
+    @DisplayName("CIP-26 / CIP-68 merge")
+    class MergeTests {
 
         @Test
         @DisplayName("Should return identity fields with default decimals=0 when no CIP-26/CIP-68 row exists")
@@ -185,6 +185,28 @@ class TokenQueryServiceTest {
         }
 
         @Test
+        @DisplayName("CIP-68 row with null version (allowed since assets-ext V0_1700_2) should not fail")
+        void cip68NullVersionShouldNotFail() {
+            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of());
+
+            Cip68Metadata cip68 = Cip68Metadata.builder()
+                    .policyId(POLICY_ID).assetName(CIP68_REF_NFT_ASSET).slot(500L).label(333)
+                    .name("CIP68 Name").decimals(2L).version(null).build();
+            when(tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(anyCollection(), any()))
+                    .thenReturn(List.of(cip68));
+
+            TokenRegistryCurrencyData result = querySingle(POLICY_ID, CIP68_FT_ASSET);
+
+            assertThat(result.getDecimals()).isEqualTo(2);
+            assertThat(result.getVersion()).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("Decimals resolution")
+    class DecimalsTests {
+
+        @Test
         @DisplayName("Should default decimals to 0 when CIP-26 has null decimals and no CIP-68 data")
         void shouldDefaultDecimalsToZeroWhenBothStandardsLackIt() {
             Cip26Metadata cip26 = cip26Metadata()
@@ -239,23 +261,6 @@ class TokenQueryServiceTest {
 
             assertThat(result.getDecimals()).isEqualTo(6);
             assertThat(result.getName()).isEqualTo("CIP68 Name");
-        }
-
-        @Test
-        @DisplayName("CIP-68 row with null version (allowed since assets-ext V0_1700_2) should not fail")
-        void cip68NullVersionShouldNotFail() {
-            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of());
-
-            Cip68Metadata cip68 = Cip68Metadata.builder()
-                    .policyId(POLICY_ID).assetName(CIP68_REF_NFT_ASSET).slot(500L).label(333)
-                    .name("CIP68 Name").decimals(2L).version(null).build();
-            when(tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(anyCollection(), any()))
-                    .thenReturn(List.of(cip68));
-
-            TokenRegistryCurrencyData result = querySingle(POLICY_ID, CIP68_FT_ASSET);
-
-            assertThat(result.getDecimals()).isEqualTo(2);
-            assertThat(result.getVersion()).isNull();
         }
     }
 
@@ -426,20 +431,6 @@ class TokenQueryServiceTest {
             verify(tokenMetadataRepository).findLatestCip68ByConcatenatedKeys(captor.capture(), any());
             assertThat(captor.getValue()).containsExactly(POLICY_ID + CIP68_REF_NFT_ASSET);
         }
-
-        @Test
-        @DisplayName("Should convert rich fungible prefix 001bc280 to reference NFT prefix 000643b0")
-        void shouldConvertRichFungibleToReferencePrefix() {
-            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of());
-            when(tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(anyCollection(), any())).thenReturn(List.of());
-
-            querySingle(POLICY_ID, CIP68_RFT_ASSET);
-
-            @SuppressWarnings("unchecked")
-            ArgumentCaptor<Collection<String>> captor = ArgumentCaptor.forClass(Collection.class);
-            verify(tokenMetadataRepository).findLatestCip68ByConcatenatedKeys(captor.capture(), any());
-            assertThat(captor.getValue()).containsExactly(POLICY_ID + CIP68_REF_NFT_ASSET);
-        }
     }
 
     @Nested
@@ -477,11 +468,25 @@ class TokenQueryServiceTest {
             verify(tokenMetadataRepository).findLatestCip68ByConcatenatedKeys(captor.capture(), any());
             assertThat(captor.getValue()).containsExactly(POLICY_ID + "000643b0" + hexName);
         }
+
+        @Test
+        @DisplayName("Should convert rich fungible prefix 001bc280 to reference NFT prefix 000643b0")
+        void shouldConvertRichFungibleToReferencePrefix() {
+            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of());
+            when(tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(anyCollection(), any())).thenReturn(List.of());
+
+            querySingle(POLICY_ID, CIP68_RFT_ASSET);
+
+            @SuppressWarnings("unchecked")
+            ArgumentCaptor<Collection<String>> captor = ArgumentCaptor.forClass(Collection.class);
+            verify(tokenMetadataRepository).findLatestCip68ByConcatenatedKeys(captor.capture(), any());
+            assertThat(captor.getValue()).containsExactly(POLICY_ID + CIP68_REF_NFT_ASSET);
+        }
     }
 
     @Nested
-    @DisplayName("Logo handling")
-    class LogoTests {
+    @DisplayName("Logo exposure (TOKEN_REGISTRY_LOGO_FETCH)")
+    class LogoExposureTests {
 
         @Test
         @DisplayName("Should not include logo when logoEnabled is false")
@@ -512,6 +517,64 @@ class TokenQueryServiceTest {
             assertThat(result.getLogo().getFormat()).isEqualTo(TokenRegistryCurrencyData.LogoFormat.BASE64);
             assertThat(result.getLogo().getValue()).isEqualTo("iVBORw0KGgo=");
         }
+
+        @Test
+        @DisplayName("CIP-68 logo should override CIP-26 logo when both exist")
+        void cip68LogoShouldOverrideCip26Logo() {
+            ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", true);
+
+            Cip26Metadata cip26 = cip26Metadata()
+                    .subject(CIP68_SUBJECT).name("Token").description("Desc").logo("base64data").build();
+            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of(cip26));
+
+            Cip68Metadata cip68 = Cip68Metadata.builder()
+                    .policyId(POLICY_ID).assetName(CIP68_REF_NFT_ASSET).slot(500L).label(333)
+                    .name("Token").description("Desc").logo("ipfs://Override").build();
+            when(tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(anyCollection(), any()))
+                    .thenReturn(List.of(cip68));
+
+            TokenRegistryCurrencyData result = querySingle(POLICY_ID, CIP68_FT_ASSET);
+
+            assertThat(result.getLogo().getFormat()).isEqualTo(TokenRegistryCurrencyData.LogoFormat.URL);
+            assertThat(result.getLogo().getValue()).isEqualTo("ipfs://Override");
+        }
+
+        @Test
+        @DisplayName("Should not include CIP-68 logo when logoEnabled is false even if data exists")
+        void shouldNotIncludeCip68LogoWhenDisabled() {
+            ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", false);
+
+            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of());
+
+            Cip68Metadata cip68 = Cip68Metadata.builder()
+                    .policyId(POLICY_ID).assetName(CIP68_REF_NFT_ASSET).slot(500L).label(333)
+                    .name("Token").description("Desc").logo("ipfs://QmHash").build();
+            when(tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(anyCollection(), any()))
+                    .thenReturn(List.of(cip68));
+
+            TokenRegistryCurrencyData result = querySingle(POLICY_ID, CIP68_FT_ASSET);
+
+            assertThat(result.getLogo()).isNull();
+        }
+
+        @Test
+        @DisplayName("Should handle null logo in CIP-26 gracefully")
+        void shouldHandleNullCip26Logo() {
+            ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", true);
+
+            Cip26Metadata cip26 = cip26Metadata()
+                    .subject(SUBJECT).name("Token").description("Desc").logo(null).build();
+            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of(cip26));
+
+            TokenRegistryCurrencyData result = querySingle(POLICY_ID, ASSET_HEX);
+
+            assertThat(result.getLogo()).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("Logo format detection and validation")
+    class LogoFormatTests {
 
         @Test
         @DisplayName("Should detect ipfs:// scheme as URL format for CIP-68")
@@ -604,59 +667,6 @@ class TokenQueryServiceTest {
             TokenRegistryCurrencyData result = querySingle(POLICY_ID, CIP68_FT_ASSET);
 
             assertThat(result.getLogo().getFormat()).isEqualTo(TokenRegistryCurrencyData.LogoFormat.BASE64);
-        }
-
-        @Test
-        @DisplayName("CIP-68 logo should override CIP-26 logo when both exist")
-        void cip68LogoShouldOverrideCip26Logo() {
-            ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", true);
-
-            Cip26Metadata cip26 = cip26Metadata()
-                    .subject(CIP68_SUBJECT).name("Token").description("Desc").logo("base64data").build();
-            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of(cip26));
-
-            Cip68Metadata cip68 = Cip68Metadata.builder()
-                    .policyId(POLICY_ID).assetName(CIP68_REF_NFT_ASSET).slot(500L).label(333)
-                    .name("Token").description("Desc").logo("ipfs://Override").build();
-            when(tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(anyCollection(), any()))
-                    .thenReturn(List.of(cip68));
-
-            TokenRegistryCurrencyData result = querySingle(POLICY_ID, CIP68_FT_ASSET);
-
-            assertThat(result.getLogo().getFormat()).isEqualTo(TokenRegistryCurrencyData.LogoFormat.URL);
-            assertThat(result.getLogo().getValue()).isEqualTo("ipfs://Override");
-        }
-
-        @Test
-        @DisplayName("Should not include CIP-68 logo when logoEnabled is false even if data exists")
-        void shouldNotIncludeCip68LogoWhenDisabled() {
-            ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", false);
-
-            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of());
-
-            Cip68Metadata cip68 = Cip68Metadata.builder()
-                    .policyId(POLICY_ID).assetName(CIP68_REF_NFT_ASSET).slot(500L).label(333)
-                    .name("Token").description("Desc").logo("ipfs://QmHash").build();
-            when(tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(anyCollection(), any()))
-                    .thenReturn(List.of(cip68));
-
-            TokenRegistryCurrencyData result = querySingle(POLICY_ID, CIP68_FT_ASSET);
-
-            assertThat(result.getLogo()).isNull();
-        }
-
-        @Test
-        @DisplayName("Should handle null logo in CIP-26 gracefully")
-        void shouldHandleNullCip26Logo() {
-            ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", true);
-
-            Cip26Metadata cip26 = cip26Metadata()
-                    .subject(SUBJECT).name("Token").description("Desc").logo(null).build();
-            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of(cip26));
-
-            TokenRegistryCurrencyData result = querySingle(POLICY_ID, ASSET_HEX);
-
-            assertThat(result.getLogo()).isNull();
         }
 
         @ParameterizedTest
@@ -756,37 +766,6 @@ class TokenQueryServiceTest {
         void shouldReturnEmptyMapWhenEmpty() {
             assertThat(tokenQueryService.queryMetadataBatch(List.of())).isEmpty();
             verifyNoInteractions(tokenMetadataRepository);
-        }
-
-        @Test
-        @DisplayName("Should expose logo from CIP-26 row when logoEnabled is true")
-        void shouldExposeLogoWhenEnabled() {
-            ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", true);
-
-            AssetFingerprint fp = AssetFingerprint.of(POLICY_ID, ASSET_HEX);
-            Cip26Metadata e1 = cip26Metadata()
-                    .subject(SUBJECT).name("T").description("D").logo("iVBORw0KGgo=").build();
-            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of(e1));
-
-            Map<AssetFingerprint, TokenRegistryCurrencyData> result = tokenQueryService.queryMetadataBatch(List.of(fp));
-
-            assertThat(result.get(fp).getLogo()).isNotNull();
-            assertThat(result.get(fp).getLogo().getValue()).isEqualTo("iVBORw0KGgo=");
-        }
-
-        @Test
-        @DisplayName("Should not expose logo when logoEnabled is false even when present in DB")
-        void shouldNotExposeLogoWhenDisabled() {
-            ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", false);
-
-            AssetFingerprint fp = AssetFingerprint.of(POLICY_ID, ASSET_HEX);
-            Cip26Metadata e1 = cip26Metadata()
-                    .subject(SUBJECT).name("T").description("D").logo("iVBORw0KGgo=").build();
-            when(tokenMetadataRepository.findCip26BySubjects(anyList(), any())).thenReturn(List.of(e1));
-
-            Map<AssetFingerprint, TokenRegistryCurrencyData> result = tokenQueryService.queryMetadataBatch(List.of(fp));
-
-            assertThat(result.get(fp).getLogo()).isNull();
         }
 
         @Test

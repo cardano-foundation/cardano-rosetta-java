@@ -14,6 +14,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import org.cardanofoundation.rosetta.api.IntegrationTest;
@@ -71,112 +73,140 @@ class TokenQueryServiceImplIntTest extends IntegrationTest {
     return HexFormat.of().formatHex(name.getBytes());
   }
 
-  @Test
-  void fixtureContainsReferenceNftDatumsForBothTokens() {
-    List<Cip68Metadata> rows = cip68MetadataRepository.findLatestByConcatenatedKeys(List.of(
-        policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME),
-        policyId + REFERENCE_NFT_PREFIX + hex(CIP68_RFT_NAME)));
+  @Nested
+  @DisplayName("devkit fixture")
+  class FixtureTests {
 
-    assertThat(rows).extracting(Cip68Metadata::getLabel).containsExactlyInAnyOrder(333, 444);
+    @Test
+    @DisplayName("Contains the reference NFT datums of the 333 and 444 tokens")
+    void fixtureContainsReferenceNftDatumsForBothTokens() {
+      List<Cip68Metadata> rows = cip68MetadataRepository.findLatestByConcatenatedKeys(List.of(
+          policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME),
+          policyId + REFERENCE_NFT_PREFIX + hex(CIP68_RFT_NAME)));
+
+      assertThat(rows).extracting(Cip68Metadata::getLabel).containsExactlyInAnyOrder(333, 444);
+    }
   }
 
-  @Test
-  void resolvesFungibleToken333FromItsReferenceNft() {
-    AssetFingerprint ft = AssetFingerprint.of(policyId, FT_PREFIX + hex(CIP68_FT_NAME));
+  @Nested
+  @DisplayName("CIP-68 metadata resolution (token registry enabled, logo fetch on)")
+  class Cip68ResolutionTests {
 
-    TokenRegistryCurrencyData data = tokenQueryService.queryMetadataBatch(List.of(ft)).get(ft);
+    @Test
+    @DisplayName("Resolves a 333 fungible token from its reference NFT")
+    void resolvesFungibleToken333FromItsReferenceNft() {
+      AssetFingerprint ft = AssetFingerprint.of(policyId, FT_PREFIX + hex(CIP68_FT_NAME));
 
-    assertThat(data.getDecimals()).isEqualTo(CIP68_FT_DECIMALS);
-    assertThat(data.getName()).isEqualTo(CIP68_FT_NAME);
-    assertThat(data.getTicker()).isEqualTo(CIP68_FT_TICKER);
-    assertThat(data.getDescription()).isEqualTo(CIP68_FT_DESCRIPTION);
-    assertThat(data.getUrl()).isEqualTo(CIP68_FT_URL);
-    assertThat(data.getLogo()).isNotNull();
-    assertThat(data.getLogo().getValue()).isEqualTo(CIP68_FT_LOGO);
-    assertThat(data.getLogo().getFormat()).isEqualTo(TokenRegistryCurrencyData.LogoFormat.URL);
+      TokenRegistryCurrencyData data = tokenQueryService.queryMetadataBatch(List.of(ft)).get(ft);
+
+      assertThat(data.getDecimals()).isEqualTo(CIP68_FT_DECIMALS);
+      assertThat(data.getName()).isEqualTo(CIP68_FT_NAME);
+      assertThat(data.getTicker()).isEqualTo(CIP68_FT_TICKER);
+      assertThat(data.getDescription()).isEqualTo(CIP68_FT_DESCRIPTION);
+      assertThat(data.getUrl()).isEqualTo(CIP68_FT_URL);
+      assertThat(data.getLogo()).isNotNull();
+      assertThat(data.getLogo().getValue()).isEqualTo(CIP68_FT_LOGO);
+      assertThat(data.getLogo().getFormat()).isEqualTo(TokenRegistryCurrencyData.LogoFormat.URL);
+    }
+
+    @Test
+    @DisplayName("Resolves a 444 rich fungible token and serves its image as the logo")
+    void resolvesRichFungibleToken444WithImageAsLogo() {
+      AssetFingerprint rft = AssetFingerprint.of(policyId, RFT_PREFIX + hex(CIP68_RFT_NAME));
+
+      TokenRegistryCurrencyData data = tokenQueryService.queryMetadataBatch(List.of(rft)).get(rft);
+
+      assertThat(data.getDecimals()).isEqualTo(CIP68_RFT_DECIMALS);
+      assertThat(data.getName()).isEqualTo(CIP68_RFT_NAME);
+      assertThat(data.getDescription()).isEqualTo(CIP68_RFT_DESCRIPTION);
+      assertThat(data.getLogo()).isNotNull();
+      assertThat(data.getLogo().getValue()).isEqualTo(CIP68_RFT_IMAGE);
+      assertThat(data.getLogo().getFormat()).isEqualTo(TokenRegistryCurrencyData.LogoFormat.URL);
+    }
+
+    @Test
+    @DisplayName("Resolves both tokens in one batch and defaults an unknown token to 0 decimals")
+    void resolvesBothTokensInOneBatchAndDefaultsUnknownTokenToZeroDecimals() {
+      AssetFingerprint ft = AssetFingerprint.of(policyId, FT_PREFIX + hex(CIP68_FT_NAME));
+      AssetFingerprint rft = AssetFingerprint.of(policyId, RFT_PREFIX + hex(CIP68_RFT_NAME));
+      AssetFingerprint unknown = AssetFingerprint.of(policyId, FT_PREFIX + hex("NotMinted"));
+
+      Map<AssetFingerprint, TokenRegistryCurrencyData> result =
+          tokenQueryService.queryMetadataBatch(List.of(ft, rft, unknown));
+
+      assertThat(result.get(ft).getDecimals()).isEqualTo(CIP68_FT_DECIMALS);
+      assertThat(result.get(rft).getDecimals()).isEqualTo(CIP68_RFT_DECIMALS);
+      assertThat(result.get(unknown).getDecimals()).isZero();
+      assertThat(result.get(unknown).getName()).isNull();
+    }
   }
 
-  @Test
-  void resolvesRichFungibleToken444WithImageAsLogo() {
-    AssetFingerprint rft = AssetFingerprint.of(policyId, RFT_PREFIX + hex(CIP68_RFT_NAME));
+  @Nested
+  @DisplayName("Token registry disabled (TOKEN_REGISTRY_ENABLED=false)")
+  class TokenRegistryDisabledTests {
 
-    TokenRegistryCurrencyData data = tokenQueryService.queryMetadataBatch(List.of(rft)).get(rft);
+    @Test
+    @DisplayName("Serves only decimals")
+    void servesOnlyDecimalsWhenTokenRegistryIsDisabled() {
+      ReflectionTestUtils.setField(tokenQueryService, "tokenRegistryEnabled", false);
+      AssetFingerprint ft = AssetFingerprint.of(policyId, FT_PREFIX + hex(CIP68_FT_NAME));
 
-    assertThat(data.getDecimals()).isEqualTo(CIP68_RFT_DECIMALS);
-    assertThat(data.getName()).isEqualTo(CIP68_RFT_NAME);
-    assertThat(data.getDescription()).isEqualTo(CIP68_RFT_DESCRIPTION);
-    assertThat(data.getLogo()).isNotNull();
-    assertThat(data.getLogo().getValue()).isEqualTo(CIP68_RFT_IMAGE);
-    assertThat(data.getLogo().getFormat()).isEqualTo(TokenRegistryCurrencyData.LogoFormat.URL);
+      TokenRegistryCurrencyData data = tokenQueryService.queryMetadataBatch(List.of(ft)).get(ft);
+
+      assertThat(data.getDecimals()).isEqualTo(CIP68_FT_DECIMALS);
+      assertThat(data.getName()).isNull();
+      assertThat(data.getLogo()).isNull();
+    }
   }
 
-  @Test
-  void resolvesBothTokensInOneBatchAndDefaultsUnknownTokenToZeroDecimals() {
-    AssetFingerprint ft = AssetFingerprint.of(policyId, FT_PREFIX + hex(CIP68_FT_NAME));
-    AssetFingerprint rft = AssetFingerprint.of(policyId, RFT_PREFIX + hex(CIP68_RFT_NAME));
-    AssetFingerprint unknown = AssetFingerprint.of(policyId, FT_PREFIX + hex("NotMinted"));
+  @Nested
+  @DisplayName("TokenMetadataRepository column projection")
+  class ProjectedQueryTests {
 
-    Map<AssetFingerprint, TokenRegistryCurrencyData> result =
-        tokenQueryService.queryMetadataBatch(List.of(ft, rft, unknown));
+    @Test
+    @DisplayName("Returns the same latest CIP-68 rows as the yaci-store repository")
+    void projectedCip68QueryReturnsTheSameLatestRowsAsYaciStore() {
+      List<String> keys = List.of(
+          policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME),
+          policyId + REFERENCE_NFT_PREFIX + hex(CIP68_RFT_NAME),
+          policyId + REFERENCE_NFT_PREFIX + hex("NotMinted"));
 
-    assertThat(result.get(ft).getDecimals()).isEqualTo(CIP68_FT_DECIMALS);
-    assertThat(result.get(rft).getDecimals()).isEqualTo(CIP68_RFT_DECIMALS);
-    assertThat(result.get(unknown).getDecimals()).isZero();
-    assertThat(result.get(unknown).getName()).isNull();
-  }
+      List<Cip68Metadata> expected = cip68MetadataRepository.findLatestByConcatenatedKeys(keys);
+      List<Cip68Metadata> actual =
+          tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(keys, TokenMetadataFields.DETAILS_AND_LOGO);
 
-  @Test
-  void projectedCip68QueryReturnsTheSameLatestRowsAsYaciStore() {
-    List<String> keys = List.of(
-        policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME),
-        policyId + REFERENCE_NFT_PREFIX + hex(CIP68_RFT_NAME),
-        policyId + REFERENCE_NFT_PREFIX + hex("NotMinted"));
+      assertThat(actual)
+          .usingRecursiveFieldByFieldElementComparatorOnFields(
+              "policyId", "assetName", "decimals", "name", "description", "ticker", "url", "version", "logo", "image")
+          .containsExactlyInAnyOrderElementsOf(expected);
+    }
 
-    List<Cip68Metadata> expected = cip68MetadataRepository.findLatestByConcatenatedKeys(keys);
-    List<Cip68Metadata> actual =
-        tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(keys, TokenMetadataFields.DETAILS_AND_LOGO);
+    @Test
+    @DisplayName("DECIMALS reads no other column")
+    void decimalsOnlyQueryLeavesEveryOtherColumnUnread() {
+      List<Cip68Metadata> rows = tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(
+          List.of(policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME)), TokenMetadataFields.DECIMALS);
 
-    assertThat(actual)
-        .usingRecursiveFieldByFieldElementComparatorOnFields(
-            "policyId", "assetName", "decimals", "name", "description", "ticker", "url", "version", "logo", "image")
-        .containsExactlyInAnyOrderElementsOf(expected);
-  }
+      assertThat(rows).singleElement().satisfies(row -> {
+        assertThat(row.getDecimals()).isEqualTo((long) CIP68_FT_DECIMALS);
+        assertThat(row.getName()).isNull();
+        assertThat(row.getLogo()).isNull();
+        assertThat(row.getImage()).isNull();
+        assertThat(row.getDatum()).isNull();
+      });
+    }
 
-  @Test
-  void decimalsOnlyQueryLeavesEveryOtherColumnUnread() {
-    List<Cip68Metadata> rows = tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(
-        List.of(policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME)), TokenMetadataFields.DECIMALS);
+    @Test
+    @DisplayName("DETAILS reads neither logo nor image")
+    void detailsQueryLeavesLogoAndImageUnread() {
+      List<Cip68Metadata> rows = tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(
+          List.of(policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME)), TokenMetadataFields.DETAILS);
 
-    assertThat(rows).singleElement().satisfies(row -> {
-      assertThat(row.getDecimals()).isEqualTo((long) CIP68_FT_DECIMALS);
-      assertThat(row.getName()).isNull();
-      assertThat(row.getLogo()).isNull();
-      assertThat(row.getImage()).isNull();
-      assertThat(row.getDatum()).isNull();
-    });
-  }
-
-  @Test
-  void detailsQueryLeavesLogoAndImageUnread() {
-    List<Cip68Metadata> rows = tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(
-        List.of(policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME)), TokenMetadataFields.DETAILS);
-
-    assertThat(rows).singleElement().satisfies(row -> {
-      assertThat(row.getName()).isEqualTo(CIP68_FT_NAME);
-      assertThat(row.getLogo()).isNull();
-      assertThat(row.getImage()).isNull();
-    });
-  }
-
-  @Test
-  void servesOnlyDecimalsWhenTokenRegistryIsDisabled() {
-    ReflectionTestUtils.setField(tokenQueryService, "tokenRegistryEnabled", false);
-    AssetFingerprint ft = AssetFingerprint.of(policyId, FT_PREFIX + hex(CIP68_FT_NAME));
-
-    TokenRegistryCurrencyData data = tokenQueryService.queryMetadataBatch(List.of(ft)).get(ft);
-
-    assertThat(data.getDecimals()).isEqualTo(CIP68_FT_DECIMALS);
-    assertThat(data.getName()).isNull();
-    assertThat(data.getLogo()).isNull();
+      assertThat(rows).singleElement().satisfies(row -> {
+        assertThat(row.getName()).isEqualTo(CIP68_FT_NAME);
+        assertThat(row.getLogo()).isNull();
+        assertThat(row.getImage()).isNull();
+      });
+    }
   }
 }
