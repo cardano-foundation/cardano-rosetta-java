@@ -7,8 +7,9 @@ import java.util.Map;
 import com.bloxbean.cardano.client.account.Account;
 import com.bloxbean.cardano.client.common.model.Networks;
 import com.bloxbean.cardano.client.exception.CborSerializationException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.test.context.TestConstructor;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import org.junit.jupiter.api.AfterEach;
@@ -32,23 +33,23 @@ import static org.cardanofoundation.rosetta.testgenerator.common.TestConstants.*
  * assets-ext from the tokens minted by the test-data-generator's Step4_Cip68Transactions).
  * <p>
  * Uses the real {@link TokenQueryServiceImpl}: the integration test context replaces the
- * {@code TokenQueryService} with a mock ({@code TestConfig}), so the real bean is injected by name.
+ * {@code TokenQueryService} with a mock ({@code TestConfig}), so the real bean is injected by name
+ * ({@code @Qualifier} is copied to the Lombok constructor by {@code lombok.config}).
  */
+@RequiredArgsConstructor
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class TokenQueryServiceImplIntTest extends IntegrationTest {
 
   private static final String REFERENCE_NFT_PREFIX = "000643b0";
   private static final String FT_PREFIX = "0014df10";   // 333
   private static final String RFT_PREFIX = "001bc280";  // 444
 
-  @Autowired
   @Qualifier("tokenQueryServiceImpl")
-  private TokenQueryServiceImpl tokenQueryService;
+  private final TokenQueryServiceImpl tokenQueryService;
 
-  @Autowired
-  private Cip68MetadataRepository cip68MetadataRepository;
+  private final Cip68MetadataRepository cip68MetadataRepository;
 
-  @Autowired
-  private TokenMetadataRepository tokenMetadataRepository;
+  private final TokenMetadataRepository tokenMetadataRepository;
 
   private String policyId;
 
