@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 
 import org.cardanofoundation.rosetta.api.IntegrationTest;
 import org.cardanofoundation.rosetta.api.common.model.AssetFingerprint;
+import org.cardanofoundation.rosetta.api.common.model.TokenMetadataFields;
+import org.cardanofoundation.rosetta.api.common.model.repository.TokenMetadataRepository;
 import org.cardanofoundation.rosetta.api.common.model.TokenRegistryCurrencyData;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.model.Cip68Metadata;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.repository.Cip68MetadataRepository;
@@ -45,17 +47,22 @@ class TokenQueryServiceImplIntTest extends IntegrationTest {
   @Autowired
   private Cip68MetadataRepository cip68MetadataRepository;
 
+  @Autowired
+  private TokenMetadataRepository tokenMetadataRepository;
+
   private String policyId;
 
   @BeforeEach
   void setUp() throws CborSerializationException {
     policyId = Step4_Cip68Transactions.cip68PolicyScript(
         new Account(Networks.testnet(), SENDER_1_MNEMONIC)).getPolicyId();
+    ReflectionTestUtils.setField(tokenQueryService, "tokenRegistryEnabled", true);
     ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", true);
   }
 
   @AfterEach
   void tearDown() {
+    ReflectionTestUtils.setField(tokenQueryService, "tokenRegistryEnabled", false);
     ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", false);
   }
 
@@ -115,5 +122,60 @@ class TokenQueryServiceImplIntTest extends IntegrationTest {
     assertThat(result.get(rft).getDecimals()).isEqualTo(CIP68_RFT_DECIMALS);
     assertThat(result.get(unknown).getDecimals()).isZero();
     assertThat(result.get(unknown).getName()).isNull();
+  }
+
+  @Test
+  void projectedCip68QueryReturnsTheSameLatestRowsAsYaciStore() {
+    List<String> keys = List.of(
+        policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME),
+        policyId + REFERENCE_NFT_PREFIX + hex(CIP68_RFT_NAME),
+        policyId + REFERENCE_NFT_PREFIX + hex("NotMinted"));
+
+    List<Cip68Metadata> expected = cip68MetadataRepository.findLatestByConcatenatedKeys(keys);
+    List<Cip68Metadata> actual =
+        tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(keys, TokenMetadataFields.DETAILS_AND_LOGO);
+
+    assertThat(actual)
+        .usingRecursiveFieldByFieldElementComparatorOnFields(
+            "policyId", "assetName", "decimals", "name", "description", "ticker", "url", "version", "logo", "image")
+        .containsExactlyInAnyOrderElementsOf(expected);
+  }
+
+  @Test
+  void decimalsOnlyQueryLeavesEveryOtherColumnUnread() {
+    List<Cip68Metadata> rows = tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(
+        List.of(policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME)), TokenMetadataFields.DECIMALS);
+
+    assertThat(rows).singleElement().satisfies(row -> {
+      assertThat(row.getDecimals()).isEqualTo((long) CIP68_FT_DECIMALS);
+      assertThat(row.getName()).isNull();
+      assertThat(row.getLogo()).isNull();
+      assertThat(row.getImage()).isNull();
+      assertThat(row.getDatum()).isNull();
+    });
+  }
+
+  @Test
+  void detailsQueryLeavesLogoAndImageUnread() {
+    List<Cip68Metadata> rows = tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(
+        List.of(policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME)), TokenMetadataFields.DETAILS);
+
+    assertThat(rows).singleElement().satisfies(row -> {
+      assertThat(row.getName()).isEqualTo(CIP68_FT_NAME);
+      assertThat(row.getLogo()).isNull();
+      assertThat(row.getImage()).isNull();
+    });
+  }
+
+  @Test
+  void servesOnlyDecimalsWhenTokenRegistryIsDisabled() {
+    ReflectionTestUtils.setField(tokenQueryService, "tokenRegistryEnabled", false);
+    AssetFingerprint ft = AssetFingerprint.of(policyId, FT_PREFIX + hex(CIP68_FT_NAME));
+
+    TokenRegistryCurrencyData data = tokenQueryService.queryMetadataBatch(List.of(ft)).get(ft);
+
+    assertThat(data.getDecimals()).isEqualTo(CIP68_FT_DECIMALS);
+    assertThat(data.getName()).isNull();
+    assertThat(data.getLogo()).isNull();
   }
 }
