@@ -103,6 +103,6 @@ public class EraRecord extends UpdatableRecordImpl<EraRecord> {
         setStartSlot(startSlot);
         setBlock(block);
         setBlockHash(blockHash);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

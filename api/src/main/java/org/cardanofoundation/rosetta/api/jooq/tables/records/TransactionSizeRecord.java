@@ -88,6 +88,6 @@ public class TransactionSizeRecord extends UpdatableRecordImpl<TransactionSizeRe
         setTxHash(txHash);
         setBlockNumber(blockNumber);
         setSize(size);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

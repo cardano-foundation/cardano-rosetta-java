@@ -104,17 +104,31 @@ public class AddressRecord extends UpdatableRecordImpl<AddressRecord> {
     }
 
     /**
+     * Setter for <code>public.address.slot</code>.
+     */
+    public void setSlot(Long value) {
+        set(6, value);
+    }
+
+    /**
+     * Getter for <code>public.address.slot</code>.
+     */
+    public Long getSlot() {
+        return (Long) get(6);
+    }
+
+    /**
      * Setter for <code>public.address.update_datetime</code>.
      */
     public void setUpdateDatetime(LocalDateTime value) {
-        set(6, value);
+        set(7, value);
     }
 
     /**
      * Getter for <code>public.address.update_datetime</code>.
      */
     public LocalDateTime getUpdateDatetime() {
-        return (LocalDateTime) get(6);
+        return (LocalDateTime) get(7);
     }
 
     // -------------------------------------------------------------------------
@@ -140,7 +154,7 @@ public class AddressRecord extends UpdatableRecordImpl<AddressRecord> {
     /**
      * Create a detached, initialised AddressRecord
      */
-    public AddressRecord(Long id, String address, String addrFull, String paymentCredential, String stakeAddress, String stakeCredential, LocalDateTime updateDatetime) {
+    public AddressRecord(Long id, String address, String addrFull, String paymentCredential, String stakeAddress, String stakeCredential, Long slot, LocalDateTime updateDatetime) {
         super(Address.ADDRESS);
 
         setId(id);
@@ -149,7 +163,8 @@ public class AddressRecord extends UpdatableRecordImpl<AddressRecord> {
         setPaymentCredential(paymentCredential);
         setStakeAddress(stakeAddress);
         setStakeCredential(stakeCredential);
+        setSlot(slot);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

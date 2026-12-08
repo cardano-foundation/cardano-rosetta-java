@@ -135,6 +135,6 @@ public class ErrorRecord extends UpdatableRecordImpl<ErrorRecord> {
         setReason(reason);
         setDetails(details);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

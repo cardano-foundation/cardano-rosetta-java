@@ -22,13 +22,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -130,7 +131,7 @@ public class Withdrawal extends TableImpl<WithdrawalRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_WITHDRAWAL_ADDRESS, Indexes.IDX_WITHDRAWAL_SLOT, Indexes.IDX_WITHDRAWAL_TX_HASH);
+        return Arrays.asList(Indexes.IDX_WITHDRAWAL_EPOCH, Indexes.IDX_WITHDRAWAL_SLOT);
     }
 
     @Override
@@ -182,7 +183,7 @@ public class Withdrawal extends TableImpl<WithdrawalRecord> {
      */
     @Override
     public Withdrawal where(Condition condition) {
-        return new Withdrawal(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Withdrawal(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -249,7 +250,7 @@ public class Withdrawal extends TableImpl<WithdrawalRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Withdrawal whereExists(Select<?> select) {
+    public Withdrawal whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -257,7 +258,7 @@ public class Withdrawal extends TableImpl<WithdrawalRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Withdrawal whereNotExists(Select<?> select) {
+    public Withdrawal whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

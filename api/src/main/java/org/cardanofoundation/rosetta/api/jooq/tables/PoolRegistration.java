@@ -4,7 +4,6 @@
 package org.cardanofoundation.rosetta.api.jooq.tables;
 
 
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -24,13 +23,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -67,6 +67,11 @@ public class PoolRegistration extends TableImpl<PoolRegistrationRecord> {
     public final TableField<PoolRegistrationRecord, Integer> CERT_INDEX = createField(DSL.name("cert_index"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
+     * The column <code>public.pool_registration.tx_index</code>.
+     */
+    public final TableField<PoolRegistrationRecord, Integer> TX_INDEX = createField(DSL.name("tx_index"), SQLDataType.INTEGER.nullable(false), this, "");
+
+    /**
      * The column <code>public.pool_registration.pool_id</code>.
      */
     public final TableField<PoolRegistrationRecord, String> POOL_ID = createField(DSL.name("pool_id"), SQLDataType.VARCHAR(56), this, "");
@@ -89,7 +94,17 @@ public class PoolRegistration extends TableImpl<PoolRegistrationRecord> {
     /**
      * The column <code>public.pool_registration.margin</code>.
      */
-    public final TableField<PoolRegistrationRecord, BigDecimal> MARGIN = createField(DSL.name("margin"), SQLDataType.NUMERIC(10, 8), this, "");
+    public final TableField<PoolRegistrationRecord, Double> MARGIN = createField(DSL.name("margin"), SQLDataType.DOUBLE, this, "");
+
+    /**
+     * The column <code>public.pool_registration.margin_numerator</code>.
+     */
+    public final TableField<PoolRegistrationRecord, BigInteger> MARGIN_NUMERATOR = createField(DSL.name("margin_numerator"), SQLDataType.DECIMAL_INTEGER(20), this, "");
+
+    /**
+     * The column <code>public.pool_registration.margin_denominator</code>.
+     */
+    public final TableField<PoolRegistrationRecord, BigInteger> MARGIN_DENOMINATOR = createField(DSL.name("margin_denominator"), SQLDataType.DECIMAL_INTEGER(20), this, "");
 
     /**
      * The column <code>public.pool_registration.reward_account</code>.
@@ -234,7 +249,7 @@ public class PoolRegistration extends TableImpl<PoolRegistrationRecord> {
      */
     @Override
     public PoolRegistration where(Condition condition) {
-        return new PoolRegistration(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new PoolRegistration(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -301,7 +316,7 @@ public class PoolRegistration extends TableImpl<PoolRegistrationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public PoolRegistration whereExists(Select<?> select) {
+    public PoolRegistration whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -309,7 +324,7 @@ public class PoolRegistration extends TableImpl<PoolRegistrationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public PoolRegistration whereNotExists(Select<?> select) {
+    public PoolRegistration whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

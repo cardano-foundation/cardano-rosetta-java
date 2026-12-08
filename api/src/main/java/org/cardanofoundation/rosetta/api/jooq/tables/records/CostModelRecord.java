@@ -136,6 +136,6 @@ public class CostModelRecord extends UpdatableRecordImpl<CostModelRecord> {
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

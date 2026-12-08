@@ -165,6 +165,6 @@ public class Cursor_Record extends UpdatableRecordImpl<Cursor_Record> {
         setPrevBlockHash(prevBlockHash);
         setCreateDatetime(createDatetime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

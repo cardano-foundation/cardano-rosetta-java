@@ -4,7 +4,6 @@
 package org.cardanofoundation.rosetta.api.jooq.tables.records;
 
 
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 
@@ -51,227 +50,269 @@ public class PoolRegistrationRecord extends UpdatableRecordImpl<PoolRegistration
     }
 
     /**
+     * Setter for <code>public.pool_registration.tx_index</code>.
+     */
+    public void setTxIndex(Integer value) {
+        set(2, value);
+    }
+
+    /**
+     * Getter for <code>public.pool_registration.tx_index</code>.
+     */
+    public Integer getTxIndex() {
+        return (Integer) get(2);
+    }
+
+    /**
      * Setter for <code>public.pool_registration.pool_id</code>.
      */
     public void setPoolId(String value) {
-        set(2, value);
+        set(3, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.pool_id</code>.
      */
     public String getPoolId() {
-        return (String) get(2);
+        return (String) get(3);
     }
 
     /**
      * Setter for <code>public.pool_registration.vrf_key</code>.
      */
     public void setVrfKey(String value) {
-        set(3, value);
+        set(4, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.vrf_key</code>.
      */
     public String getVrfKey() {
-        return (String) get(3);
+        return (String) get(4);
     }
 
     /**
      * Setter for <code>public.pool_registration.pledge</code>.
      */
     public void setPledge(BigInteger value) {
-        set(4, value);
+        set(5, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.pledge</code>.
      */
     public BigInteger getPledge() {
-        return (BigInteger) get(4);
+        return (BigInteger) get(5);
     }
 
     /**
      * Setter for <code>public.pool_registration.cost</code>.
      */
     public void setCost(BigInteger value) {
-        set(5, value);
+        set(6, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.cost</code>.
      */
     public BigInteger getCost() {
-        return (BigInteger) get(5);
+        return (BigInteger) get(6);
     }
 
     /**
      * Setter for <code>public.pool_registration.margin</code>.
      */
-    public void setMargin(BigDecimal value) {
-        set(6, value);
+    public void setMargin(Double value) {
+        set(7, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.margin</code>.
      */
-    public BigDecimal getMargin() {
-        return (BigDecimal) get(6);
+    public Double getMargin() {
+        return (Double) get(7);
+    }
+
+    /**
+     * Setter for <code>public.pool_registration.margin_numerator</code>.
+     */
+    public void setMarginNumerator(BigInteger value) {
+        set(8, value);
+    }
+
+    /**
+     * Getter for <code>public.pool_registration.margin_numerator</code>.
+     */
+    public BigInteger getMarginNumerator() {
+        return (BigInteger) get(8);
+    }
+
+    /**
+     * Setter for <code>public.pool_registration.margin_denominator</code>.
+     */
+    public void setMarginDenominator(BigInteger value) {
+        set(9, value);
+    }
+
+    /**
+     * Getter for <code>public.pool_registration.margin_denominator</code>.
+     */
+    public BigInteger getMarginDenominator() {
+        return (BigInteger) get(9);
     }
 
     /**
      * Setter for <code>public.pool_registration.reward_account</code>.
      */
     public void setRewardAccount(String value) {
-        set(7, value);
+        set(10, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.reward_account</code>.
      */
     public String getRewardAccount() {
-        return (String) get(7);
+        return (String) get(10);
     }
 
     /**
      * Setter for <code>public.pool_registration.pool_owners</code>.
      */
     public void setPoolOwners(JSONB value) {
-        set(8, value);
+        set(11, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.pool_owners</code>.
      */
     public JSONB getPoolOwners() {
-        return (JSONB) get(8);
+        return (JSONB) get(11);
     }
 
     /**
      * Setter for <code>public.pool_registration.relays</code>.
      */
     public void setRelays(JSONB value) {
-        set(9, value);
+        set(12, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.relays</code>.
      */
     public JSONB getRelays() {
-        return (JSONB) get(9);
+        return (JSONB) get(12);
     }
 
     /**
      * Setter for <code>public.pool_registration.metadata_url</code>.
      */
     public void setMetadataUrl(String value) {
-        set(10, value);
+        set(13, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.metadata_url</code>.
      */
     public String getMetadataUrl() {
-        return (String) get(10);
+        return (String) get(13);
     }
 
     /**
      * Setter for <code>public.pool_registration.metadata_hash</code>.
      */
     public void setMetadataHash(String value) {
-        set(11, value);
+        set(14, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.metadata_hash</code>.
      */
     public String getMetadataHash() {
-        return (String) get(11);
+        return (String) get(14);
     }
 
     /**
      * Setter for <code>public.pool_registration.epoch</code>.
      */
     public void setEpoch(Integer value) {
-        set(12, value);
+        set(15, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.epoch</code>.
      */
     public Integer getEpoch() {
-        return (Integer) get(12);
+        return (Integer) get(15);
     }
 
     /**
      * Setter for <code>public.pool_registration.slot</code>.
      */
     public void setSlot(Long value) {
-        set(13, value);
+        set(16, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.slot</code>.
      */
     public Long getSlot() {
-        return (Long) get(13);
+        return (Long) get(16);
     }
 
     /**
      * Setter for <code>public.pool_registration.block_hash</code>.
      */
     public void setBlockHash(String value) {
-        set(14, value);
+        set(17, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.block_hash</code>.
      */
     public String getBlockHash() {
-        return (String) get(14);
+        return (String) get(17);
     }
 
     /**
      * Setter for <code>public.pool_registration.block</code>.
      */
     public void setBlock(Long value) {
-        set(15, value);
+        set(18, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.block</code>.
      */
     public Long getBlock() {
-        return (Long) get(15);
+        return (Long) get(18);
     }
 
     /**
      * Setter for <code>public.pool_registration.block_time</code>.
      */
     public void setBlockTime(Long value) {
-        set(16, value);
+        set(19, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.block_time</code>.
      */
     public Long getBlockTime() {
-        return (Long) get(16);
+        return (Long) get(19);
     }
 
     /**
      * Setter for <code>public.pool_registration.update_datetime</code>.
      */
     public void setUpdateDatetime(LocalDateTime value) {
-        set(17, value);
+        set(20, value);
     }
 
     /**
      * Getter for <code>public.pool_registration.update_datetime</code>.
      */
     public LocalDateTime getUpdateDatetime() {
-        return (LocalDateTime) get(17);
+        return (LocalDateTime) get(20);
     }
 
     // -------------------------------------------------------------------------
@@ -297,16 +338,19 @@ public class PoolRegistrationRecord extends UpdatableRecordImpl<PoolRegistration
     /**
      * Create a detached, initialised PoolRegistrationRecord
      */
-    public PoolRegistrationRecord(String txHash, Integer certIndex, String poolId, String vrfKey, BigInteger pledge, BigInteger cost, BigDecimal margin, String rewardAccount, JSONB poolOwners, JSONB relays, String metadataUrl, String metadataHash, Integer epoch, Long slot, String blockHash, Long block, Long blockTime, LocalDateTime updateDatetime) {
+    public PoolRegistrationRecord(String txHash, Integer certIndex, Integer txIndex, String poolId, String vrfKey, BigInteger pledge, BigInteger cost, Double margin, BigInteger marginNumerator, BigInteger marginDenominator, String rewardAccount, JSONB poolOwners, JSONB relays, String metadataUrl, String metadataHash, Integer epoch, Long slot, String blockHash, Long block, Long blockTime, LocalDateTime updateDatetime) {
         super(PoolRegistration.POOL_REGISTRATION);
 
         setTxHash(txHash);
         setCertIndex(certIndex);
+        setTxIndex(txIndex);
         setPoolId(poolId);
         setVrfKey(vrfKey);
         setPledge(pledge);
         setCost(cost);
         setMargin(margin);
+        setMarginNumerator(marginNumerator);
+        setMarginDenominator(marginDenominator);
         setRewardAccount(rewardAccount);
         setPoolOwners(poolOwners);
         setRelays(relays);
@@ -318,6 +362,6 @@ public class PoolRegistrationRecord extends UpdatableRecordImpl<PoolRegistration
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

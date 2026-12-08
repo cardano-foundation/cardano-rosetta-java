@@ -151,6 +151,6 @@ public class EpochParamRecord extends UpdatableRecordImpl<EpochParamRecord> {
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

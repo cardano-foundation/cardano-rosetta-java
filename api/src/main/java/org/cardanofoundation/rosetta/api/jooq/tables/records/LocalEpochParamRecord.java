@@ -91,6 +91,6 @@ public class LocalEpochParamRecord extends UpdatableRecordImpl<LocalEpochParamRe
         setEpoch(epoch);
         setParams(params);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

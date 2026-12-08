@@ -165,6 +165,6 @@ public class RollbackRecord extends UpdatableRecordImpl<RollbackRecord> {
         setCurrentBlock(currentBlock);
         setCreateDatetime(createDatetime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

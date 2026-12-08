@@ -164,6 +164,6 @@ public class TransactionWitnessRecord extends UpdatableRecordImpl<TransactionWit
         setType(type);
         setAdditionalData(additionalData);
         setSlot(slot);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

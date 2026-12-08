@@ -15,20 +15,20 @@ import org.cardanofoundation.rosetta.api.jooq.Public;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.AddressRecord;
 import org.jooq.Condition;
 import org.jooq.Field;
-import org.jooq.Identity;
 import org.jooq.Index;
 import org.jooq.Name;
 import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -57,7 +57,7 @@ public class Address extends TableImpl<AddressRecord> {
     /**
      * The column <code>public.address.id</code>.
      */
-    public final TableField<AddressRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<AddressRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false), this, "");
 
     /**
      * The column <code>public.address.address</code>.
@@ -83,6 +83,11 @@ public class Address extends TableImpl<AddressRecord> {
      * The column <code>public.address.stake_credential</code>.
      */
     public final TableField<AddressRecord, String> STAKE_CREDENTIAL = createField(DSL.name("stake_credential"), SQLDataType.VARCHAR(56), this, "");
+
+    /**
+     * The column <code>public.address.slot</code>.
+     */
+    public final TableField<AddressRecord, Long> SLOT = createField(DSL.name("slot"), SQLDataType.BIGINT, this, "");
 
     /**
      * The column <code>public.address.update_datetime</code>.
@@ -125,12 +130,7 @@ public class Address extends TableImpl<AddressRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_ADDRESS_STAKE_ADDRESS);
-    }
-
-    @Override
-    public Identity<AddressRecord, Long> getIdentity() {
-        return (Identity<AddressRecord, Long>) super.getIdentity();
+        return Arrays.asList(Indexes.IDX_ADDRESS_SLOT, Indexes.IDX_ADDRESS_STAKE_ADDRESS, Indexes.IDX_PTR_ADDRESS_ADDRESS);
     }
 
     @Override
@@ -187,7 +187,7 @@ public class Address extends TableImpl<AddressRecord> {
      */
     @Override
     public Address where(Condition condition) {
-        return new Address(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Address(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -254,7 +254,7 @@ public class Address extends TableImpl<AddressRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Address whereExists(Select<?> select) {
+    public Address whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -262,7 +262,7 @@ public class Address extends TableImpl<AddressRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Address whereNotExists(Select<?> select) {
+    public Address whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

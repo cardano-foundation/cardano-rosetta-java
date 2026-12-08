@@ -120,6 +120,6 @@ public class ErrorReviewRecord extends UpdatableRecordImpl<ErrorReviewRecord> {
         setComment(comment);
         setCheckedBy(checkedBy);
         setLastUpdated(lastUpdated);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

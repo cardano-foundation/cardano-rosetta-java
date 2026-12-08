@@ -166,6 +166,6 @@ public class WithdrawalRecord extends UpdatableRecordImpl<WithdrawalRecord> {
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

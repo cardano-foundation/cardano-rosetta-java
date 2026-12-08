@@ -48,129 +48,171 @@ public class StakeRegistrationRecord extends UpdatableRecordImpl<StakeRegistrati
     }
 
     /**
+     * Setter for <code>public.stake_registration.tx_index</code>.
+     */
+    public void setTxIndex(Integer value) {
+        set(2, value);
+    }
+
+    /**
+     * Getter for <code>public.stake_registration.tx_index</code>.
+     */
+    public Integer getTxIndex() {
+        return (Integer) get(2);
+    }
+
+    /**
      * Setter for <code>public.stake_registration.credential</code>.
      */
     public void setCredential(String value) {
-        set(2, value);
+        set(3, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.credential</code>.
      */
     public String getCredential() {
-        return (String) get(2);
+        return (String) get(3);
+    }
+
+    /**
+     * Setter for <code>public.stake_registration.cred_type</code>.
+     */
+    public void setCredType(String value) {
+        set(4, value);
+    }
+
+    /**
+     * Getter for <code>public.stake_registration.cred_type</code>.
+     */
+    public String getCredType() {
+        return (String) get(4);
     }
 
     /**
      * Setter for <code>public.stake_registration.type</code>.
      */
     public void setType(String value) {
-        set(3, value);
+        set(5, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.type</code>.
      */
     public String getType() {
-        return (String) get(3);
+        return (String) get(5);
     }
 
     /**
      * Setter for <code>public.stake_registration.address</code>.
      */
     public void setAddress(String value) {
-        set(4, value);
+        set(6, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.address</code>.
      */
     public String getAddress() {
-        return (String) get(4);
+        return (String) get(6);
     }
 
     /**
      * Setter for <code>public.stake_registration.epoch</code>.
      */
     public void setEpoch(Integer value) {
-        set(5, value);
+        set(7, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.epoch</code>.
      */
     public Integer getEpoch() {
-        return (Integer) get(5);
+        return (Integer) get(7);
     }
 
     /**
      * Setter for <code>public.stake_registration.slot</code>.
      */
     public void setSlot(Long value) {
-        set(6, value);
+        set(8, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.slot</code>.
      */
     public Long getSlot() {
-        return (Long) get(6);
+        return (Long) get(8);
     }
 
     /**
      * Setter for <code>public.stake_registration.block_hash</code>.
      */
     public void setBlockHash(String value) {
-        set(7, value);
+        set(9, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.block_hash</code>.
      */
     public String getBlockHash() {
-        return (String) get(7);
+        return (String) get(9);
     }
 
     /**
      * Setter for <code>public.stake_registration.block</code>.
      */
     public void setBlock(Long value) {
-        set(8, value);
+        set(10, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.block</code>.
      */
     public Long getBlock() {
-        return (Long) get(8);
+        return (Long) get(10);
     }
 
     /**
      * Setter for <code>public.stake_registration.block_time</code>.
      */
     public void setBlockTime(Long value) {
-        set(9, value);
+        set(11, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.block_time</code>.
      */
     public Long getBlockTime() {
-        return (Long) get(9);
+        return (Long) get(11);
     }
 
     /**
      * Setter for <code>public.stake_registration.update_datetime</code>.
      */
     public void setUpdateDatetime(LocalDateTime value) {
-        set(10, value);
+        set(12, value);
     }
 
     /**
      * Getter for <code>public.stake_registration.update_datetime</code>.
      */
     public LocalDateTime getUpdateDatetime() {
-        return (LocalDateTime) get(10);
+        return (LocalDateTime) get(12);
+    }
+
+    /**
+     * Setter for <code>public.stake_registration.deposit</code>.
+     */
+    public void setDeposit(Long value) {
+        set(13, value);
+    }
+
+    /**
+     * Getter for <code>public.stake_registration.deposit</code>.
+     */
+    public Long getDeposit() {
+        return (Long) get(13);
     }
 
     // -------------------------------------------------------------------------
@@ -196,12 +238,14 @@ public class StakeRegistrationRecord extends UpdatableRecordImpl<StakeRegistrati
     /**
      * Create a detached, initialised StakeRegistrationRecord
      */
-    public StakeRegistrationRecord(String txHash, Integer certIndex, String credential, String type, String address, Integer epoch, Long slot, String blockHash, Long block, Long blockTime, LocalDateTime updateDatetime) {
+    public StakeRegistrationRecord(String txHash, Integer certIndex, Integer txIndex, String credential, String credType, String type, String address, Integer epoch, Long slot, String blockHash, Long block, Long blockTime, LocalDateTime updateDatetime, Long deposit) {
         super(StakeRegistration.STAKE_REGISTRATION);
 
         setTxHash(txHash);
         setCertIndex(certIndex);
+        setTxIndex(txIndex);
         setCredential(credential);
+        setCredType(credType);
         setType(type);
         setAddress(address);
         setEpoch(epoch);
@@ -210,6 +254,7 @@ public class StakeRegistrationRecord extends UpdatableRecordImpl<StakeRegistrati
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        setDeposit(deposit);
+        resetTouchedOnNotNull();
     }
 }

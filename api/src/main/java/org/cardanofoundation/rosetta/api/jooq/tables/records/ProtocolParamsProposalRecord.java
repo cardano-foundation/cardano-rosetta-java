@@ -196,6 +196,6 @@ public class ProtocolParamsProposalRecord extends UpdatableRecordImpl<ProtocolPa
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

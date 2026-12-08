@@ -21,13 +21,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -64,9 +65,19 @@ public class StakeRegistration extends TableImpl<StakeRegistrationRecord> {
     public final TableField<StakeRegistrationRecord, Integer> CERT_INDEX = createField(DSL.name("cert_index"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
+     * The column <code>public.stake_registration.tx_index</code>.
+     */
+    public final TableField<StakeRegistrationRecord, Integer> TX_INDEX = createField(DSL.name("tx_index"), SQLDataType.INTEGER, this, "");
+
+    /**
      * The column <code>public.stake_registration.credential</code>.
      */
     public final TableField<StakeRegistrationRecord, String> CREDENTIAL = createField(DSL.name("credential"), SQLDataType.VARCHAR(56).nullable(false), this, "");
+
+    /**
+     * The column <code>public.stake_registration.cred_type</code>.
+     */
+    public final TableField<StakeRegistrationRecord, String> CRED_TYPE = createField(DSL.name("cred_type"), SQLDataType.VARCHAR(50), this, "");
 
     /**
      * The column <code>public.stake_registration.type</code>.
@@ -108,6 +119,11 @@ public class StakeRegistration extends TableImpl<StakeRegistrationRecord> {
      */
     public final TableField<StakeRegistrationRecord, LocalDateTime> UPDATE_DATETIME = createField(DSL.name("update_datetime"), SQLDataType.LOCALDATETIME(6), this, "");
 
+    /**
+     * The column <code>public.stake_registration.deposit</code>.
+     */
+    public final TableField<StakeRegistrationRecord, Long> DEPOSIT = createField(DSL.name("deposit"), SQLDataType.BIGINT, this, "");
+
     private StakeRegistration(Name alias, Table<StakeRegistrationRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -144,7 +160,7 @@ public class StakeRegistration extends TableImpl<StakeRegistrationRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_STAKE_REGISTRATION_SLOT, Indexes.IDX_STAKE_REGISTRATION_STAKE_ADDRESS, Indexes.IDX_STAKE_REGISTRATION_STAKE_CREDENTIAL, Indexes.IDX_STAKE_REGISTRATION_STAKE_TXHASH, Indexes.IDX_STAKE_REGISTRATION_TYPE);
+        return Arrays.asList(Indexes.IDX_STAKE_REGISTRATION_EPOCH, Indexes.IDX_STAKE_REGISTRATION_SLOT, Indexes.IDX_STAKE_REGISTRATION_STAKE_ADDRESS, Indexes.IDX_STAKE_REGISTRATION_STAKE_CREDENTIAL, Indexes.IDX_STAKE_REGISTRATION_STAKE_TXHASH, Indexes.IDX_STAKE_REGISTRATION_TYPE);
     }
 
     @Override
@@ -196,7 +212,7 @@ public class StakeRegistration extends TableImpl<StakeRegistrationRecord> {
      */
     @Override
     public StakeRegistration where(Condition condition) {
-        return new StakeRegistration(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new StakeRegistration(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -263,7 +279,7 @@ public class StakeRegistration extends TableImpl<StakeRegistrationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public StakeRegistration whereExists(Select<?> select) {
+    public StakeRegistration whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -271,7 +287,7 @@ public class StakeRegistration extends TableImpl<StakeRegistrationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public StakeRegistration whereNotExists(Select<?> select) {
+    public StakeRegistration whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

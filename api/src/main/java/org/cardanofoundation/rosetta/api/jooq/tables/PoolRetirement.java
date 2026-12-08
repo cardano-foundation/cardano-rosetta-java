@@ -21,13 +21,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -62,6 +63,11 @@ public class PoolRetirement extends TableImpl<PoolRetirementRecord> {
      * The column <code>public.pool_retirement.cert_index</code>.
      */
     public final TableField<PoolRetirementRecord, Integer> CERT_INDEX = createField(DSL.name("cert_index"), SQLDataType.INTEGER.nullable(false), this, "");
+
+    /**
+     * The column <code>public.pool_retirement.tx_index</code>.
+     */
+    public final TableField<PoolRetirementRecord, Integer> TX_INDEX = createField(DSL.name("tx_index"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
      * The column <code>public.pool_retirement.pool_id</code>.
@@ -191,7 +197,7 @@ public class PoolRetirement extends TableImpl<PoolRetirementRecord> {
      */
     @Override
     public PoolRetirement where(Condition condition) {
-        return new PoolRetirement(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new PoolRetirement(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -258,7 +264,7 @@ public class PoolRetirement extends TableImpl<PoolRetirementRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public PoolRetirement whereExists(Select<?> select) {
+    public PoolRetirement whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -266,7 +272,7 @@ public class PoolRetirement extends TableImpl<PoolRetirementRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public PoolRetirement whereNotExists(Select<?> select) {
+    public PoolRetirement whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

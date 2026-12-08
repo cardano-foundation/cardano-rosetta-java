@@ -18,13 +18,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -53,7 +54,7 @@ public class Rollback extends TableImpl<RollbackRecord> {
     /**
      * The column <code>public.rollback.id</code>.
      */
-    public final TableField<RollbackRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<RollbackRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedAlwaysAsIdentity(), this, "");
 
     /**
      * The column <code>public.rollback.rollback_to_block_hash</code>.
@@ -178,7 +179,7 @@ public class Rollback extends TableImpl<RollbackRecord> {
      */
     @Override
     public Rollback where(Condition condition) {
-        return new Rollback(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Rollback(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -245,7 +246,7 @@ public class Rollback extends TableImpl<RollbackRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Rollback whereExists(Select<?> select) {
+    public Rollback whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -253,7 +254,7 @@ public class Rollback extends TableImpl<RollbackRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Rollback whereNotExists(Select<?> select) {
+    public Rollback whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

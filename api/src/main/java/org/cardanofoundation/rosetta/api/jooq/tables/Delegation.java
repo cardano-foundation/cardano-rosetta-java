@@ -21,13 +21,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -64,9 +65,19 @@ public class Delegation extends TableImpl<DelegationRecord> {
     public final TableField<DelegationRecord, Integer> CERT_INDEX = createField(DSL.name("cert_index"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
+     * The column <code>public.delegation.tx_index</code>.
+     */
+    public final TableField<DelegationRecord, Integer> TX_INDEX = createField(DSL.name("tx_index"), SQLDataType.INTEGER.nullable(false), this, "");
+
+    /**
      * The column <code>public.delegation.credential</code>.
      */
     public final TableField<DelegationRecord, String> CREDENTIAL = createField(DSL.name("credential"), SQLDataType.VARCHAR(56).nullable(false), this, "");
+
+    /**
+     * The column <code>public.delegation.cred_type</code>.
+     */
+    public final TableField<DelegationRecord, String> CRED_TYPE = createField(DSL.name("cred_type"), SQLDataType.VARCHAR(50), this, "");
 
     /**
      * The column <code>public.delegation.pool_id</code>.
@@ -196,7 +207,7 @@ public class Delegation extends TableImpl<DelegationRecord> {
      */
     @Override
     public Delegation where(Condition condition) {
-        return new Delegation(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Delegation(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -263,7 +274,7 @@ public class Delegation extends TableImpl<DelegationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Delegation whereExists(Select<?> select) {
+    public Delegation whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -271,7 +282,7 @@ public class Delegation extends TableImpl<DelegationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Delegation whereNotExists(Select<?> select) {
+    public Delegation whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

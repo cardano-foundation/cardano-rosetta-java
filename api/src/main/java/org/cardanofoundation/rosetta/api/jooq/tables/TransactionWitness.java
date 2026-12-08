@@ -21,13 +21,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -102,16 +103,14 @@ public class TransactionWitness extends TableImpl<TransactionWitnessRecord> {
     }
 
     /**
-     * Create an aliased <code>public.transaction_witness</code> table
-     * reference
+     * Create an aliased <code>public.transaction_witness</code> table reference
      */
     public TransactionWitness(String alias) {
         this(DSL.name(alias), TRANSACTION_WITNESS);
     }
 
     /**
-     * Create an aliased <code>public.transaction_witness</code> table
-     * reference
+     * Create an aliased <code>public.transaction_witness</code> table reference
      */
     public TransactionWitness(Name alias) {
         this(alias, TRANSACTION_WITNESS);
@@ -131,7 +130,7 @@ public class TransactionWitness extends TableImpl<TransactionWitnessRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_TRANSACTION_WITNESS_SLOT, Indexes.IDX_TRANSACTION_WITNESS_TX_HASH);
+        return Arrays.asList(Indexes.IDX_TRANSACTION_WITNESS_SLOT);
     }
 
     @Override
@@ -183,7 +182,7 @@ public class TransactionWitness extends TableImpl<TransactionWitnessRecord> {
      */
     @Override
     public TransactionWitness where(Condition condition) {
-        return new TransactionWitness(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TransactionWitness(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -250,7 +249,7 @@ public class TransactionWitness extends TableImpl<TransactionWitnessRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TransactionWitness whereExists(Select<?> select) {
+    public TransactionWitness whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -258,7 +257,7 @@ public class TransactionWitness extends TableImpl<TransactionWitnessRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TransactionWitness whereNotExists(Select<?> select) {
+    public TransactionWitness whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

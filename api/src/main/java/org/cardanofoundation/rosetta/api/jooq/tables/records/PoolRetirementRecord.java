@@ -48,115 +48,129 @@ public class PoolRetirementRecord extends UpdatableRecordImpl<PoolRetirementReco
     }
 
     /**
+     * Setter for <code>public.pool_retirement.tx_index</code>.
+     */
+    public void setTxIndex(Integer value) {
+        set(2, value);
+    }
+
+    /**
+     * Getter for <code>public.pool_retirement.tx_index</code>.
+     */
+    public Integer getTxIndex() {
+        return (Integer) get(2);
+    }
+
+    /**
      * Setter for <code>public.pool_retirement.pool_id</code>.
      */
     public void setPoolId(String value) {
-        set(2, value);
+        set(3, value);
     }
 
     /**
      * Getter for <code>public.pool_retirement.pool_id</code>.
      */
     public String getPoolId() {
-        return (String) get(2);
+        return (String) get(3);
     }
 
     /**
      * Setter for <code>public.pool_retirement.retirement_epoch</code>.
      */
     public void setRetirementEpoch(Integer value) {
-        set(3, value);
+        set(4, value);
     }
 
     /**
      * Getter for <code>public.pool_retirement.retirement_epoch</code>.
      */
     public Integer getRetirementEpoch() {
-        return (Integer) get(3);
+        return (Integer) get(4);
     }
 
     /**
      * Setter for <code>public.pool_retirement.epoch</code>.
      */
     public void setEpoch(Integer value) {
-        set(4, value);
+        set(5, value);
     }
 
     /**
      * Getter for <code>public.pool_retirement.epoch</code>.
      */
     public Integer getEpoch() {
-        return (Integer) get(4);
+        return (Integer) get(5);
     }
 
     /**
      * Setter for <code>public.pool_retirement.slot</code>.
      */
     public void setSlot(Long value) {
-        set(5, value);
+        set(6, value);
     }
 
     /**
      * Getter for <code>public.pool_retirement.slot</code>.
      */
     public Long getSlot() {
-        return (Long) get(5);
+        return (Long) get(6);
     }
 
     /**
      * Setter for <code>public.pool_retirement.block_hash</code>.
      */
     public void setBlockHash(String value) {
-        set(6, value);
+        set(7, value);
     }
 
     /**
      * Getter for <code>public.pool_retirement.block_hash</code>.
      */
     public String getBlockHash() {
-        return (String) get(6);
+        return (String) get(7);
     }
 
     /**
      * Setter for <code>public.pool_retirement.block</code>.
      */
     public void setBlock(Long value) {
-        set(7, value);
+        set(8, value);
     }
 
     /**
      * Getter for <code>public.pool_retirement.block</code>.
      */
     public Long getBlock() {
-        return (Long) get(7);
+        return (Long) get(8);
     }
 
     /**
      * Setter for <code>public.pool_retirement.block_time</code>.
      */
     public void setBlockTime(Long value) {
-        set(8, value);
+        set(9, value);
     }
 
     /**
      * Getter for <code>public.pool_retirement.block_time</code>.
      */
     public Long getBlockTime() {
-        return (Long) get(8);
+        return (Long) get(9);
     }
 
     /**
      * Setter for <code>public.pool_retirement.update_datetime</code>.
      */
     public void setUpdateDatetime(LocalDateTime value) {
-        set(9, value);
+        set(10, value);
     }
 
     /**
      * Getter for <code>public.pool_retirement.update_datetime</code>.
      */
     public LocalDateTime getUpdateDatetime() {
-        return (LocalDateTime) get(9);
+        return (LocalDateTime) get(10);
     }
 
     // -------------------------------------------------------------------------
@@ -182,11 +196,12 @@ public class PoolRetirementRecord extends UpdatableRecordImpl<PoolRetirementReco
     /**
      * Create a detached, initialised PoolRetirementRecord
      */
-    public PoolRetirementRecord(String txHash, Integer certIndex, String poolId, Integer retirementEpoch, Integer epoch, Long slot, String blockHash, Long block, Long blockTime, LocalDateTime updateDatetime) {
+    public PoolRetirementRecord(String txHash, Integer certIndex, Integer txIndex, String poolId, Integer retirementEpoch, Integer epoch, Long slot, String blockHash, Long block, Long blockTime, LocalDateTime updateDatetime) {
         super(PoolRetirement.POOL_RETIREMENT);
 
         setTxHash(txHash);
         setCertIndex(certIndex);
+        setTxIndex(txIndex);
         setPoolId(poolId);
         setRetirementEpoch(retirementEpoch);
         setEpoch(epoch);
@@ -195,6 +210,6 @@ public class PoolRetirementRecord extends UpdatableRecordImpl<PoolRetirementReco
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

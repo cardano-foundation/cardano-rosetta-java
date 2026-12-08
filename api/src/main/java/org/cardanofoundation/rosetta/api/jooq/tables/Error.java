@@ -12,19 +12,19 @@ import org.cardanofoundation.rosetta.api.jooq.Public;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.ErrorRecord;
 import org.jooq.Condition;
 import org.jooq.Field;
-import org.jooq.Identity;
 import org.jooq.Name;
 import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -53,7 +53,7 @@ public class Error extends TableImpl<ErrorRecord> {
     /**
      * The column <code>public.error.id</code>.
      */
-    public final TableField<ErrorRecord, Integer> ID = createField(DSL.name("id"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
+    public final TableField<ErrorRecord, Integer> ID = createField(DSL.name("id"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
      * The column <code>public.error.block</code>.
@@ -115,11 +115,6 @@ public class Error extends TableImpl<ErrorRecord> {
     }
 
     @Override
-    public Identity<ErrorRecord, Integer> getIdentity() {
-        return (Identity<ErrorRecord, Integer>) super.getIdentity();
-    }
-
-    @Override
     public UniqueKey<ErrorRecord> getPrimaryKey() {
         return Keys.ERROR_PKEY;
     }
@@ -168,7 +163,7 @@ public class Error extends TableImpl<ErrorRecord> {
      */
     @Override
     public Error where(Condition condition) {
-        return new Error(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Error(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -235,7 +230,7 @@ public class Error extends TableImpl<ErrorRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Error whereExists(Select<?> select) {
+    public Error whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -243,7 +238,7 @@ public class Error extends TableImpl<ErrorRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Error whereNotExists(Select<?> select) {
+    public Error whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }
