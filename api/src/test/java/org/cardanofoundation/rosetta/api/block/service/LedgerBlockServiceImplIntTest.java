@@ -340,7 +340,8 @@ class LedgerBlockServiceImplIntTest extends IntegrationTest {
     //then
     assertThat(fromBlockB).isNotNull();
     assertBlockIdentifier(genesisBlock, fromBlockB);
-    assertThat(genesisBlock.getHash()).isEqualTo("Genesis");
+    // the yaci-cli 0.12 devnet has a real block 0, as on mainnet and preprod (no "Genesis" placeholder hash)
+    assertThat(genesisBlock.getHash()).matches("[0-9a-f]{64}");
   }
 
   @Test
