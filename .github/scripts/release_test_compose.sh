@@ -201,6 +201,74 @@ wait_for_compose_target_live() {
   wait_for_mainnet_token_metadata http://127.0.0.1:8082
 }
 
+# --- Reusing synced release-test data -------------------------------------
+# A record next to the data says which images produced it and that it reached
+# LIVE. A run may keep the data instead of wiping it only when that record exists
+# and the images that write the data (node, indexer, database) are unchanged.
+
+release_data_provenance_file() {
+  printf '%s/.release-test-data.json' "$DATA_ROOT"
+}
+
+record_release_data_provenance() {
+  local file
+  file=$(release_data_provenance_file) || return
+  jq -n \
+    --arg network "$NETWORK" \
+    --arg tag "${PRERELEASE_TAG:-}" \
+    --arg node "$CARDANO_NODE_IMAGE" \
+    --arg indexer "$INDEXER_IMAGE" \
+    --arg postgres "$POSTGRES_IMAGE" \
+    --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
+      {network: $network, prerelease_tag: $tag, node_image: $node,
+       indexer_image: $indexer, postgres_image: $postgres, reached_live_at: $at}
+    ' | sudo tee "$file" > /dev/null || return
+  echo "Recorded that the release-test data reached LIVE ($file)."
+}
+
+forget_release_data_provenance() {
+  sudo rm -f -- "$(release_data_provenance_file)"
+}
+
+verify_reusable_release_data() {
+  local file path field expected recorded
+  file=$(release_data_provenance_file) || return
+  require_release_host || return
+
+  for path in "$DATA_ROOT" "$DB_PATH" "$CARDANO_NODE_DIR"; do
+    if [[ ! -d "$path" || -L "$path" || "$(realpath -e "$path")" != "$path" ]]; then
+      echo "Cannot reuse data: expected a real, canonical directory: $path" >&2
+      return 1
+    fi
+  done
+  for path in "$DB_PATH" "$CARDANO_NODE_DIR"; do
+    if [[ -z "$(sudo ls -A "$path" 2>/dev/null)" ]]; then
+      echo "Cannot reuse data: $path is empty. Run again without reuse_data." >&2
+      return 1
+    fi
+  done
+  if ! sudo test -s "$file"; then
+    echo "Cannot reuse data: no record that it ever reached LIVE ($file)." >&2
+    echo "Run again without reuse_data to sync from scratch." >&2
+    return 1
+  fi
+
+  recorded=$(sudo cat "$file") || return
+  for field in network:"$NETWORK" node_image:"$CARDANO_NODE_IMAGE" \
+      indexer_image:"$INDEXER_IMAGE" postgres_image:"$POSTGRES_IMAGE"; do
+    expected=${field#*:}
+    if [[ "$(jq -r --arg key "${field%%:*}" '.[$key] // ""' <<< "$recorded")" != "$expected" ]]; then
+      echo "Cannot reuse data: ${field%%:*} differs from the run that produced it." >&2
+      echo "  data was produced with: $(jq -r --arg key "${field%%:*}" '.[$key] // "unknown"' <<< "$recorded")" >&2
+      echo "  this run uses:          $expected" >&2
+      return 1
+    fi
+  done
+
+  echo "Reusing release-test data from $(jq -r '.prerelease_tag' <<< "$recorded")," \
+    "which reached LIVE at $(jq -r '.reached_live_at' <<< "$recorded")."
+}
+
 reset_current_compose_release_data() {
   local db_path=$DB_PATH node_path=$CARDANO_NODE_DIR cleanup_root=$DATA_ROOT path
   local minimum_free_gib=${COMPOSE_MIN_FREE_GIB:-}
@@ -219,6 +287,7 @@ reset_current_compose_release_data() {
   done
 
   stop_compose_release || return
+  forget_release_data_provenance || return
   sudo find "$db_path" "$node_path" -xdev -mindepth 1 -delete || return
   if [[ -n "$minimum_free_gib" ]]; then
     require_release_free_space "$cleanup_root" "$minimum_free_gib" || return
