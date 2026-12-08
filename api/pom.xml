@@ -25,6 +25,11 @@
         <system>GitHub Issues</system>
     </issueManagement>
 
+    <properties>
+        <!-- Tables that get generated jOOQ classes (jooq-codegen-* profiles), matched case-insensitively -->
+        <jooq.db.includes>block|transaction|transaction_size|invalid_transaction|tx_input|address_utxo|cip26_metadata|cip68_metadata</jooq.db.includes>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -447,6 +452,9 @@
                                 <database>
                                     <name>${jooq.db.meta}</name>
                                     <inputSchema>${jooq.db.schema}</inputSchema>
+                                    <!-- Only the tables Rosetta queries with jOOQ: a table that is not listed gets no
+                                         generated class. Add it here (and regenerate) before querying it. -->
+                                    <includes>${jooq.db.includes}</includes>
                                 </database>
                                 <generate>
                                     <globalSchemaReferences>false</globalSchemaReferences>
@@ -502,6 +510,9 @@
                                 <database>
                                     <name>${jooq.db.meta}</name>
                                     <inputSchema>${jooq.db.schema}</inputSchema>
+                                    <!-- Only the tables Rosetta queries with jOOQ: a table that is not listed gets no
+                                         generated class. Add it here (and regenerate) before querying it. -->
+                                    <includes>${jooq.db.includes}</includes>
                                 </database>
                                 <generate>
                                     <globalSchemaReferences>false</globalSchemaReferences>

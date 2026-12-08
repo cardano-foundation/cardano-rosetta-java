@@ -4,54 +4,14 @@
 package org.cardanofoundation.rosetta.api.jooq;
 
 
-import org.cardanofoundation.rosetta.api.jooq.tables.Address;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressUtxo;
 import org.cardanofoundation.rosetta.api.jooq.tables.Block;
-import org.cardanofoundation.rosetta.api.jooq.tables.BlockCbor;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip26Metadata;
-import org.cardanofoundation.rosetta.api.jooq.tables.Cip26SyncState;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip68Metadata;
-import org.cardanofoundation.rosetta.api.jooq.tables.Committee;
-import org.cardanofoundation.rosetta.api.jooq.tables.CommitteeDeregistration;
-import org.cardanofoundation.rosetta.api.jooq.tables.CommitteeMember;
-import org.cardanofoundation.rosetta.api.jooq.tables.CommitteeRegistration;
-import org.cardanofoundation.rosetta.api.jooq.tables.Constitution;
-import org.cardanofoundation.rosetta.api.jooq.tables.CostModel;
-import org.cardanofoundation.rosetta.api.jooq.tables.Cursor_;
-import org.cardanofoundation.rosetta.api.jooq.tables.Delegation;
-import org.cardanofoundation.rosetta.api.jooq.tables.DelegationVote;
-import org.cardanofoundation.rosetta.api.jooq.tables.Drep;
-import org.cardanofoundation.rosetta.api.jooq.tables.DrepRegistration;
-import org.cardanofoundation.rosetta.api.jooq.tables.EpochParam;
-import org.cardanofoundation.rosetta.api.jooq.tables.Era;
-import org.cardanofoundation.rosetta.api.jooq.tables.Error;
-import org.cardanofoundation.rosetta.api.jooq.tables.ErrorReview;
-import org.cardanofoundation.rosetta.api.jooq.tables.FlywaySchemaHistory;
-import org.cardanofoundation.rosetta.api.jooq.tables.GovActionProposal;
-import org.cardanofoundation.rosetta.api.jooq.tables.InvalidToken;
 import org.cardanofoundation.rosetta.api.jooq.tables.InvalidTransaction;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalCommittee;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalCommitteeMember;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalConstitution;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalDrepDist;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalEpochParam;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalGovActionProposalStatus;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalHardForkInitiation;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalTreasuryWithdrawal;
-import org.cardanofoundation.rosetta.api.jooq.tables.Pool;
-import org.cardanofoundation.rosetta.api.jooq.tables.PoolRegistration;
-import org.cardanofoundation.rosetta.api.jooq.tables.PoolRetirement;
-import org.cardanofoundation.rosetta.api.jooq.tables.ProtocolParamsProposal;
-import org.cardanofoundation.rosetta.api.jooq.tables.PtrAddress;
-import org.cardanofoundation.rosetta.api.jooq.tables.Rollback;
-import org.cardanofoundation.rosetta.api.jooq.tables.StakeRegistration;
 import org.cardanofoundation.rosetta.api.jooq.tables.Transaction;
-import org.cardanofoundation.rosetta.api.jooq.tables.TransactionCbor;
 import org.cardanofoundation.rosetta.api.jooq.tables.TransactionSize;
-import org.cardanofoundation.rosetta.api.jooq.tables.TransactionWitness;
 import org.cardanofoundation.rosetta.api.jooq.tables.TxInput;
-import org.cardanofoundation.rosetta.api.jooq.tables.VotingProcedure;
-import org.cardanofoundation.rosetta.api.jooq.tables.Withdrawal;
 
 
 /**
@@ -59,11 +19,6 @@ import org.cardanofoundation.rosetta.api.jooq.tables.Withdrawal;
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
-
-    /**
-     * The table <code>public.address</code>.
-     */
-    public static final Address ADDRESS = Address.ADDRESS;
 
     /**
      * The table <code>public.address_utxo</code>.
@@ -76,19 +31,9 @@ public class Tables {
     public static final Block BLOCK = Block.BLOCK;
 
     /**
-     * The table <code>public.block_cbor</code>.
-     */
-    public static final BlockCbor BLOCK_CBOR = BlockCbor.BLOCK_CBOR;
-
-    /**
      * The table <code>public.cip26_metadata</code>.
      */
     public static final Cip26Metadata CIP26_METADATA = Cip26Metadata.CIP26_METADATA;
-
-    /**
-     * The table <code>public.cip26_sync_state</code>.
-     */
-    public static final Cip26SyncState CIP26_SYNC_STATE = Cip26SyncState.CIP26_SYNC_STATE;
 
     /**
      * The table <code>public.cip68_metadata</code>.
@@ -96,174 +41,9 @@ public class Tables {
     public static final Cip68Metadata CIP68_METADATA = Cip68Metadata.CIP68_METADATA;
 
     /**
-     * The table <code>public.committee</code>.
-     */
-    public static final Committee COMMITTEE = Committee.COMMITTEE;
-
-    /**
-     * The table <code>public.committee_deregistration</code>.
-     */
-    public static final CommitteeDeregistration COMMITTEE_DEREGISTRATION = CommitteeDeregistration.COMMITTEE_DEREGISTRATION;
-
-    /**
-     * The table <code>public.committee_member</code>.
-     */
-    public static final CommitteeMember COMMITTEE_MEMBER = CommitteeMember.COMMITTEE_MEMBER;
-
-    /**
-     * The table <code>public.committee_registration</code>.
-     */
-    public static final CommitteeRegistration COMMITTEE_REGISTRATION = CommitteeRegistration.COMMITTEE_REGISTRATION;
-
-    /**
-     * The table <code>public.constitution</code>.
-     */
-    public static final Constitution CONSTITUTION = Constitution.CONSTITUTION;
-
-    /**
-     * The table <code>public.cost_model</code>.
-     */
-    public static final CostModel COST_MODEL = CostModel.COST_MODEL;
-
-    /**
-     * The table <code>public.cursor_</code>.
-     */
-    public static final Cursor_ CURSOR_ = Cursor_.CURSOR_;
-
-    /**
-     * The table <code>public.delegation</code>.
-     */
-    public static final Delegation DELEGATION = Delegation.DELEGATION;
-
-    /**
-     * The table <code>public.delegation_vote</code>.
-     */
-    public static final DelegationVote DELEGATION_VOTE = DelegationVote.DELEGATION_VOTE;
-
-    /**
-     * The table <code>public.drep</code>.
-     */
-    public static final Drep DREP = Drep.DREP;
-
-    /**
-     * The table <code>public.drep_registration</code>.
-     */
-    public static final DrepRegistration DREP_REGISTRATION = DrepRegistration.DREP_REGISTRATION;
-
-    /**
-     * The table <code>public.epoch_param</code>.
-     */
-    public static final EpochParam EPOCH_PARAM = EpochParam.EPOCH_PARAM;
-
-    /**
-     * The table <code>public.era</code>.
-     */
-    public static final Era ERA = Era.ERA;
-
-    /**
-     * The table <code>public.error</code>.
-     */
-    public static final Error ERROR = Error.ERROR;
-
-    /**
-     * The table <code>public.error_review</code>.
-     */
-    public static final ErrorReview ERROR_REVIEW = ErrorReview.ERROR_REVIEW;
-
-    /**
-     * The table <code>public.flyway_schema_history</code>.
-     */
-    public static final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
-
-    /**
-     * The table <code>public.gov_action_proposal</code>.
-     */
-    public static final GovActionProposal GOV_ACTION_PROPOSAL = GovActionProposal.GOV_ACTION_PROPOSAL;
-
-    /**
-     * The table <code>public.invalid_token</code>.
-     */
-    public static final InvalidToken INVALID_TOKEN = InvalidToken.INVALID_TOKEN;
-
-    /**
      * The table <code>public.invalid_transaction</code>.
      */
     public static final InvalidTransaction INVALID_TRANSACTION = InvalidTransaction.INVALID_TRANSACTION;
-
-    /**
-     * The table <code>public.local_committee</code>.
-     */
-    public static final LocalCommittee LOCAL_COMMITTEE = LocalCommittee.LOCAL_COMMITTEE;
-
-    /**
-     * The table <code>public.local_committee_member</code>.
-     */
-    public static final LocalCommitteeMember LOCAL_COMMITTEE_MEMBER = LocalCommitteeMember.LOCAL_COMMITTEE_MEMBER;
-
-    /**
-     * The table <code>public.local_constitution</code>.
-     */
-    public static final LocalConstitution LOCAL_CONSTITUTION = LocalConstitution.LOCAL_CONSTITUTION;
-
-    /**
-     * The table <code>public.local_drep_dist</code>.
-     */
-    public static final LocalDrepDist LOCAL_DREP_DIST = LocalDrepDist.LOCAL_DREP_DIST;
-
-    /**
-     * The table <code>public.local_epoch_param</code>.
-     */
-    public static final LocalEpochParam LOCAL_EPOCH_PARAM = LocalEpochParam.LOCAL_EPOCH_PARAM;
-
-    /**
-     * The table <code>public.local_gov_action_proposal_status</code>.
-     */
-    public static final LocalGovActionProposalStatus LOCAL_GOV_ACTION_PROPOSAL_STATUS = LocalGovActionProposalStatus.LOCAL_GOV_ACTION_PROPOSAL_STATUS;
-
-    /**
-     * The table <code>public.local_hard_fork_initiation</code>.
-     */
-    public static final LocalHardForkInitiation LOCAL_HARD_FORK_INITIATION = LocalHardForkInitiation.LOCAL_HARD_FORK_INITIATION;
-
-    /**
-     * The table <code>public.local_treasury_withdrawal</code>.
-     */
-    public static final LocalTreasuryWithdrawal LOCAL_TREASURY_WITHDRAWAL = LocalTreasuryWithdrawal.LOCAL_TREASURY_WITHDRAWAL;
-
-    /**
-     * The table <code>public.pool</code>.
-     */
-    public static final Pool POOL = Pool.POOL;
-
-    /**
-     * The table <code>public.pool_registration</code>.
-     */
-    public static final PoolRegistration POOL_REGISTRATION = PoolRegistration.POOL_REGISTRATION;
-
-    /**
-     * The table <code>public.pool_retirement</code>.
-     */
-    public static final PoolRetirement POOL_RETIREMENT = PoolRetirement.POOL_RETIREMENT;
-
-    /**
-     * The table <code>public.protocol_params_proposal</code>.
-     */
-    public static final ProtocolParamsProposal PROTOCOL_PARAMS_PROPOSAL = ProtocolParamsProposal.PROTOCOL_PARAMS_PROPOSAL;
-
-    /**
-     * The table <code>public.ptr_address</code>.
-     */
-    public static final PtrAddress PTR_ADDRESS = PtrAddress.PTR_ADDRESS;
-
-    /**
-     * The table <code>public.rollback</code>.
-     */
-    public static final Rollback ROLLBACK = Rollback.ROLLBACK;
-
-    /**
-     * The table <code>public.stake_registration</code>.
-     */
-    public static final StakeRegistration STAKE_REGISTRATION = StakeRegistration.STAKE_REGISTRATION;
 
     /**
      * The table <code>public.transaction</code>.
@@ -271,32 +51,12 @@ public class Tables {
     public static final Transaction TRANSACTION = Transaction.TRANSACTION;
 
     /**
-     * The table <code>public.transaction_cbor</code>.
-     */
-    public static final TransactionCbor TRANSACTION_CBOR = TransactionCbor.TRANSACTION_CBOR;
-
-    /**
      * The table <code>public.transaction_size</code>.
      */
     public static final TransactionSize TRANSACTION_SIZE = TransactionSize.TRANSACTION_SIZE;
 
     /**
-     * The table <code>public.transaction_witness</code>.
-     */
-    public static final TransactionWitness TRANSACTION_WITNESS = TransactionWitness.TRANSACTION_WITNESS;
-
-    /**
      * The table <code>public.tx_input</code>.
      */
     public static final TxInput TX_INPUT = TxInput.TX_INPUT;
-
-    /**
-     * The table <code>public.voting_procedure</code>.
-     */
-    public static final VotingProcedure VOTING_PROCEDURE = VotingProcedure.VOTING_PROCEDURE;
-
-    /**
-     * The table <code>public.withdrawal</code>.
-     */
-    public static final Withdrawal WITHDRAWAL = Withdrawal.WITHDRAWAL;
 }
