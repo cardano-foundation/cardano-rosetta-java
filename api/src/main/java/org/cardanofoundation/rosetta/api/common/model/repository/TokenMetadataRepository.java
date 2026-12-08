@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.stream.Gatherers;
 import java.util.stream.Stream;
 
@@ -155,7 +156,7 @@ public class TokenMetadataRepository {
                 .toList();
     }
 
-    private static List<String> distinct(List<String> keys, Function<String, String> part) {
+    private static List<String> distinct(List<String> keys, UnaryOperator<String> part) {
         return keys.stream().map(part).distinct().toList();
     }
 
