@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.cardanofoundation.rosetta.api.common.model.TokenMetadataFields;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip26.storage.impl.model.Cip26Metadata;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.model.Cip68Metadata;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
-import org.jooq.Row2;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 
@@ -21,7 +21,6 @@ import org.cardanofoundation.rosetta.api.jooq.tables.records.Cip68MetadataRecord
 
 import static org.cardanofoundation.rosetta.api.jooq.Tables.CIP26_METADATA;
 import static org.cardanofoundation.rosetta.api.jooq.Tables.CIP68_METADATA;
-import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.rowNumber;
 
 /**
@@ -86,9 +85,14 @@ public class TokenMetadataRepository {
         List<Field<?>> columns = columns(fields, CIP68_DECIMALS_COLUMNS, CIP68_DETAILS_COLUMNS, CIP68_LOGO_COLUMNS);
 
         return inChunks(concatenatedKeys, chunk -> {
-            List<Row2<String, String>> keys = chunk.stream()
-                    .map(key -> row(key.substring(0, POLICY_ID_HEX_LENGTH), key.substring(POLICY_ID_HEX_LENGTH)))
-                    .toList();
+            // One index scan over both key columns; the two lists match their cross product, so the concatenated
+            // keys keep only the requested pairs. Measured faster than a (policy_id, asset_name) IN ((?, ?), ...)
+            // row-value list, which PostgreSQL runs as one index lookup per pair.
+            List<String> policyIds = distinct(chunk, key -> key.substring(0, POLICY_ID_HEX_LENGTH));
+            List<String> assetNames = distinct(chunk, key -> key.substring(POLICY_ID_HEX_LENGTH));
+            Condition requestedKeys = CIP68_METADATA.POLICY_ID.in(policyIds)
+                    .and(CIP68_METADATA.ASSET_NAME.in(assetNames))
+                    .and(CIP68_METADATA.POLICY_ID.concat(CIP68_METADATA.ASSET_NAME).in(chunk));
 
             // A derived table, not QUALIFY: jOOQ emulates QUALIFY (PostgreSQL has none) only in its commercial editions
             Field<Integer> rowNumber = rowNumber().over()
@@ -98,7 +102,7 @@ public class TokenMetadataRepository {
             Table<?> ranked = dsl.select(columns)
                     .select(rowNumber)
                     .from(CIP68_METADATA)
-                    .where(row(CIP68_METADATA.POLICY_ID, CIP68_METADATA.ASSET_NAME).in(keys))
+                    .where(requestedKeys)
                     .asTable("ranked");
 
             return dsl.select(ranked.fields(columns.toArray(Field[]::new)))
@@ -149,6 +153,10 @@ public class TokenMetadataRepository {
                         fields.includesLogo() ? logo : List.<Field<?>>of())
                 .flatMap(List::stream)
                 .toList();
+    }
+
+    private static List<String> distinct(List<String> keys, Function<String, String> part) {
+        return keys.stream().map(part).distinct().toList();
     }
 
     private static <K, T> List<T> inChunks(Collection<K> keys, Function<List<K>, List<T>> query) {
