@@ -17,8 +17,6 @@ import javax.annotation.Nullable;
 
 import java.math.BigDecimal;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -119,10 +117,11 @@ public class TokenQueryServiceImpl implements TokenQueryService {
                 : Map.of();
         Cip68Batch cip68 = fetchCip68(fingerprints, fields);
 
-        Map<AssetFingerprint, TokenRegistryCurrencyData> result = new HashMap<>();
-        for (AssetFingerprint fingerprint : fingerprints) {
-            result.put(fingerprint, mergeMetadata(fingerprint, cip26, cip68));
-        }
+        Map<AssetFingerprint, TokenRegistryCurrencyData> result = fingerprints.stream()
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        fingerprint -> mergeMetadata(fingerprint, cip26, cip68),
+                        (first, duplicate) -> first));
 
         log.debug("Resolved {} metadata for {} fingerprint(s): {} CIP-26 match(es), {} CIP-68 match(es)",
                 fields, fingerprints.size(), cip26.size(), cip68.entitiesByRefNftKey().size());
@@ -136,18 +135,13 @@ public class TokenQueryServiceImpl implements TokenQueryService {
      * so the merge phase can resolve entries in O(1).
      */
     private Cip68Batch fetchCip68(Collection<AssetFingerprint> fingerprints, TokenMetadataFields fields) {
-        Map<AssetFingerprint, String> refNftKeyByFingerprint = new HashMap<>();
+        Map<AssetFingerprint, String> refNftKeyByFingerprint = fingerprints.stream()
+                .flatMap(fingerprint -> Optional.ofNullable(toCip68ReferenceNftAssetName(fingerprint.getSymbol()))
+                        .map(refNftAssetName -> Map.entry(fingerprint, fingerprint.getPolicyId() + refNftAssetName))
+                        .stream())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (first, duplicate) -> first));
         // a 333 and a 444 token of the same reference NFT share one key
-        Set<String> cip68ConcatenatedKeys = new LinkedHashSet<>();
-
-        for (AssetFingerprint fingerprint : fingerprints) {
-            String refNftAssetName = toCip68ReferenceNftAssetName(fingerprint.getSymbol());
-            if (refNftAssetName != null) {
-                String concatenatedKey = fingerprint.getPolicyId() + refNftAssetName;
-                cip68ConcatenatedKeys.add(concatenatedKey);
-                refNftKeyByFingerprint.put(fingerprint, concatenatedKey);
-            }
-        }
+        Set<String> cip68ConcatenatedKeys = Set.copyOf(refNftKeyByFingerprint.values());
 
         Map<String, Cip68Metadata> entitiesByRefNftKey = cip68ConcatenatedKeys.isEmpty()
                 ? Map.of()

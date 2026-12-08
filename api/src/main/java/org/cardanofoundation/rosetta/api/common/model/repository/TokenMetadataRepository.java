@@ -4,17 +4,17 @@ import lombok.RequiredArgsConstructor;
 import org.cardanofoundation.rosetta.api.common.model.TokenMetadataFields;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip26.storage.impl.model.Cip26Metadata;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.model.Cip68Metadata;
-import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Row2;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Gatherers;
+import java.util.stream.Stream;
 
 import org.cardanofoundation.rosetta.api.jooq.tables.records.Cip26MetadataRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.Cip68MetadataRecord;
@@ -46,6 +46,20 @@ public class TokenMetadataRepository {
     static final int MAX_KEYS_PER_QUERY = 1000;
     private static final int POLICY_ID_HEX_LENGTH = 56;
 
+    // columns read at each TokenMetadataFields level (each level adds to the previous one)
+    private static final List<Field<?>> CIP26_DECIMALS_COLUMNS =
+            List.of(CIP26_METADATA.SUBJECT, CIP26_METADATA.DECIMALS);
+    private static final List<Field<?>> CIP26_DETAILS_COLUMNS =
+            List.of(CIP26_METADATA.NAME, CIP26_METADATA.DESCRIPTION, CIP26_METADATA.TICKER, CIP26_METADATA.URL);
+    private static final List<Field<?>> CIP26_LOGO_COLUMNS = List.of(CIP26_METADATA.LOGO);
+
+    private static final List<Field<?>> CIP68_DECIMALS_COLUMNS =
+            List.of(CIP68_METADATA.POLICY_ID, CIP68_METADATA.ASSET_NAME, CIP68_METADATA.DECIMALS);
+    private static final List<Field<?>> CIP68_DETAILS_COLUMNS = List.of(CIP68_METADATA.NAME,
+            CIP68_METADATA.DESCRIPTION, CIP68_METADATA.TICKER, CIP68_METADATA.URL, CIP68_METADATA.VERSION);
+    // a 333 and a 444 token share one reference NFT: the logo serves the 333, the image the 444
+    private static final List<Field<?>> CIP68_LOGO_COLUMNS = List.of(CIP68_METADATA.LOGO, CIP68_METADATA.IMAGE);
+
     private final DSLContext dsl;
 
     /**
@@ -53,27 +67,15 @@ public class TokenMetadataRepository {
      * {@code decimals} are returned, as a row without it has nothing to contribute.
      */
     public List<Cip26Metadata> findCip26BySubjects(Collection<String> subjects, TokenMetadataFields fields) {
-        List<Field<?>> columns = new ArrayList<>(List.of(CIP26_METADATA.SUBJECT, CIP26_METADATA.DECIMALS));
-        if (fields.includesDetails()) {
-            columns.addAll(List.of(CIP26_METADATA.NAME, CIP26_METADATA.DESCRIPTION, CIP26_METADATA.TICKER,
-                    CIP26_METADATA.URL));
-        }
-        if (fields.includesLogo()) {
-            columns.add(CIP26_METADATA.LOGO);
-        }
+        List<Field<?>> columns = columns(fields, CIP26_DECIMALS_COLUMNS, CIP26_DETAILS_COLUMNS, CIP26_LOGO_COLUMNS);
 
-        return inChunks(subjects, chunk -> {
-            Condition condition = CIP26_METADATA.SUBJECT.in(chunk);
-            if (!fields.includesDetails()) {
-                condition = condition.and(CIP26_METADATA.DECIMALS.isNotNull());
-            }
-
-            return dsl.select(columns)
-                    .from(CIP26_METADATA)
-                    .where(condition)
-                    .fetchInto(CIP26_METADATA)
-                    .map(TokenMetadataRepository::toCip26);
-        });
+        return inChunks(subjects, chunk -> dsl.select(columns)
+                .from(CIP26_METADATA)
+                .where(fields.includesDetails()
+                        ? CIP26_METADATA.SUBJECT.in(chunk)
+                        : CIP26_METADATA.SUBJECT.in(chunk).and(CIP26_METADATA.DECIMALS.isNotNull()))
+                .fetchInto(CIP26_METADATA)
+                .map(TokenMetadataRepository::toCip26));
     }
 
     /**
@@ -81,16 +83,7 @@ public class TokenMetadataRepository {
      */
     public List<Cip68Metadata> findLatestCip68ByConcatenatedKeys(Collection<String> concatenatedKeys,
                                                                  TokenMetadataFields fields) {
-        List<Field<?>> columns = new ArrayList<>(List.of(CIP68_METADATA.POLICY_ID, CIP68_METADATA.ASSET_NAME,
-                CIP68_METADATA.DECIMALS));
-        if (fields.includesDetails()) {
-            columns.addAll(List.of(CIP68_METADATA.NAME, CIP68_METADATA.DESCRIPTION, CIP68_METADATA.TICKER,
-                    CIP68_METADATA.URL, CIP68_METADATA.VERSION));
-        }
-        if (fields.includesLogo()) {
-            // a 333 and a 444 token share one reference NFT: the logo serves the 333, the image the 444
-            columns.addAll(List.of(CIP68_METADATA.LOGO, CIP68_METADATA.IMAGE));
-        }
+        List<Field<?>> columns = columns(fields, CIP68_DECIMALS_COLUMNS, CIP68_DETAILS_COLUMNS, CIP68_LOGO_COLUMNS);
 
         return inChunks(concatenatedKeys, chunk -> {
             List<Row2<String, String>> keys = chunk.stream()
@@ -146,14 +139,23 @@ public class TokenMetadataRepository {
                 .build();
     }
 
-    private static <K, T> List<T> inChunks(Collection<K> keys, Function<List<K>, List<T>> query) {
-        List<K> all = List.copyOf(keys);
-        List<T> result = new ArrayList<>();
-        for (int from = 0; from < all.size(); from += MAX_KEYS_PER_QUERY) {
-            result.addAll(query.apply(all.subList(from, Math.min(from + MAX_KEYS_PER_QUERY, all.size()))));
-        }
+    private static List<Field<?>> columns(TokenMetadataFields fields,
+                                          List<Field<?>> decimals,
+                                          List<Field<?>> details,
+                                          List<Field<?>> logo) {
+        return Stream.of(
+                        decimals,
+                        fields.includesDetails() ? details : List.<Field<?>>of(),
+                        fields.includesLogo() ? logo : List.<Field<?>>of())
+                .flatMap(List::stream)
+                .toList();
+    }
 
-        return result;
+    private static <K, T> List<T> inChunks(Collection<K> keys, Function<List<K>, List<T>> query) {
+        return keys.stream()
+                .gather(Gatherers.windowFixed(MAX_KEYS_PER_QUERY))
+                .flatMap(chunk -> query.apply(chunk).stream())
+                .toList();
     }
 
 }
