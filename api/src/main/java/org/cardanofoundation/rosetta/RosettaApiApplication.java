@@ -27,15 +27,8 @@ import org.openapitools.jackson.nullable.JsonNullableModule;
     "org.cardanofoundation.rosetta.api.error.model.entity",
     "org.cardanofoundation.rosetta.api.block.model.entity",
     "org.cardanofoundation.rosetta.api.construction.model.entity",
-    "org.cardanofoundation.rosetta.api.network.model.entity",
-    // yaci-store assets-ext entities (cip26_metadata, cip68_metadata), used as a library: only the
-    // entity and repository packages are scanned, no yaci-store service, job or migration runs in the api
-    "com.bloxbean.cardano.yaci.store.extensions.assetstore.cip26.storage.impl.model",
-    "com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.model"})
-@EnableJpaRepositories(basePackages = {
-    "org.cardanofoundation.rosetta",
-    "com.bloxbean.cardano.yaci.store.extensions.assetstore.cip26.storage.impl.repository",
-    "com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.repository"})
+    "org.cardanofoundation.rosetta.api.network.model.entity"})
+@EnableJpaRepositories(basePackages = "org.cardanofoundation.rosetta")
 @OpenAPIDefinition(info = @Info(title = "APIs", version = "1.0", description = "Rosetta APIs v1.0"))
 @EnableScheduling
 public class RosettaApiApplication {
