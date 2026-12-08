@@ -22,13 +22,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -145,9 +146,19 @@ public class Transaction extends TableImpl<TransactionRecord> {
     public final TableField<TransactionRecord, JSONB> COLLATERAL_RETURN_JSON = createField(DSL.name("collateral_return_json"), SQLDataType.JSONB, this, "");
 
     /**
-     * The column <code>public.transaction.block</code>.
+     * The column <code>public.transaction.tx_index</code>.
      */
     public final TableField<TransactionRecord, Integer> TX_INDEX = createField(DSL.name("tx_index"), SQLDataType.INTEGER, this, "");
+
+    /**
+     * The column <code>public.transaction.treasury_donation</code>.
+     */
+    public final TableField<TransactionRecord, Long> TREASURY_DONATION = createField(DSL.name("treasury_donation"), SQLDataType.BIGINT, this, "");
+
+    /**
+     * The column <code>public.transaction.epoch</code>.
+     */
+    public final TableField<TransactionRecord, Integer> EPOCH = createField(DSL.name("epoch"), SQLDataType.INTEGER, this, "");
 
     /**
      * The column <code>public.transaction.block</code>.
@@ -200,7 +211,7 @@ public class Transaction extends TableImpl<TransactionRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_TRANSACTION_BLOCK, Indexes.IDX_TRANSACTION_BLOCK_HASH, Indexes.IDX_TRANSACTION_SLOT);
+        return Arrays.asList(Indexes.IDX_TRANSACTION_EPOCH, Indexes.IDX_TRANSACTION_SLOT);
     }
 
     @Override
@@ -252,7 +263,7 @@ public class Transaction extends TableImpl<TransactionRecord> {
      */
     @Override
     public Transaction where(Condition condition) {
-        return new Transaction(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Transaction(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -319,7 +330,7 @@ public class Transaction extends TableImpl<TransactionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Transaction whereExists(Select<?> select) {
+    public Transaction whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -327,7 +338,7 @@ public class Transaction extends TableImpl<TransactionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Transaction whereNotExists(Select<?> select) {
+    public Transaction whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }
