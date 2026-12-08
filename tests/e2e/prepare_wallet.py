@@ -613,7 +613,8 @@ def cmd_check():
     stake_addr = str(Address(staking_part=stake_vk.hash(), network=resolve_network(NETWORK)))
     errors = []
 
-    console.print(f"\n[bold]Pre-flight check[/] — [bold]{NETWORK}[/]\n")
+    console.print(f"\n[bold]Pre-flight check[/] — [bold]{NETWORK}[/]")
+    console.print(f"Wallet address: [cyan]{address}[/]\n", soft_wrap=True)
 
     # ── Helper ──
     def row(name: str, ok: bool, detail: str):
@@ -756,13 +757,15 @@ def cmd_check():
             hints.append(f"Need {MIN_ADA_ONLY_UTXOS - ada_only_count} more ADA-only UTXOs → [bold]uv run prepare_wallet.py split[/]")
         if ada_only_lovelace < MIN_E2E_ADA_ONLY_LOVELACE:
             missing_ada = (MIN_E2E_ADA_ONLY_LOVELACE - ada_only_lovelace) / 1e6
-            hints.append(f"Need {missing_ada:.2f} more ADA in ADA-only UTXOs")
+            hints.append(f"Need {missing_ada:.2f} more ADA in ADA-only UTXOs → send it to the wallet address below")
         if with_tokens_count < 1:
             hints.append("Need 1 token UTXO → [bold]uv run prepare_wallet.py mint[/]")
         gov_fails = [e for e in errors if e.startswith("DREP_") or e.startswith("POOL_GOVERNANCE")]
         if gov_fails:
             hints.append("Stale governance values → [bold]uv run prepare_wallet.py lookup[/]")
         console.print(Panel(f"[bold red]{len(errors)} check(s) failed[/]" + ("\n" + "\n".join(hints) if hints else ""), border_style="red"))
+        # Own line, never wrapped, so the address can be copied straight from the log.
+        console.print(f"Wallet address ({NETWORK}): {address}", soft_wrap=True, highlight=False)
         sys.exit(1)
     else:
         console.print(Panel("[bold green]All checks passed — ready for e2e tests[/]", border_style="green"))

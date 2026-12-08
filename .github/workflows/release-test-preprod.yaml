@@ -111,6 +111,19 @@ jobs:
             exit 1
           fi
 
+      # Runs before the data wipe and the Mithril resync (about two hours), so an
+      # underfunded or misconfigured wallet fails in the first minutes. It only
+      # reads on-chain data and does not need the Rosetta stack.
+      - name: Check the test wallet before the resync
+        timeout-minutes: 10
+        env: *e2e_env
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          cd "$DEPLOY_DIR/tests/e2e"
+          uv sync --locked
+          uv run python prepare_wallet.py check
+
       - name: Prepare pinned candidate images for Compose
         run: |
           set -euo pipefail
@@ -154,6 +167,8 @@ jobs:
           verify_compose_candidate
           wait_for_preprod_token_metadata http://127.0.0.1:8083
 
+      # Checked again because the on-chain governance values can change while the
+      # stack syncs; the wallet itself was already verified before the resync.
       - name: Prepare E2E environment and wallet
         env: *e2e_env
         run: |
