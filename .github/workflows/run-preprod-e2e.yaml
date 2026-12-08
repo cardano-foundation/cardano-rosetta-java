@@ -31,7 +31,6 @@ jobs:
     needs: resolve
     uses: ./.github/workflows/release-test-preprod.yaml
     secrets:
-      BLOCKFROST_PROJECT_ID: ${{ secrets.BLOCKFROST_PROJECT_ID }}
       TEST_WALLET_MNEMONIC: ${{ secrets.TEST_WALLET_MNEMONIC }}
     with:
       candidate_api_image: ${{ needs.resolve.outputs.api_image }}
