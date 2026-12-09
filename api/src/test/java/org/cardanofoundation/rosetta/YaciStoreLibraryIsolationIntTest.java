@@ -16,23 +16,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The api uses yaci-store (assets-ext) only as a library: its JPA entities and repositories.
- * No yaci-store indexer, sync job, processor or other bean may run in the api. This guards that:
+ * The api uses yaci-store (assets-ext) only as a library: its CIP-26 / CIP-68 model classes, as plain value
+ * objects. The token metadata tables are read with jOOQ, so no yaci-store indexer, sync job, processor,
+ * repository or other bean may run in the api. This guards that:
  * <ul>
- *   <li>the only yaci-store beans in the context are the assets-ext repositories, and</li>
+ *   <li>the context has no yaci-store bean at all, and</li>
  *   <li>the yaci-store sync engine (yaci-store-core) is not even on the classpath.</li>
  * </ul>
  */
 class YaciStoreLibraryIsolationIntTest extends IntegrationTest {
 
   private static final String YACI_STORE_PACKAGE = "com.bloxbean.cardano.yaci.store.";
-  private static final String ASSETS_EXT = YACI_STORE_PACKAGE + "extensions.assetstore.";
 
   @Autowired
   private ApplicationContext context;
 
   @Test
-  void onlyTheAssetsExtRepositoriesAreYaciStoreBeans() {
+  void noYaciStoreBeans() {
     Set<String> yaciStoreBeanTypes = Arrays.stream(context.getBeanDefinitionNames())
         .map(context::getType)
         .filter(Objects::nonNull)
@@ -40,10 +40,7 @@ class YaciStoreLibraryIsolationIntTest extends IntegrationTest {
         .filter(name -> name.startsWith(YACI_STORE_PACKAGE))
         .collect(Collectors.toSet());
 
-    assertThat(yaciStoreBeanTypes).containsExactlyInAnyOrder(
-        ASSETS_EXT + "cip26.storage.impl.repository.Cip26MetadataRepository",
-        ASSETS_EXT + "cip26.storage.impl.repository.Cip26SyncStateRepository",
-        ASSETS_EXT + "cip68.storage.impl.repository.Cip68MetadataRepository");
+    assertThat(yaciStoreBeanTypes).isEmpty();
   }
 
   @Test

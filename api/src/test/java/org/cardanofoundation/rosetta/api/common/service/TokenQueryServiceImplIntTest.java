@@ -8,6 +8,8 @@ import com.bloxbean.cardano.client.account.Account;
 import com.bloxbean.cardano.client.common.model.Networks;
 import com.bloxbean.cardano.client.exception.CborSerializationException;
 import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -24,7 +26,6 @@ import org.cardanofoundation.rosetta.api.common.model.TokenMetadataFields;
 import org.cardanofoundation.rosetta.api.common.model.repository.TokenMetadataRepository;
 import org.cardanofoundation.rosetta.api.common.model.TokenRegistryCurrencyData;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.model.Cip68Metadata;
-import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.repository.Cip68MetadataRepository;
 import org.cardanofoundation.rosetta.testgenerator.transactions.impl.Step4_Cip68Transactions;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -49,7 +50,7 @@ class TokenQueryServiceImplIntTest extends IntegrationTest {
   @Qualifier("tokenQueryServiceImpl")
   private final TokenQueryServiceImpl tokenQueryService;
 
-  private final Cip68MetadataRepository cip68MetadataRepository;
+  private final DSLContext dsl;
 
   private final TokenMetadataRepository tokenMetadataRepository;
 
@@ -69,6 +70,34 @@ class TokenQueryServiceImplIntTest extends IntegrationTest {
     ReflectionTestUtils.setField(tokenQueryService, "logoEnabled", false);
   }
 
+  /**
+   * Reference for the latest CIP-68 row per key: the window query of yaci-store's Cip68MetadataRepository,
+   * as plain SQL, independent of the jOOQ query under test.
+   */
+  private List<Cip68Metadata> latestCip68Rows(List<String> concatenatedKeys) {
+    return dsl.resultQuery("""
+            select policy_id, asset_name, label, decimals, name, description, ticker, url, version, logo, image
+            from (select policy_id, asset_name, label, decimals, name, description, ticker, url, version, logo, image,
+                         row_number() over (partition by policy_id, asset_name order by slot desc, tx_index desc) as rn
+                  from cip68_metadata
+                  where concat(policy_id, asset_name) in ({0})) ranked
+            where rn = 1""",
+            DSL.list(concatenatedKeys.stream().map(DSL::val).toList()))
+        .fetch(r -> Cip68Metadata.builder()
+            .policyId(r.get(0, String.class))
+            .assetName(r.get(1, String.class))
+            .label(r.get(2, Integer.class))
+            .decimals(r.get(3, Long.class))
+            .name(r.get(4, String.class))
+            .description(r.get(5, String.class))
+            .ticker(r.get(6, String.class))
+            .url(r.get(7, String.class))
+            .version(r.get(8, Long.class))
+            .logo(r.get(9, String.class))
+            .image(r.get(10, String.class))
+            .build());
+  }
+
   private static String hex(String name) {
     return HexFormat.of().formatHex(name.getBytes());
   }
@@ -80,7 +109,7 @@ class TokenQueryServiceImplIntTest extends IntegrationTest {
     @Test
     @DisplayName("Contains the reference NFT datums of the 333 and 444 tokens")
     void fixtureContainsReferenceNftDatumsForBothTokens() {
-      List<Cip68Metadata> rows = cip68MetadataRepository.findLatestByConcatenatedKeys(List.of(
+      List<Cip68Metadata> rows = latestCip68Rows(List.of(
           policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME),
           policyId + REFERENCE_NFT_PREFIX + hex(CIP68_RFT_NAME)));
 
@@ -164,14 +193,14 @@ class TokenQueryServiceImplIntTest extends IntegrationTest {
   class ProjectedQueryTests {
 
     @Test
-    @DisplayName("Returns the same latest CIP-68 rows as the yaci-store repository")
+    @DisplayName("Returns the same latest CIP-68 rows as the yaci-store window query")
     void projectedCip68QueryReturnsTheSameLatestRowsAsYaciStore() {
       List<String> keys = List.of(
           policyId + REFERENCE_NFT_PREFIX + hex(CIP68_FT_NAME),
           policyId + REFERENCE_NFT_PREFIX + hex(CIP68_RFT_NAME),
           policyId + REFERENCE_NFT_PREFIX + hex("NotMinted"));
 
-      List<Cip68Metadata> expected = cip68MetadataRepository.findLatestByConcatenatedKeys(keys);
+      List<Cip68Metadata> expected = latestCip68Rows(keys);
       List<Cip68Metadata> actual =
           tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(keys, TokenMetadataFields.DETAILS_AND_LOGO);
 
