@@ -3,12 +3,12 @@ package org.cardanofoundation.rosetta.api.common.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.cardanofoundation.rosetta.api.common.model.AssetFingerprint;
+import org.cardanofoundation.rosetta.api.common.model.TokenMetadataFields;
 import org.cardanofoundation.rosetta.api.common.model.TokenRegistryCurrencyData;
+import org.cardanofoundation.rosetta.api.common.model.repository.TokenMetadataRepository;
 import org.cardanofoundation.rosetta.common.util.Base64Utils;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.model.Cip68Metadata;
 import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip26.storage.impl.model.Cip26Metadata;
-import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip68.storage.impl.repository.Cip68MetadataRepository;
-import com.bloxbean.cardano.yaci.store.extensions.assetstore.cip26.storage.impl.repository.Cip26MetadataRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,8 +17,6 @@ import javax.annotation.Nullable;
 
 import java.math.BigDecimal;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,15 +52,19 @@ public class TokenQueryServiceImpl implements TokenQueryService {
      */
     private static final long MAX_DECIMALS = 255;
 
-    private final Cip26MetadataRepository cip26MetadataRepository;
-    private final Cip68MetadataRepository cip68MetadataRepository;
+    private final TokenMetadataRepository tokenMetadataRepository;
 
     /**
-     * Controls whether the {@code logo} field is exposed on the wire. With the V2 assets-ext
-     * schema the logo lives on the CIP-26 row itself, so the value is always read from the
-     * database — but base64 PNGs can run to ~87 KB, and many deployments don't want to ship
-     * that on every response. Keeping the flag preserves the existing operational lever for
-     * controlling response size; the only thing it no longer does is save a separate DB query.
+     * Whether the token registry enrichment fields (name, description, ticker, url, version, logo) are
+     * served. When {@code false}, {@code DataMapper} puts only {@code policyId} and {@code decimals} on the
+     * wire, so only {@code decimals} is read from the database.
+     */
+    @Value("${cardano.rosetta.TOKEN_REGISTRY_ENABLED:false}")
+    private boolean tokenRegistryEnabled;
+
+    /**
+     * Whether the {@code logo} field is served. Base64 logos can run to ~87 KB per token, so the logo
+     * columns are read from the database only when this and {@code TOKEN_REGISTRY_ENABLED} are both on.
      */
     @Value("${cardano.rosetta.TOKEN_REGISTRY_LOGO_FETCH:false}")
     private boolean logoEnabled;
@@ -87,11 +89,11 @@ public class TokenQueryServiceImpl implements TokenQueryService {
      * enrichment fields are exposed on the wire is decided downstream by the serialization
      * layer.
      * <p>
-     * Issues a constant number of DB queries regardless of batch size:
+     * Reads only the columns that can reach the wire (see {@link TokenMetadataFields}), in one
+     * query per table for every 1000 fingerprints:
      * <ul>
-     *   <li>1 for CIP-26 metadata (with logo embedded on the same row), skipped when
-     *       {@code OFFCHAIN_DATA_ENABLED=false}</li>
-     *   <li>1 for CIP-68 reference NFTs (only if the batch contains CIP-68 333 / 444 fungible tokens)</li>
+     *   <li>CIP-26 metadata, skipped when {@code OFFCHAIN_DATA_ENABLED=false}</li>
+     *   <li>CIP-68 reference NFTs, only if the batch contains CIP-68 333 / 444 fungible tokens</li>
      * </ul>
      *
      * @param fingerprints asset fingerprints (policyId + symbol hex)
@@ -104,49 +106,46 @@ public class TokenQueryServiceImpl implements TokenQueryService {
             return Map.of();
         }
 
+        TokenMetadataFields fields = TokenMetadataFields.of(tokenRegistryEnabled, logoEnabled);
         List<String> subjects = fingerprints.stream()
                 .map(AssetFingerprint::toSubject)
                 .toList();
 
         Map<String, Cip26Metadata> cip26 = offchainDataEnabled
-                ? cip26MetadataRepository.findAllById(subjects).stream()
+                ? tokenMetadataRepository.findCip26BySubjects(subjects, fields).stream()
                         .collect(Collectors.toMap(Cip26Metadata::getSubject, Function.identity()))
                 : Map.of();
-        Cip68Batch cip68 = fetchCip68(fingerprints);
+        Cip68Batch cip68 = fetchCip68(fingerprints, fields);
 
-        Map<AssetFingerprint, TokenRegistryCurrencyData> result = new HashMap<>();
-        for (AssetFingerprint fingerprint : fingerprints) {
-            result.put(fingerprint, mergeMetadata(fingerprint, cip26, cip68));
-        }
+        Map<AssetFingerprint, TokenRegistryCurrencyData> result = fingerprints.stream()
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        fingerprint -> mergeMetadata(fingerprint, cip26, cip68),
+                        (first, duplicate) -> first));
 
-        log.debug("Resolved metadata for {} fingerprint(s): {} CIP-26 match(es), {} CIP-68 match(es)",
-                fingerprints.size(), cip26.size(), cip68.entitiesByRefNftKey().size());
+        log.debug("Resolved {} metadata for {} fingerprint(s): {} CIP-26 match(es), {} CIP-68 match(es)",
+                fields, fingerprints.size(), cip26.size(), cip68.entitiesByRefNftKey().size());
         return result;
     }
 
     /**
      * Collects CIP-68 fungible-token candidates (333 and 444) from the input fingerprints, issues a single
-     * window-function query against {@code cip68_metadata}, and returns both the result map
+     * window-function query (per 1000 keys) against {@code cip68_metadata}, and returns both the result map
      * (keyed by reference-NFT concat key) and a reverse lookup from fingerprint to concat key
      * so the merge phase can resolve entries in O(1).
      */
-    private Cip68Batch fetchCip68(Collection<AssetFingerprint> fingerprints) {
-        Map<AssetFingerprint, String> refNftKeyByFingerprint = new HashMap<>();
+    private Cip68Batch fetchCip68(Collection<AssetFingerprint> fingerprints, TokenMetadataFields fields) {
+        Map<AssetFingerprint, String> refNftKeyByFingerprint = fingerprints.stream()
+                .flatMap(fingerprint -> Optional.ofNullable(toCip68ReferenceNftAssetName(fingerprint.getSymbol()))
+                        .map(refNftAssetName -> Map.entry(fingerprint, fingerprint.getPolicyId() + refNftAssetName))
+                        .stream())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (first, duplicate) -> first));
         // a 333 and a 444 token of the same reference NFT share one key
-        Set<String> cip68ConcatenatedKeys = new LinkedHashSet<>();
-
-        for (AssetFingerprint fingerprint : fingerprints) {
-            String refNftAssetName = toCip68ReferenceNftAssetName(fingerprint.getSymbol());
-            if (refNftAssetName != null) {
-                String concatenatedKey = fingerprint.getPolicyId() + refNftAssetName;
-                cip68ConcatenatedKeys.add(concatenatedKey);
-                refNftKeyByFingerprint.put(fingerprint, concatenatedKey);
-            }
-        }
+        Set<String> cip68ConcatenatedKeys = Set.copyOf(refNftKeyByFingerprint.values());
 
         Map<String, Cip68Metadata> entitiesByRefNftKey = cip68ConcatenatedKeys.isEmpty()
                 ? Map.of()
-                : cip68MetadataRepository.findLatestByConcatenatedKeys(cip68ConcatenatedKeys).stream()
+                : tokenMetadataRepository.findLatestCip68ByConcatenatedKeys(cip68ConcatenatedKeys, fields).stream()
                         .collect(Collectors.toMap(
                                 e -> e.getPolicyId() + e.getAssetName(),
                                 Function.identity()));
