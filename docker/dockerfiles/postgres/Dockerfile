@@ -40,15 +40,6 @@ RUN git clone --branch $PG_VERSION_TAG https://github.com/postgres/postgres.git 
   && make -j$(nproc) \
   && make install
 
-# pg_repack: rebuilds a bloated table online (as VACUUM FULL does, but with only brief exclusive locks), e.g. after
-# the first spent-UTxO pruning catch-up. Built against the PostgreSQL above with PGXS; enable it per database with
-# CREATE EXTENSION pg_repack and run the pg_repack client of the same version (installed in $PG_BIN).
-ENV PG_REPACK_VERSION=1.5.3
-RUN git clone --branch ver_$PG_REPACK_VERSION --depth 1 https://github.com/reorg/pg_repack.git \
-  && cd pg_repack \
-  && make PG_CONFIG=$PG_BIN/pg_config \
-  && make PG_CONFIG=$PG_BIN/pg_config install
-
 RUN useradd -m -U -s /bin/bash postgres
 
 RUN mkdir -p "$PG_DATA"
