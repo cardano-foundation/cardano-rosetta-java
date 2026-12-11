@@ -13,9 +13,14 @@ import org.cardanofoundation.rosetta.common.util.Constants;
 import lombok.NonNull;
 
 import org.openapitools.client.model.*;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.validation.constraints.NotNull;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -29,13 +34,49 @@ public class TokenRegistryServiceImpl implements TokenRegistryService {
 
     private final TokenQueryServiceImpl tokenQueryService;
 
+    /** Spike: metadata entries kept in memory, 0 = no cache. */
+    @Value("${cardano.rosetta.TOKEN_METADATA_CACHE_SIZE:0}")
+    private long tokenMetadataCacheSize;
+
+    /** How long a cached entry (including "no metadata") is served before it is read again. */
+    @Value("${cardano.rosetta.TOKEN_METADATA_CACHE_TTL_SECONDS:300}")
+    private long tokenMetadataCacheTtlSeconds = 300;
+
+    @javax.annotation.Nullable
+    private Cache<AssetFingerprint, TokenRegistryCurrencyData> metadataCache;
+
+    @PostConstruct
+    void initCache() {
+        if (tokenMetadataCacheSize > 0) {
+            metadataCache = Caffeine.newBuilder()
+                    .maximumSize(tokenMetadataCacheSize)
+                    .expireAfterWrite(Duration.ofSeconds(tokenMetadataCacheTtlSeconds))
+                    .build();
+            log.info("Token metadata cache enabled, size {}, ttl {} s", tokenMetadataCacheSize, tokenMetadataCacheTtlSeconds);
+        }
+    }
+
     @Override
     public Map<AssetFingerprint, TokenRegistryCurrencyData> getTokenMetadataBatch(@NotNull Set<AssetFingerprint> assetFingerprints) {
         if (assetFingerprints.isEmpty()) {
             return Map.of();
         }
 
-        return tokenQueryService.queryMetadataBatch(assetFingerprints);
+        Cache<AssetFingerprint, TokenRegistryCurrencyData> cache = metadataCache;
+        if (cache == null) {
+            return tokenQueryService.queryMetadataBatch(assetFingerprints);
+        }
+        Map<AssetFingerprint, TokenRegistryCurrencyData> result = new HashMap<>(cache.getAllPresent(assetFingerprints));
+        if (result.size() < assetFingerprints.size()) {
+            Set<AssetFingerprint> missing = new HashSet<>(assetFingerprints);
+            missing.removeAll(result.keySet());
+            // Every requested fingerprint gets an entry (defaults when it has no metadata), so misses are cached too.
+            Map<AssetFingerprint, TokenRegistryCurrencyData> loaded = tokenQueryService.queryMetadataBatch(missing);
+            cache.putAll(loaded);
+            result.putAll(loaded);
+        }
+
+        return result;
     }
 
     @Override
