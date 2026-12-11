@@ -38,6 +38,7 @@ public class Indexes {
     public static final Index IDX_REFERENCE_SCRIPT_HASH = Internal.createIndex(DSL.name("idx_reference_script_hash"), AddressUtxo.ADDRESS_UTXO, new OrderField[] { AddressUtxo.ADDRESS_UTXO.REFERENCE_SCRIPT_HASH }, false);
     public static final Index IDX_TRANSACTION_EPOCH = Internal.createIndex(DSL.name("idx_transaction_epoch"), Transaction.TRANSACTION, new OrderField[] { Transaction.TRANSACTION.EPOCH }, false);
     public static final Index IDX_TRANSACTION_SIZE_BLOCK_NUMBER = Internal.createIndex(DSL.name("idx_transaction_size_block_number"), TransactionSize.TRANSACTION_SIZE, new OrderField[] { TransactionSize.TRANSACTION_SIZE.BLOCK_NUMBER }, false);
+    public static final Index IDX_TRANSACTION_SIZE_TX_HASH = Internal.createIndex(DSL.name("idx_transaction_size_tx_hash"), TransactionSize.TRANSACTION_SIZE, new OrderField[] { TransactionSize.TRANSACTION_SIZE.TX_HASH }, false);
     public static final Index IDX_TRANSACTION_SLOT = Internal.createIndex(DSL.name("idx_transaction_slot"), Transaction.TRANSACTION, new OrderField[] { Transaction.TRANSACTION.SLOT }, false);
     public static final Index IDX_TX_INPUT_BLOCK = Internal.createIndex(DSL.name("idx_tx_input_block"), TxInput.TX_INPUT, new OrderField[] { TxInput.TX_INPUT.SPENT_AT_BLOCK }, false);
     public static final Index IDX_TX_INPUT_SLOT = Internal.createIndex(DSL.name("idx_tx_input_slot"), TxInput.TX_INPUT, new OrderField[] { TxInput.TX_INPUT.SPENT_AT_SLOT }, false);
