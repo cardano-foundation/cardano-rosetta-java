@@ -5,6 +5,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import com.bloxbean.cardano.yaci.core.protocol.chainsync.messages.Point;
+import com.bloxbean.cardano.yaci.store.events.RollbackEvent;
 import com.bloxbean.cardano.yaci.store.events.TransactionEvent;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -81,6 +83,17 @@ class CustomTransactionSizeStoreTest {
             .filteredOn(entity -> entity.getTxHash().equals("txHash1"))
             .extracting(TransactionSizeEntity::getSize)
             .containsExactly(703);
+  }
+
+
+  @Test
+  void rollback_shouldDeleteTheSizesAfterTheRollbackSlot() {
+    RollbackEvent rollbackEvent = RollbackEvent.builder().rollbackTo(new Point(205_000_000L, "blockhash")).build();
+    Mockito.when(transactionSizeRepository.deleteAfterSlot(205_000_000L)).thenReturn(3);
+
+    customTransactionSizeStore.handleRollbackEvent(rollbackEvent);
+
+    Mockito.verify(transactionSizeRepository).deleteAfterSlot(205_000_000L);
   }
 
 }
