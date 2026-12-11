@@ -231,6 +231,10 @@ public class ExceptionFactory {
                 Details.builder().message(details).build()));
     }
 
+    public static ApiException cantDecodeMempoolTransaction() {
+        return new ApiException(RosettaErrorType.CANT_DECODE_MEMPOOL_TRANSACTION.toRosettaError(false));
+    }
+
     public static ApiException transactionNotFound() {
         return new ApiException(RosettaErrorType.TRANSACTION_NOT_FOUND.toRosettaError(false));
     }
