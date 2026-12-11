@@ -74,7 +74,8 @@ class AccountServiceImplTest {
     dataMapper = new DataMapper(tokenRegistryMapper);
 
     accountMapper = new AccountMapperImpl(new AccountMapperUtil(dataMapper));
-    accountService = new AccountServiceImpl(ledgerAccountService, ledgerBlockService, accountMapper, yaciHttpGateway, addressBalanceMapper, tokenRegistryService);
+    accountService = new AccountServiceImpl(ledgerAccountService, ledgerBlockService, accountMapper, yaciHttpGateway, addressBalanceMapper, tokenRegistryService,
+        org.mockito.Mockito.mock(org.cardanofoundation.rosetta.api.account.model.repository.StakeRewardRepository.class));
   }
 
   @Test
