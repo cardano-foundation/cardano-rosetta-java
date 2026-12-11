@@ -62,8 +62,6 @@ public class CustomTransactionSizeStore {
     log.info("Rollback to slot {}: removed {} transaction sizes", rollbackSlot, deleted);
   }
 
-  }
-
   /**
    * Size from the original tx bytes (YaciConfig.returnFullTxCbor), so it matches the ledger / db-sync tx.size.
    */
