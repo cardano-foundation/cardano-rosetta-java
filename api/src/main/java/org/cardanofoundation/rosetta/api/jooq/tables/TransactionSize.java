@@ -9,7 +9,6 @@ import java.util.Collection;
 import java.util.List;
 
 import org.cardanofoundation.rosetta.api.jooq.Indexes;
-import org.cardanofoundation.rosetta.api.jooq.Keys;
 import org.cardanofoundation.rosetta.api.jooq.Public;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.TransactionSizeRecord;
 import org.jooq.Condition;
@@ -25,7 +24,6 @@ import org.jooq.Table;
 import org.jooq.TableField;
 import org.jooq.TableLike;
 import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
@@ -104,12 +102,7 @@ public class TransactionSize extends TableImpl<TransactionSizeRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_TRANSACTION_SIZE_BLOCK_NUMBER);
-    }
-
-    @Override
-    public UniqueKey<TransactionSizeRecord> getPrimaryKey() {
-        return Keys.TRANSACTION_SIZE_PKEY;
+        return Arrays.asList(Indexes.IDX_TRANSACTION_SIZE_BLOCK_NUMBER, Indexes.IDX_TRANSACTION_SIZE_TX_HASH);
     }
 
     @Override

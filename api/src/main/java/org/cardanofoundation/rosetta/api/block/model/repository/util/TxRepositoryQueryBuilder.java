@@ -183,7 +183,7 @@ public class TxRepositoryQueryBuilder {
         return TxnEntity.builder()
                 .txHash(txHash)
                 .block(blockEntity)
-                .sizeEntity(getTransactionSizeEntity(record, txHash, blockEntity))
+                .sizeEntity(getTransactionSizeEntity(record, txHash))
                 .inputKeys(readUtxoKeys(inputs, txHash))
                 .outputKeys(readUtxoKeys(outputs, txHash))
                 .fee(fee)
@@ -192,15 +192,13 @@ public class TxRepositoryQueryBuilder {
     }
 
     @Nullable
-    private static TransactionSizeEntity getTransactionSizeEntity(org.jooq.Record record,
-                                                                 String txHash,
-                                                                 BlockEntity blockEntity) {
-        Integer size = record.get("joined_tx_size", Integer.class);
+    private static TransactionSizeEntity getTransactionSizeEntity(org.jooq.Record row, String txHash) {
+        Integer size = row.get("joined_tx_size", Integer.class);
         if (size == null) {
             return null;
         }
 
-        return new TransactionSizeEntity(txHash, blockEntity != null ? blockEntity.getNumber() : 0L, size);
+        return new TransactionSizeEntity(txHash, size);
     }
 
     private List<UtxoKey> readUtxoKeys(@Nullable JSONB jsonB,
