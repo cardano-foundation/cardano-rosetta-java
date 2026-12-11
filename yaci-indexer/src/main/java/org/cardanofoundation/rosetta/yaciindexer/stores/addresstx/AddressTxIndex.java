@@ -2,17 +2,20 @@ package org.cardanofoundation.rosetta.yaciindexer.stores.addresstx;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import javax.annotation.Nullable;
 
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.event.EventListener;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -84,28 +87,62 @@ public class AddressTxIndex {
     try {
       tx.executeWithoutResult(status -> {
         List<Long> state = jdbc.queryForList(STATE_SQL, Long.class);
-        if (state.isEmpty() || toSlot <= state.getFirst()) {
+        if (state.isEmpty()) {
           return;
         }
-        insertRange(state.getFirst(), toSlot);
+        Long fromSlot = healMissedRollback(state.getFirst());
+        if (fromSlot == null || toSlot <= fromSlot) {
+          return;
+        }
+        insertRange(fromSlot, toSlot);
       });
     } catch (RuntimeException e) {
       log.error("Address tx index: could not index up to slot {}, will retry on the next commit", toSlot, e);
     }
   }
 
-  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+  /**
+   * Same listener pattern as yaci-store's own stores ({@code @EventListener} + {@code @Transactional}): joins the
+   * transaction publishing the event if there is one, runs in its own otherwise. A rollback that is missed anyway
+   * (the indexer stopped in between) is healed on the next commit, see {@link #healMissedRollback}.
+   */
+  @EventListener
+  @Transactional
   public void handleRollback(RollbackEvent rollbackEvent) {
-    long rollbackSlot = rollbackEvent.getRollbackTo().getSlot();
-    tx.executeWithoutResult(status -> {
-      List<Long> state = jdbc.queryForList(STATE_SQL, Long.class);
-      if (state.isEmpty() || state.getFirst() <= rollbackSlot) {
-        return;
-      }
-      int removed = jdbc.update("DELETE FROM rosetta_address_tx WHERE slot > ?", rollbackSlot);
-      jdbc.update("UPDATE rosetta_address_tx_state SET last_slot = ?, updated_at = now() WHERE id = 1", rollbackSlot);
-      log.info("Address tx index: rolled back to slot {}, {} rows removed", rollbackSlot, removed);
-    });
+    List<Long> state = jdbc.queryForList(STATE_SQL, Long.class);
+    if (!state.isEmpty() && state.getFirst() > rollbackEvent.getRollbackTo().getSlot()) {
+      rollbackTo(rollbackEvent.getRollbackTo().getSlot());
+    }
+  }
+
+  private void rollbackTo(long rollbackSlot) {
+    int removed = jdbc.update("DELETE FROM rosetta_address_tx WHERE slot > ?", rollbackSlot);
+    jdbc.update("UPDATE rosetta_address_tx_state SET last_slot = ?, updated_at = now() WHERE id = 1", rollbackSlot);
+    log.info("Address tx index: rolled back to slot {}, {} rows removed", rollbackSlot, removed);
+  }
+
+  /**
+   * The watermark is always the slot of a stored block. If that block is gone, yaci-store rolled it back while
+   * {@link #handleRollback} did not run: roll the index back to the newest block still stored first. Returns the slot
+   * to continue from, or null when no block is stored at or below the watermark (the state is dropped and the
+   * scheduled bootstrap starts over).
+   */
+  @Nullable
+  private Long healMissedRollback(long watermarkSlot) {
+    Long surviving = jdbc.queryForObject("SELECT MAX(slot) FROM block WHERE slot <= ?", Long.class, watermarkSlot);
+    if (surviving != null && surviving == watermarkSlot) {
+      return watermarkSlot;
+    }
+    if (surviving == null) {
+      log.warn("Address tx index: no block stored at or below watermark slot {}, bootstrapping again", watermarkSlot);
+      jdbc.update("DELETE FROM rosetta_address_tx_state");
+      return null;
+    }
+    log.warn("Address tx index: block at watermark slot {} is no longer stored, rolling back to slot {}",
+        watermarkSlot, surviving);
+    rollbackTo(surviving);
+
+    return surviving;
   }
 
   private int insertRange(long fromSlot, long toSlot) {
