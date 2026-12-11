@@ -182,12 +182,16 @@ To present a wallet's total value, clients should query both the payment address
 A stake address never holds UTXOs and cannot have a spendable balance. The `/account/balance` response for a stake address always reflects only the withdrawable rewards.
 :::
 
+:::warning Stake address balances are current only
+The rewards balance is read from the node's current ledger state, so it is only available for the tip. A request for a stake address with a `block_identifier` other than the tip returns error `5068` ("Balance at a past block is not supported for stake addresses"). Omit `block_identifier`, or pass the tip block.
+:::
+
 Internally, the Rosetta service gathers these two figures from different subsystems:
 
 - **Spendable funds** (ADA and native tokens) are obtained by summing all unspent UTXOs that belong to the payment address(es). These UTXOs are stored in the PostgreSQL database maintained by the **Yaci Indexer**.
 - **Rewards balance** is fetched directly from the **Yaci Store** through a lightweight internal HTTP call, which queries the current withdrawable rewards for the stake address.
 
-As a consequence, the spendable portion updates whenever new blocks modify the UTXO set for the payment address, whereas the rewards portion changes only after the protocol distributes staking rewards (typically once per epoch).
+As a consequence, the spendable portion updates whenever new blocks modify the UTXO set for the payment address, whereas the rewards portion changes when the protocol distributes staking rewards (once per epoch) and when rewards are withdrawn.
 
 ### `/account/coins`
 

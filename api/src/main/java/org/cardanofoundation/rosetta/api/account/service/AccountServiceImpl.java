@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import javax.annotation.Nullable;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -104,6 +105,7 @@ public class AccountServiceImpl implements AccountService {
 
               List<AddressBalance> balances;
               if (isStakeAddress(address)) {
+                ensureStakeBalanceIsRequestedAtTip(number, hash, blockDto);
                 StakeAccountInfo stakeAccountInfo = yaciHttpGateway.getStakeAccountRewards(address);
 
                 balances = List.of(balanceMapper.convertToAdaAddressBalance(stakeAccountInfo, blockDto.getNumber()));
@@ -126,6 +128,23 @@ public class AccountServiceImpl implements AccountService {
               return accountBalanceResponse;
             })
             .orElseThrow(ExceptionFactory::blockNotFoundException);
+  }
+
+  /**
+   * A stake address's balance comes from the node's current ledger state (its withdrawable rewards now), so it is
+   * only correct for the tip. A request for any other block is rejected instead of answered with today's balance
+   * labelled as that block's.
+   */
+  private void ensureStakeBalanceIsRequestedAtTip(@Nullable Long number,
+                                                  @Nullable String hash,
+                                                  BlockIdentifierExtended requestedBlock) {
+    if (number == null && hash == null) {
+      return; // no block identifier: the tip was resolved
+    }
+    long tip = ledgerBlockService.findLatestBlockIdentifier().getNumber();
+    if (requestedBlock.getNumber() != tip) {
+      throw ExceptionFactory.stakeAddressHistoricalBalanceNotSupported(requestedBlock.getNumber(), tip);
+    }
   }
 
   private Optional<BlockIdentifierExtended> findBlockOrLast(Long number, String hash) {
