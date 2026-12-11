@@ -40,7 +40,7 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `NETWORK`                                     | Network                                                               | mainnet                                | added in release 1.0.0  |
 | `MITHRIL_SYNC`                                | Sync from Mithril snapshot                                            | true                                   | added in release 1.0.0  |
 | `PROTOCOL_MAGIC`                              | Cardano protocol magic                                                | 764824073                              | added in release 1.0.0  |
-| `PG_VERSION_TAG`                              | Postgres version tag for building from source                         | REL_18_7                               | added in release 1.2.9  |
+| `PG_VERSION_TAG`                              | Postgres version tag for building from source                         | REL_19_0                               | added in release 1.2.9  |
 | `PG_IMAGE_REVISION`                           | Postgres image revision; image tag is `<PG_VERSION_TAG>_<revision>`   | 1                                      | added in release 3.0.0  |
 | `DB_NAME`                                     | Postgres database                                                     | rosetta-java                           | added in release 1.0.0  |
 | `DB_USER`                                     | Postgres admin user                                                   | rosetta_db_admin                       | added in release 1.0.0  |
