@@ -58,6 +58,8 @@ cardano:
     OFFCHAIN_DATA_ENABLED: ${OFFCHAIN_DATA_ENABLED:true}
     TOKEN_REGISTRY_ENABLED: ${TOKEN_REGISTRY_ENABLED:true}
     TOKEN_REGISTRY_LOGO_FETCH: ${TOKEN_REGISTRY_LOGO_FETCH:false}
+    # Spike: write /account/coins while reading the coins (chunked) instead of building the whole response first
+    COINS_STREAMING_ENABLED: ${COINS_STREAMING_ENABLED:false}
     CIP113_BASE_SCRIPT_HASH: ${CIP113_BASE_SCRIPT_HASH:}
 
 logging:
