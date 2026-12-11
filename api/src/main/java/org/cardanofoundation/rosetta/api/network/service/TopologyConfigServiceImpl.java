@@ -101,7 +101,7 @@ public class TopologyConfigServiceImpl implements TopologyConfigService {
 
   @Override
   public List<Peer> getDiscoveredPeers() {
-    log.info("[getDiscoveredPeers] Fetching discovered peers from yaci-indexer");
+    log.debug("[getDiscoveredPeers] Fetching discovered peers from yaci-indexer");
 
     try {
       List<DiscoveredPeer> discoveredPeers = yaciHttpGateway.getDiscoveredPeers();
