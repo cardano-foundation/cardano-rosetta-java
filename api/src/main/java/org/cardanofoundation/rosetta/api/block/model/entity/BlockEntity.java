@@ -4,6 +4,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 import jakarta.persistence.*;
 
+import org.hibernate.annotations.Immutable;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,6 +17,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 @Entity
+@Immutable
 @Table(name = "block")
 public class BlockEntity {
 

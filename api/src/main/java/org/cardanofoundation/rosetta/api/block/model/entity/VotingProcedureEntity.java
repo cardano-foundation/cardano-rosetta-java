@@ -1,6 +1,8 @@
 package org.cardanofoundation.rosetta.api.block.model.entity;
 
 import jakarta.persistence.*;
+
+import org.hibernate.annotations.Immutable;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,6 +28,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Immutable
 @Table(name = "voting_procedure")
 @IdClass(VotingProcedureId.class)
 public class VotingProcedureEntity {

@@ -6,6 +6,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.Immutable;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -14,6 +16,7 @@ import org.cardanofoundation.rosetta.api.account.model.entity.UtxoId;
 @Getter
 @NoArgsConstructor
 @Entity
+@Immutable
 @Table(name = "tx_input")
 @IdClass(UtxoId.class)
 public class TxInputEntity {
