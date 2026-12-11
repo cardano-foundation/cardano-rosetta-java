@@ -121,7 +121,7 @@ class AccountServiceImplTest {
             accountBalanceRequest, blockIdentifier, accountAddress);
     BlockIdentifierExtended block = getMockedBlockIdentifierExtended();
     when(ledgerBlockService.findBlockIdentifier(1L, HASH)).thenReturn(Optional.of(block));
-    // the requested block is the tip: the only block a stake balance can be given for (#953)
+    // The requested block is the tip, the only block a stake balance can be given for, see issue 953
     when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(block);
 
     StakeAccountInfo stakeAccountInfo = StakeAccountInfo.builder()
@@ -231,7 +231,7 @@ class AccountServiceImplTest {
 
     when(ledgerBlockService.findBlockIdentifier(1L, HASH)).thenReturn(Optional.of(block));
 
-    // the requested block is the tip: the only block a stake balance can be given for (#953)
+    // The requested block is the tip, the only block a stake balance can be given for, see issue 953
 
     when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(block);
 
@@ -322,7 +322,7 @@ class AccountServiceImplTest {
 
     when(ledgerBlockService.findBlockIdentifier(1L, HASH)).thenReturn(Optional.of(block));
 
-    // the requested block is the tip: the only block a stake balance can be given for (#953)
+    // The requested block is the tip, the only block a stake balance can be given for, see issue 953
 
     when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(block);
 
