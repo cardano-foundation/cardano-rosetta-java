@@ -23,6 +23,7 @@ When enabled, the pruning process operates as follows:
 1.  New UTXOs are indexed as transactions occur.
 2.  UTXOs are marked as spent when consumed in subsequent transactions.
 3.  A background job periodically permanently deletes spent UTXOs that are older than a configurable safety margin (default: 129,600 blocks, ~30 days on mainnet). This buffer safeguards data integrity against chain rollbacks within Cardano's finality window.
+4.  With the same schedule and safety margin, Rosetta also deletes the stored transaction sizes (`transaction_size`, one row per transaction) of blocks older than the margin. On mainnet this keeps the table at about 0.2 GB instead of about 28 GB.
 
 **Impact Summary:**
 | Aspect | Effect |
@@ -45,11 +46,13 @@ When pruning is enabled, the `/network/status` endpoint includes an additional `
 | `/account/balance`     | ✅ Works          | ⚠️ Limited             | **Low** - Current balances unaffected                                        |
 | `/account/coins`       | ✅ Works          | ⚠️ Limited             | **Low** - Current UTXO lists complete                                        |
 | `/block`               | ✅ Recent only    | ❌ Incomplete          | **High** - Missing old transaction inputs                                    |
-| `/block/transaction`   | ✅ Recent only    | ❌ Incomplete          | **High** - Missing spent UTXOs operation details                             |
+| `/block/transaction`   | ✅ Recent only    | ❌ Incomplete          | **High** - Missing spent UTXOs operation details; `metadata.size` is 0       |
 | `/search/transactions` | ⚠️ Recent only    | ❌ Limited             | **Medium** - Hash search works, address limited                              |
 | `/network/status`      | ✅ Works          | ✅ Works               | **None** - Returns additional `oldest_block_identifier` when pruning enabled |
 | `/network/*`           | ✅ Works          | ✅ Works               | **None** - Independent of UTXO data                                          |
 | `/construction/*`      | ✅ Works          | ✅ Works               | **None** - Uses current UTXOs only                                           |
+
+For transactions in blocks older than the safety margin, the transaction `metadata.size` is reported as `0` (the documented value when the size is not available), in `/block`, `/block/transaction` and `/search/transactions`.
 
 After enabling pruning, searching for transactions by their hash will always work, because transaction records themselves are never pruned. However, searching by address is limited: address-based searches rely on the UTXO set, and once spent UTXOs older than the pruning window are deleted, only transactions involving current or recently spent UTXOs can be found by address. Older history is not returned once pruned.
 
