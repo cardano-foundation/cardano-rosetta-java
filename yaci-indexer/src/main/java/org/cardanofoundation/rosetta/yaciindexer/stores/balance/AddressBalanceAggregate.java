@@ -2,17 +2,20 @@ package org.cardanofoundation.rosetta.yaciindexer.stores.balance;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import javax.annotation.Nullable;
 
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.event.EventListener;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -121,10 +124,16 @@ public class AddressBalanceAggregate {
     }
   }
 
-  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+  /**
+   * Same listener pattern as yaci-store's own stores ({@code @EventListener} + {@code @Transactional}): joins the
+   * transaction publishing the event if there is one, runs in its own otherwise. A rollback that is missed anyway
+   * (the indexer stopped between yaci-store's rollback and this one) is healed on the next commit, see
+   * {@link #healMissedRollback}.
+   */
+  @EventListener
+  @Transactional
   public void handleRollback(RollbackEvent rollbackEvent) {
-    long rollbackSlot = rollbackEvent.getRollbackTo().getSlot();
-    tx.executeWithoutResult(status -> rollbackTo(rollbackSlot));
+    rollbackTo(rollbackEvent.getRollbackTo().getSlot());
   }
 
   private void applyUpTo(long toSlot, long toBlock) {
@@ -132,9 +141,9 @@ public class AddressBalanceAggregate {
     if (state.isEmpty()) {
       return; // not bootstrapped yet
     }
-    long fromSlot = state.getFirst();
-    if (toSlot <= fromSlot) {
-      return;
+    Long fromSlot = healMissedRollback(state.getFirst());
+    if (fromSlot == null || toSlot <= fromSlot) {
+      return; // nothing stored below the watermark any more: bootstrap again
     }
     int deltas = jdbc.update(INSERT_DELTAS_SQL, fromSlot, toSlot, fromSlot, toSlot);
     jdbc.update(APPLY_DELTAS_SQL, 1, fromSlot, toSlot);
@@ -142,6 +151,31 @@ public class AddressBalanceAggregate {
     jdbc.update("UPDATE rosetta_address_balance_state SET last_slot = ?, last_block = ?, updated_at = now() WHERE id = 1",
         toSlot, toBlock);
     log.debug("Address balance aggregate: slots ({}, {}] applied, {} delta rows", fromSlot, toSlot, deltas);
+  }
+
+  /**
+   * The watermark is always the slot of a stored block. If that block is gone, yaci-store rolled it back while
+   * {@link #handleRollback} did not run (e.g. the indexer stopped in between): roll the aggregate back to the newest
+   * block still stored before applying anything new. Returns the slot to continue from, or null when no block is
+   * stored at or below the watermark any more: then the state is dropped and the scheduled bootstrap starts over.
+   */
+  @Nullable
+  private Long healMissedRollback(long watermarkSlot) {
+    Long surviving = jdbc.queryForObject("SELECT MAX(slot) FROM block WHERE slot <= ?", Long.class, watermarkSlot);
+    if (surviving != null && surviving == watermarkSlot) {
+      return watermarkSlot;
+    }
+    if (surviving == null) {
+      log.warn("Address balance aggregate: no block stored at or below watermark slot {}, bootstrapping again",
+          watermarkSlot);
+      jdbc.update("DELETE FROM rosetta_address_balance_state");
+      return null;
+    }
+    log.warn("Address balance aggregate: block at watermark slot {} is no longer stored, rolling back to slot {}",
+        watermarkSlot, surviving);
+    rollbackTo(surviving);
+
+    return surviving;
   }
 
   private void rollbackTo(long rollbackSlot) {
