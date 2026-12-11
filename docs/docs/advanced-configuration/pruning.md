@@ -126,6 +126,60 @@ It is critical to understand that disabling pruning **only affects how new block
 Without a resynchronization, your database will exist in a mixed state, and you will not see the expected results of your configuration change immediately.
 :::
 
+### Reclaiming Disk Space After the First Pruning Catch-up
+
+Pruning deletes rows; PostgreSQL does not give the space back to the operating system. Autovacuum only marks it as
+reusable inside the same table. This matters once, after the **first** pruning run on a database that holds full
+history: for example after a fresh sync or a Mithril-based bootstrap, the pruning job catches up by deleting almost
+all historical spent outputs. On mainnet that first catch-up deleted about 140 million rows from both `address_utxo`
+and `tx_input`, leaving:
+
+| Table | Live rows | On disk (table + indexes) |
+| --- | --- | --- |
+| `address_utxo` | about 14 million | about 238 GB |
+| `tx_input` | about 2.3 million | about 71 GB |
+
+The live data of `address_utxo` is about 13 GB, so roughly 90% of these files is empty space. Besides disk, a
+table that is mostly empty pages caches poorly: lookups touch far more pages than the rows they return.
+
+After that first catch-up the size stays stable: the unspent set is roughly flat (on mainnet the outputs created and
+spent per month are about equal), so autovacuum reuses the freed space for new rows. One compaction is enough.
+
+**Check whether a compaction is worth it** (compares the size on disk to the live row count):
+
+```sql
+SELECT relname,
+       n_live_tup,
+       pg_size_pretty(pg_total_relation_size(relid)) AS on_disk,
+       pg_size_pretty(pg_total_relation_size(relid) / greatest(n_live_tup, 1)) AS on_disk_per_live_row
+FROM pg_stat_user_tables
+WHERE relname IN ('address_utxo', 'tx_input');
+```
+
+An `address_utxo` row averages about 1 kB on mainnet, so tens of kB on disk per live row means the table is mostly
+empty space.
+
+**Compact** once the pruning job has caught up (the indexer logs no more large pruning batches), with the indexer
+stopped so the exclusive lock does not stall the sync:
+
+```bash
+docker compose stop yaci-indexer
+docker exec -it <postgres-container-name> psql -U <username> -d <database>
+```
+
+```sql
+VACUUM (FULL, ANALYZE, VERBOSE) tx_input;
+VACUUM (FULL, ANALYZE, VERBOSE) address_utxo;
+```
+
+```bash
+docker compose start yaci-indexer
+```
+
+`VACUUM FULL` writes a new copy of each table and its indexes and then drops the old files, so it needs free disk for
+the **live** data plus its indexes, not for the current size on disk. While it runs, the API endpoints that read these
+tables (`/account/*`, `/block*`, `/search/transactions`) wait for the lock.
+
 ### How to Resynchronize the Indexer
 
 The resynchronization process rebuilds the indexer database from your existing Cardano node data, which is much faster than resyncing the entire blockchain from scratch.
