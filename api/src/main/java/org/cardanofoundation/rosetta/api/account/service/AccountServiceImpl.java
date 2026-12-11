@@ -6,9 +6,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import javax.annotation.Nullable;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.openapitools.client.model.*;
 
@@ -43,6 +49,40 @@ public class AccountServiceImpl implements AccountService {
   private final YaciHttpGateway yaciHttpGateway;
   private final AddressBalanceMapper balanceMapper;
   private final TokenRegistryService tokenRegistryService;
+
+  /** Spike: stake-account answers kept per (stake address, block), 0 = no cache. */
+  @Value("${cardano.rosetta.STAKE_BALANCE_CACHE_SIZE:0}")
+  private long stakeBalanceCacheSize;
+
+  /**
+   * Answers of the indexer's live node query, keyed by stake address and the block the response reports: a new
+   * block makes a new key, so a cached answer is never older than the block Rosetta returns with it.
+   */
+  @Nullable
+  private Cache<StakeBalanceKey, StakeAccountInfo> stakeBalanceCache;
+
+  private record StakeBalanceKey(String stakeAddress, long blockNumber) {
+  }
+
+  @PostConstruct
+  void initStakeBalanceCache() {
+    if (stakeBalanceCacheSize > 0) {
+      stakeBalanceCache = Caffeine.newBuilder()
+          .maximumSize(stakeBalanceCacheSize)
+          .expireAfterWrite(java.time.Duration.ofMinutes(5))
+          .build();
+      log.info("Stake balance cache enabled, size {}", stakeBalanceCacheSize);
+    }
+  }
+
+  private StakeAccountInfo getStakeAccountRewards(String stakeAddress, long blockNumber) {
+    Cache<StakeBalanceKey, StakeAccountInfo> cache = stakeBalanceCache;
+    if (cache == null) {
+      return yaciHttpGateway.getStakeAccountRewards(stakeAddress);
+    }
+
+    return cache.get(new StakeBalanceKey(stakeAddress, blockNumber), key -> yaciHttpGateway.getStakeAccountRewards(stakeAddress));
+  }
 
   @Override
   public AccountBalanceResponse getAccountBalance(AccountBalanceRequest accountBalanceRequest) {
@@ -104,7 +144,7 @@ public class AccountServiceImpl implements AccountService {
 
               List<AddressBalance> balances;
               if (isStakeAddress(address)) {
-                StakeAccountInfo stakeAccountInfo = yaciHttpGateway.getStakeAccountRewards(address);
+                StakeAccountInfo stakeAccountInfo = getStakeAccountRewards(address, blockDto.getNumber());
 
                 balances = List.of(balanceMapper.convertToAdaAddressBalance(stakeAccountInfo, blockDto.getNumber()));
               } else {
