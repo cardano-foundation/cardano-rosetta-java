@@ -11,12 +11,14 @@ import lombok.Setter;
 
 import com.bloxbean.cardano.yaci.core.model.Relay;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
+import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.Type;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @Entity
+@Immutable
 @Table(name = "pool_registration")
 @IdClass(PoolRegistrationId.class)
 public class PoolRegistrationEntity {
