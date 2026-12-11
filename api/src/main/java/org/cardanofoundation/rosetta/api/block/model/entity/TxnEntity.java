@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import io.hypersistence.utils.hibernate.type.json.JsonType;
+import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.Type;
 
 @Getter
@@ -28,6 +29,7 @@ import org.hibernate.annotations.Type;
 @AllArgsConstructor
 @Builder
 @Entity
+@Immutable
 @Table(name = "transaction")
 public class TxnEntity {
 

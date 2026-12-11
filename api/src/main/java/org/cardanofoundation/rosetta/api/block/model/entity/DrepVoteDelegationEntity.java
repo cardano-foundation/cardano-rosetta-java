@@ -3,6 +3,8 @@ package org.cardanofoundation.rosetta.api.block.model.entity;
 import com.bloxbean.cardano.yaci.core.model.certs.StakeCredType;
 import com.bloxbean.cardano.yaci.core.model.governance.DrepType;
 import jakarta.persistence.*;
+
+import org.hibernate.annotations.Immutable;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,6 +19,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Immutable
 @Table(name = "delegation_vote")
 @IdClass(DrepVoteDelegationId.class)
 public class DrepVoteDelegationEntity {
