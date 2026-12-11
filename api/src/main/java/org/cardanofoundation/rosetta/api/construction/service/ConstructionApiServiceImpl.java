@@ -53,7 +53,7 @@ public class ConstructionApiServiceImpl implements ConstructionApiService {
   public ConstructionDeriveResponse constructionDeriveService(
           ConstructionDeriveRequest constructionDeriveRequest) {
     PublicKey publicKey = constructionDeriveRequest.getPublicKey();
-    log.debug("Deriving address for public key: {}", publicKey);
+    log.info("Deriving address for public key: {}", publicKey);
 
     NetworkEnum networkEnum = NetworkEnum.findByName(
                     constructionDeriveRequest.getNetworkIdentifier().getNetwork())
@@ -167,7 +167,7 @@ public class ConstructionApiServiceImpl implements ConstructionApiService {
 
     List<Operation> operations = constructionPayloadsRequest.getOperations();
 
-    log.debug("{} [constructionPayloads] Operations about to be processed", operations);
+    log.info("{} [constructionPayloads] Operations about to be processed", operations);
 
     ConstructionPayloadsRequestMetadata metadata = constructionPayloadsRequest.getMetadata();
     DepositParameters depositParameters = getDepositParameters(metadata);
@@ -309,7 +309,7 @@ public class ConstructionApiServiceImpl implements ConstructionApiService {
             .orElseThrow(ExceptionFactory::invalidNetworkError);
     Network network = networkEnum.getNetwork();
 
-    log.debug("{} [constructionParse] Processing", constructionParseRequest.getTransaction());
+    log.info(constructionParseRequest.getTransaction() + "[constructionParse] Processing");
 
     TransactionParsed result = cardanoConstructionService.parseTransaction(network,
             constructionParseRequest.getTransaction(), signed);
@@ -321,7 +321,7 @@ public class ConstructionApiServiceImpl implements ConstructionApiService {
   @Override
   public ConstructionCombineResponse constructionCombineService(
           ConstructionCombineRequest constructionCombineRequest) {
-    log.debug("[constructionCombine] Request received to sign a transaction");
+    log.info("[constructionCombine] Request received to sign a transaction");
     Array array = cardanoConstructionService.decodeTransaction(
             constructionCombineRequest.getUnsignedTransaction());
     TransactionExtraData extraData = CborMapToTransactionExtraData.convertCborMapToTransactionExtraData(
@@ -343,10 +343,10 @@ public class ConstructionApiServiceImpl implements ConstructionApiService {
           ConstructionHashRequest constructionHashRequest) {
     Array array = cardanoConstructionService.decodeTransaction(
             constructionHashRequest.getSignedTransaction());
-    log.debug("[constructionHash] About to get hash of signed transaction");
+    log.info("[constructionHash] About to get hash of signed transaction");
     byte[] signedTransactionBytes = decodeHexString(((UnicodeString) array.getDataItems().getFirst()).getString());
     String transactionHash = TransactionUtil.getTxHash(signedTransactionBytes);
-    log.debug("[constructionHash] About to return hash of signed transaction");
+    log.info("[constructionHash] About to return hash of signed transaction");
     return new TransactionIdentifierResponse(new TransactionIdentifier(transactionHash), null);
   }
 

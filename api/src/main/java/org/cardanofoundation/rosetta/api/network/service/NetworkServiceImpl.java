@@ -65,7 +65,7 @@ public class NetworkServiceImpl implements NetworkService {
 
   @Override
   public NetworkListResponse getNetworkList(MetadataRequest metadataRequest) {
-    log.debug("[networkList] Looking for all supported networks");
+    log.info("[networkList] Looking for all supported networks");
     Network supportedNetwork = getSupportedNetwork();
 
     return networkMapper.toNetworkListResponse(supportedNetwork);
@@ -73,7 +73,7 @@ public class NetworkServiceImpl implements NetworkService {
 
   @Override
   public NetworkOptionsResponse getNetworkOptions(NetworkRequest networkRequest) {
-    log.debug("[networkOptions] Looking for networkOptions");
+    log.info("[networkOptions] Looking for networkOptions");
 
     String rosettaVersion = getRosettaVersion();
     OperationStatus success = new OperationStatus().successful(true)
@@ -122,8 +122,8 @@ public class NetworkServiceImpl implements NetworkService {
 
   @Override
   public NetworkStatusResponse getNetworkStatus(NetworkRequest networkRequest) {
-    log.debug("[networkStatus] Request received: {}", networkRequest);
-    log.debug("[networkStatus] Looking for latest block");
+    log.info("[networkStatus] Request received: {}", networkRequest.toString());
+    log.info("[networkStatus] Looking for latest block");
     NetworkStatus networkStatus = networkStatus();
 
     return networkMapper.toNetworkStatusResponse(networkStatus);
@@ -144,7 +144,7 @@ public class NetworkServiceImpl implements NetworkService {
   }
 
   private NetworkStatus networkStatus() {
-    log.debug("[networkStatus] Looking for network status");
+    log.info("[networkStatus] Looking for network status");
 
     BlockIdentifierExtended latestBlock = ledgerBlockService.findLatestBlockIdentifier();
     log.debug("[networkStatus] Latest block found {}", latestBlock);

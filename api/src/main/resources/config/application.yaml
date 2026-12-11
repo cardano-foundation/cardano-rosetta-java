@@ -17,13 +17,6 @@ spring:
       write-dates-as-timestamps: false
   mvc:
     log-resolved-exception: true
-  jpa:
-    # Release the DB connection when the service returns, not after the response is written.
-    open-in-view: false
-    properties:
-      hibernate:
-        # Pad IN-lists to powers of two so their SQL (and its cached plan) is reused across list sizes.
-        query.in_clause_parameter_padding: true
   jooq:
     sql-dialect: POSTGRES
     settings:
