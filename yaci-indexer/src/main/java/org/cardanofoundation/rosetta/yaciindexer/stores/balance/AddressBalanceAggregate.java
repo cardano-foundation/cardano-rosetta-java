@@ -95,6 +95,48 @@ public class AddressBalanceAggregate {
       HAVING sum((a->>'quantity')::numeric) <> 0
       """;
 
+  /** Outputs created in the slot range (?, ?], for /account/coins. */
+  private static final String INSERT_UNSPENT_SQL = """
+      INSERT INTO rosetta_utxo_unspent (owner_addr, tx_hash, output_index, slot, amounts)
+      SELECT owner_addr, tx_hash, output_index, slot, amounts FROM address_utxo
+      WHERE slot > ? AND slot <= ? AND owner_addr IS NOT NULL AND amounts IS NOT NULL
+      ON CONFLICT DO NOTHING
+      """;
+
+  /** Records the outputs spent in the slot range (?, ?], so a rollback can restore them. */
+  private static final String JOURNAL_SPENT_SQL = """
+      INSERT INTO rosetta_utxo_spent_journal (tx_hash, output_index, spent_slot)
+      SELECT tx_hash, output_index, spent_at_slot FROM tx_input
+      WHERE spent_at_slot > ? AND spent_at_slot <= ?
+      ON CONFLICT DO NOTHING
+      """;
+
+  /** Removes the outputs spent in the slot range (?, ?]. */
+  private static final String DELETE_SPENT_SQL = """
+      DELETE FROM rosetta_utxo_unspent u USING tx_input i
+      WHERE i.spent_at_slot > ? AND i.spent_at_slot <= ?
+        AND u.tx_hash = i.tx_hash AND u.output_index = i.output_index
+      """;
+
+  /** Puts back the outputs spent after slot ? that were created at or before it (address_utxo still has them). */
+  private static final String RESTORE_SPENT_SQL = """
+      INSERT INTO rosetta_utxo_unspent (owner_addr, tx_hash, output_index, slot, amounts)
+      SELECT u.owner_addr, u.tx_hash, u.output_index, u.slot, u.amounts
+      FROM rosetta_utxo_spent_journal j
+      JOIN address_utxo u ON u.tx_hash = j.tx_hash AND u.output_index = j.output_index
+      WHERE j.spent_slot > ? AND u.slot <= ? AND u.owner_addr IS NOT NULL AND u.amounts IS NOT NULL
+      ON CONFLICT DO NOTHING
+      """;
+
+  private static final String BOOTSTRAP_UNSPENT_SQL = """
+      INSERT INTO rosetta_utxo_unspent (owner_addr, tx_hash, output_index, slot, amounts)
+      SELECT u.owner_addr, u.tx_hash, u.output_index, u.slot, u.amounts
+      FROM address_utxo u
+      WHERE u.slot <= ? AND u.owner_addr IS NOT NULL AND u.amounts IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM tx_input i
+                        WHERE i.tx_hash = u.tx_hash AND i.output_index = u.output_index AND i.spent_at_slot <= ?)
+      """;
+
   private final JdbcTemplate jdbc;
   private final TransactionTemplate tx;
   private final int snapshotDepthBlocks;
@@ -148,6 +190,9 @@ public class AddressBalanceAggregate {
     int deltas = jdbc.update(INSERT_DELTAS_SQL, fromSlot, toSlot, fromSlot, toSlot);
     jdbc.update(APPLY_DELTAS_SQL, 1, fromSlot, toSlot);
     jdbc.update(DELETE_ZERO_BALANCES_SQL, fromSlot, toSlot);
+    jdbc.update(INSERT_UNSPENT_SQL, fromSlot, toSlot);
+    jdbc.update(JOURNAL_SPENT_SQL, fromSlot, toSlot);
+    jdbc.update(DELETE_SPENT_SQL, fromSlot, toSlot);
     jdbc.update("UPDATE rosetta_address_balance_state SET last_slot = ?, last_block = ?, updated_at = now() WHERE id = 1",
         toSlot, toBlock);
     log.debug("Address balance aggregate: slots ({}, {}] applied, {} delta rows", fromSlot, toSlot, deltas);
@@ -187,6 +232,9 @@ public class AddressBalanceAggregate {
     jdbc.update(APPLY_DELTAS_SQL, -1, rollbackSlot, lastSlot);
     jdbc.update(DELETE_ZERO_BALANCES_SQL, rollbackSlot, lastSlot);
     int removed = jdbc.update("DELETE FROM rosetta_address_balance_delta WHERE slot > ?", rollbackSlot);
+    jdbc.update("DELETE FROM rosetta_utxo_unspent WHERE slot > ?", rollbackSlot);
+    jdbc.update(RESTORE_SPENT_SQL, rollbackSlot, rollbackSlot);
+    jdbc.update("DELETE FROM rosetta_utxo_spent_journal WHERE spent_slot > ?", rollbackSlot);
     jdbc.update("""
         UPDATE rosetta_address_balance_state
         SET last_slot = ?, last_block = (SELECT max(number) FROM block WHERE slot <= ?), updated_at = now()
@@ -224,14 +272,16 @@ public class AddressBalanceAggregate {
     long slot = ((Number) snapshot.get("slot")).longValue();
     log.info("Address balance aggregate: taking the snapshot at block {} (slot {})", block, slot);
     long started = System.currentTimeMillis();
-    jdbc.update("TRUNCATE rosetta_address_balance, rosetta_address_balance_delta");
+    jdbc.update("TRUNCATE rosetta_address_balance, rosetta_address_balance_delta, "
+        + "rosetta_utxo_unspent, rosetta_utxo_spent_journal");
     int rows = jdbc.update(BOOTSTRAP_SQL, slot, slot);
+    int unspent = jdbc.update(BOOTSTRAP_UNSPENT_SQL, slot, slot);
     jdbc.update("""
         INSERT INTO rosetta_address_balance_state (id, last_slot, last_block, journal_from_slot, journal_from_block, updated_at)
         VALUES (1, ?, ?, ?, ?, now())
         """, slot, block, slot, block);
-    log.info("Address balance aggregate: snapshot of {} (address, unit) balances taken in {} s",
-        rows, (System.currentTimeMillis() - started) / 1000);
+    log.info("Address balance aggregate: snapshot of {} (address, unit) balances and {} unspent outputs taken in {} s",
+        rows, unspent, (System.currentTimeMillis() - started) / 1000);
   }
 
   /** Drops the journal rows older than {@code journal-blocks}: a balance is only derived where Rosetta serves one. */
@@ -252,6 +302,10 @@ public class AddressBalanceAggregate {
         long block = ((Number) cutoff.getFirst().get("number")).longValue();
         long slot = ((Number) cutoff.getFirst().get("slot")).longValue();
         int removed = jdbc.update("DELETE FROM rosetta_address_balance_delta WHERE slot <= ?", slot);
+        jdbc.update("""
+            DELETE FROM rosetta_utxo_spent_journal
+            WHERE spent_slot <= (SELECT slot FROM block WHERE number = (SELECT max(number) FROM block) - ?)
+            """, snapshotDepthBlocks);
         jdbc.update("""
             UPDATE rosetta_address_balance_state SET journal_from_slot = ?, journal_from_block = ?
             WHERE id = 1 AND journal_from_slot < ?
