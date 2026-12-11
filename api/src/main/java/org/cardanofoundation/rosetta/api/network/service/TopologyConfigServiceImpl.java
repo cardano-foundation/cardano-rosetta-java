@@ -19,6 +19,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
@@ -33,6 +34,13 @@ public class TopologyConfigServiceImpl implements TopologyConfigService {
 
   private List<Peer> cachedPeers;
 
+  /** Discovered peers change only when the indexer's discovery job runs: ask it at most once a minute. */
+  private static final long DISCOVERED_PEERS_TTL_NANOS = TimeUnit.SECONDS.toNanos(60);
+
+  private volatile List<Peer> discoveredPeersCache = List.of();
+  private volatile long discoveredPeersFetchedAt;
+  private volatile boolean discoveredPeersFetched;
+
   @PostConstruct
   public void init() {
     TopologyConfig topologyConfig = loadTopologyConfig();
@@ -42,7 +50,7 @@ public class TopologyConfigServiceImpl implements TopologyConfigService {
 
   @Override
   public List<Peer> getPeers() {
-    List<Peer> discoveredPeers = getDiscoveredPeers();
+    List<Peer> discoveredPeers = getDiscoveredPeersCached();
 
     if (discoveredPeers.isEmpty()) {
       return getStaticPeers();
@@ -99,9 +107,20 @@ public class TopologyConfigServiceImpl implements TopologyConfigService {
     return new Peer(peerAddress, Map.of("type", "IPv4"));
   }
 
+  private List<Peer> getDiscoveredPeersCached() {
+    long now = System.nanoTime();
+    if (!discoveredPeersFetched || now - discoveredPeersFetchedAt > DISCOVERED_PEERS_TTL_NANOS) {
+      discoveredPeersCache = getDiscoveredPeers();
+      discoveredPeersFetchedAt = now;
+      discoveredPeersFetched = true;
+    }
+
+    return discoveredPeersCache;
+  }
+
   @Override
   public List<Peer> getDiscoveredPeers() {
-    log.info("[getDiscoveredPeers] Fetching discovered peers from yaci-indexer");
+    log.debug("[getDiscoveredPeers] Fetching discovered peers from yaci-indexer");
 
     try {
       List<DiscoveredPeer> discoveredPeers = yaciHttpGateway.getDiscoveredPeers();
