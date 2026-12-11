@@ -43,6 +43,7 @@ public class AccountServiceImpl implements AccountService {
   private final YaciHttpGateway yaciHttpGateway;
   private final AddressBalanceMapper balanceMapper;
   private final TokenRegistryService tokenRegistryService;
+  private final AccountCoinsStreamer accountCoinsStreamer;
 
   @Override
   public AccountBalanceResponse getAccountBalance(AccountBalanceRequest accountBalanceRequest) {
@@ -88,6 +89,17 @@ public class AccountServiceImpl implements AccountService {
     Map<AssetFingerprint, TokenRegistryCurrencyData> metadataMap = tokenRegistryService.fetchMetadataForUtxos(utxos);
 
     return accountMapper.mapToAccountCoinsResponse(latestBlock, utxos, metadataMap);
+  }
+
+  @Override
+  public void streamAccountCoins(AccountCoinsRequest accountCoinsRequest, java.io.OutputStream out) throws java.io.IOException {
+    String accountAddress = accountCoinsRequest.getAccountIdentifier().getAddress();
+    CardanoAddressUtils.verifyAddress(accountAddress);
+    List<CurrencyRequest> currencies = accountCoinsRequest.getCurrencies();
+    if (Objects.nonNull(currencies)) {
+      validateCurrencies(currencies);
+    }
+    accountCoinsStreamer.stream(accountAddress, filterRequestedCurrencies(currencies), out);
   }
 
   private AccountBalanceResponse findBalanceDataByAddressAndBlock(String address,
