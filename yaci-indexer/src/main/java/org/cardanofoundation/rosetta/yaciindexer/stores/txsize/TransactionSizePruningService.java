@@ -3,6 +3,7 @@ package org.cardanofoundation.rosetta.yaciindexer.stores.txsize;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -29,6 +30,7 @@ import org.cardanofoundation.rosetta.yaciindexer.stores.txsize.model.Transaction
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 @ConditionalOnProperty(value = "store.utxo.pruning-enabled", havingValue = "true")
 public class TransactionSizePruningService {
 
@@ -38,19 +40,11 @@ public class TransactionSizePruningService {
   private final TransactionSizeRepository transactionSizeRepository;
   private final CursorService cursorService;
   private final TransactionTemplate transactionTemplate;
-  private final long safeBlocks;
+
+  @Value("${store.utxo.pruning-safe-blocks:2160}")
+  private long safeBlocks;
 
   private final AtomicBoolean pruning = new AtomicBoolean(false);
-
-  public TransactionSizePruningService(TransactionSizeRepository transactionSizeRepository,
-                                       CursorService cursorService,
-                                       TransactionTemplate transactionTemplate,
-                                       @Value("${store.utxo.pruning-safe-blocks:2160}") long safeBlocks) {
-    this.transactionSizeRepository = transactionSizeRepository;
-    this.cursorService = cursorService;
-    this.transactionTemplate = transactionTemplate;
-    this.safeBlocks = safeBlocks;
-  }
 
   @Scheduled(fixedRateString = "${store.utxo.pruning-interval:86400}", timeUnit = TimeUnit.SECONDS, initialDelay = 120)
   public void onSchedule() {

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -45,7 +46,8 @@ class TransactionSizePruningServiceTest {
 
   @BeforeEach
   void setUp() {
-    service = new TransactionSizePruningService(repository, cursorService, transactionTemplate, SAFE_BLOCKS);
+    service = new TransactionSizePruningService(repository, cursorService, transactionTemplate);
+    ReflectionTestUtils.setField(service, "safeBlocks", SAFE_BLOCKS);
     // run each delete directly, as the transaction template would inside a transaction
     lenient().when(transactionTemplate.execute(any())).thenAnswer(invocation ->
         invocation.<TransactionCallback<?>>getArgument(0).doInTransaction(null));
