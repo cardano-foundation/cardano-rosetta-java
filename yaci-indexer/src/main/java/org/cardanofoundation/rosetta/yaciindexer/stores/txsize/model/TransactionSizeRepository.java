@@ -20,12 +20,4 @@ public interface TransactionSizeRepository extends JpaRepository<TransactionSize
       """, nativeQuery = true)
   int deleteAfterSlot(@Param("slot") long slot);
 
-  /** Deletes the sizes of transactions in blocks above the last stored block (none stored: everything). */
-  @Modifying
-  @Query(value = """
-      DELETE FROM transaction_size
-      WHERE block_number > COALESCE((SELECT MAX(number) FROM block), -1)
-      """, nativeQuery = true)
-  int deleteAboveLastStoredBlock();
-
 }

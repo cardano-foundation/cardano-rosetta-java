@@ -96,14 +96,4 @@ class CustomTransactionSizeStoreTest {
     Mockito.verify(transactionSizeRepository).deleteAfterSlot(205_000_000L);
   }
 
-
-  @Test
-  void startup_shouldRemoveSizesAboveTheLastStoredBlock() {
-    Mockito.when(transactionSizeRepository.deleteAboveLastStoredBlock()).thenReturn(2);
-
-    customTransactionSizeStore.removeSizesAboveLastStoredBlock();
-
-    Mockito.verify(transactionSizeRepository).deleteAboveLastStoredBlock();
-  }
-
 }

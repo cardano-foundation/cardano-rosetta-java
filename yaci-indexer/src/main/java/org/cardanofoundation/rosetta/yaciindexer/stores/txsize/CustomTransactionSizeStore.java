@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +50,9 @@ public class CustomTransactionSizeStore {
   /**
    * Removes the sizes of the transactions rolled back, i.e. in blocks after the rollback point. Same listener pattern
    * as yaci-store's own stores ({@code @EventListener} + {@code @Transactional}): it joins the transaction that
-   * publishes the event if there is one, and runs in its own transaction otherwise.
+   * publishes the event if there is one, and runs in its own transaction otherwise. A rollback missed because the
+   * indexer stopped before this ran is applied on the next start: yaci-store then publishes a RollbackEvent to its
+   * cursor (StartService), which this handler receives like any other.
    */
   @EventListener
   @Transactional
@@ -61,19 +62,6 @@ public class CustomTransactionSizeStore {
     log.info("Rollback to slot {}: removed {} transaction sizes", rollbackSlot, deleted);
   }
 
-  /**
-   * Removes sizes above the last stored block, at start-up and before yaci-store starts syncing (it starts on
-   * {@code ApplicationReadyEvent}, which always follows {@code ApplicationStartedEvent}). Covers a rollback whose
-   * yaci-store part was committed but whose {@link #handleRollbackEvent} did not run, e.g. the indexer stopped in
-   * between: the table never keeps rows for blocks that are no longer stored.
-   */
-  @EventListener(ApplicationStartedEvent.class)
-  @Transactional
-  public void removeSizesAboveLastStoredBlock() {
-    int deleted = transactionSizeRepository.deleteAboveLastStoredBlock();
-    if (deleted > 0) {
-      log.info("Removed {} transaction sizes above the last stored block (rollback not applied before a stop)", deleted);
-    }
   }
 
   /**
