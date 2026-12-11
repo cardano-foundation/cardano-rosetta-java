@@ -180,6 +180,31 @@ docker compose start yaci-indexer
 the **live** data plus its indexes, not for the current size on disk. While it runs, the API endpoints that read these
 tables (`/account/*`, `/block*`, `/search/transactions`) wait for the lock.
 
+#### Online alternative: pg_repack (no downtime)
+
+`VACUUM FULL` blocks every read and write of the table while it runs. For deployments that must stay up (for
+example exchanges), the Postgres image ships [pg_repack](https://reorg.github.io/pg_repack/), which rebuilds the table
+while the indexer and the API keep working. It copies the live rows into a new table and records concurrent
+changes with a trigger. It replays them and swaps the tables. It takes an exclusive lock only briefly, at the start and
+for the final swap.
+
+```bash
+# once per database
+docker exec -it <postgres-container-name> psql -U <username> -d <database> -c "CREATE EXTENSION IF NOT EXISTS pg_repack"
+
+# rebuild the two tables online (the indexer and the API can keep running)
+docker exec -it <postgres-container-name> pg_repack -h localhost -p <port> -U <username> -d <database> \
+  --table=tx_input --table=address_utxo --wait-timeout=60 --no-kill-backend
+```
+
+- Free disk: about twice the size of the **live** table plus its indexes (the old files are dropped at the end).
+- `--no-kill-backend` makes pg_repack skip a table, rather than cancel other sessions, if it cannot get the short
+  exclusive lock within `--wait-timeout` seconds; run it again later.
+- If pg_repack is interrupted, it can leave a trigger and a log table behind. `DROP EXTENSION pg_repack CASCADE`
+  followed by `CREATE EXTENSION pg_repack` removes them.
+- PostgreSQL 19 adds the same capability to core as `REPACK (CONCURRENTLY)`; once the image moves to PostgreSQL 19,
+  no extension is needed.
+
 ### How to Resynchronize the Indexer
 
 The resynchronization process rebuilds the indexer database from your existing Cardano node data, which is much faster than resyncing the entire blockchain from scratch.
