@@ -189,13 +189,12 @@ changes with a trigger. It replays them and swaps the tables. It takes an exclus
 for the final swap.
 
 ```bash
-# once per database, as the PostgreSQL superuser (the Rosetta database user is not a superuser)
-docker exec -it <postgres-container-name> sudo -u postgres psql -p <port> -d <database> \
-  -c "CREATE EXTENSION IF NOT EXISTS pg_repack"
+# once per database
+docker exec -it <postgres-container-name> psql -U <username> -d <database> -c "CREATE EXTENSION IF NOT EXISTS pg_repack"
 
-# rebuild the two tables online as their owner, the Rosetta database user (the indexer and the API keep running)
+# rebuild the two tables online (the indexer and the API can keep running)
 docker exec -it <postgres-container-name> pg_repack -h localhost -p <port> -U <username> -d <database> \
-  --no-superuser-check --table=tx_input --table=address_utxo --wait-timeout=60 --no-kill-backend
+  --table=tx_input --table=address_utxo --wait-timeout=60 --no-kill-backend
 ```
 
 - Free disk: about twice the size of the **live** table plus its indexes (the old files are dropped at the end).
