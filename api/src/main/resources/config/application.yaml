@@ -42,6 +42,9 @@ cardano:
     DEVKIT_PORT: ${DEVKIT_PORT:3333}
     SEARCH_LIMIT: ${SEARCH_LIMIT:100}
     OFFLINE_MODE: ${OFFLINE_MODE:false}
+    # Mempool over the node's local-tx-monitor protocol (needs the node socket, so not in offline mode)
+    MEMPOOL_ENABLED: ${MEMPOOL_ENABLED:false}
+    MEMPOOL_POLL_INTERVAL_MS: ${MEMPOOL_POLL_INTERVAL_MS:1000}
 
     SYNC_GRACE_SLOTS_COUNT: ${SYNC_GRACE_SLOTS_COUNT:200}
     REMOVE_SPENT_UTXOS: ${REMOVE_SPENT_UTXOS:true}
