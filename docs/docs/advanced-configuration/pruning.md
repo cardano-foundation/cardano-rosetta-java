@@ -201,7 +201,7 @@ This is necessary in two main scenarios:
   ```
 
     :::warning Database Maintenance Required
-    The VACUUM FULL operation requires an exclusive lock on the tables and can take significant time to complete.   Plan for potential downtime during this maintenance operation. In addition, sufficient free disk space must be available, since VACUUM FULL rewrites each table by creating a new copy before replacing the old one. For example, in this case you would need approximately 400 GB of free space to complete the operation. The process will:
+    The VACUUM FULL operation requires an exclusive lock on the tables and can take significant time to complete.   Plan for potential downtime during this maintenance operation. In addition, sufficient free disk space must be available, since VACUUM FULL rewrites each table by creating a new copy before replacing the old one. The space needed is the size of the live data plus its indexes, not the current size on disk: on mainnet, after the first pruning catch-up, the new copies of both tables took about 21 GB, and the operation took about 14 minutes. The process will:
 
     - **Reclaim disk space**: Remove the gaps left by deleted spent UTXOs
     - **Reorganize table data**: Compact the remaining data for better performance
