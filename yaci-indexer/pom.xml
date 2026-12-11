@@ -92,6 +92,13 @@
             <artifactId>yaci-store-staking-spring-boot-starter</artifactId>
             <version>${yaci-store.version}</version>
         </dependency>
+        <!-- Spike: reward history (adapot) for stake-address balances at any block; brings the mir and account
+             starters. Only active with ADAPOT_ENABLED=true (store.adapot.enabled / store.account.enabled). -->
+        <dependency>
+            <groupId>com.bloxbean.cardano</groupId>
+            <artifactId>yaci-store-adapot-spring-boot-starter</artifactId>
+            <version>${yaci-store.version}</version>
+        </dependency>
         <!-- auto recovery support -->
         <dependency>
             <groupId>com.bloxbean.cardano</groupId>
