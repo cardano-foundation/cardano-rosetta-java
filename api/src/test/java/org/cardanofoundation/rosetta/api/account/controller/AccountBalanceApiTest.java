@@ -205,19 +205,18 @@ class AccountBalanceApiTest extends BaseSpringMvcSetup {
   }
 
   @Test
-  void accountBalanceStakeAddressUntilBlockNumber_Test() {
-    String balanceUpToBlock = "969750";
+  void accountBalanceStakeAddressAtPastBlockIsRejected_Test() throws Exception {
+    // The reward balance comes from the node's current ledger state: it cannot be given for a past block (#953).
     AccountBalanceRequest accountBalanceRequest = newAccBalanceUntilBlock(
             STAKE_ADDRESS_WITH_EARNED_REWARDS, upToBlockNumber, upToBlockHash);
 
-    AccountBalanceResponse accountBalanceResponse =  post(accountBalanceRequest);
-
-    assertNotNull(accountBalanceResponse);
-    assertEquals(1, accountBalanceResponse.getBalances().size());
-
-//    assertEquals(TestConstants.STAKE_ACCOUNT_BALANCE_AMOUNT,
-//            accountBalanceResponse.getBalances().getFirst().getValue());
-//    assertAdaCurrency(accountBalanceResponse);
+    mockMvc.perform(MockMvcRequestBuilders.post("/account/balance")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(accountBalanceRequest)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value(5068))
+            .andExpect(jsonPath("$.message").value("Balance at a past block is not supported for stake addresses"))
+            .andExpect(jsonPath("$.retriable").value(false));
   }
 
   @Test
