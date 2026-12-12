@@ -95,7 +95,7 @@ It also collects [token metadata](../advanced-configuration/token-metadata): CIP
 PostgreSQL database stores indexed blockchain data in a structured format optimized for API queries. While YACI store supports multiple database options, PostgreSQL is the default and recommended choice for this implementation.
 
 :::info
-**Version**: 18.7  
+**Version**: 19.0  
 **Schema name**: Based on network (e.g., mainnet, preprod)  
 **Default credentials**: Username: rosetta_db_admin, Password: configurable  
 **Data directory**: `/var/lib/postgresql/data` (mapped to `${DB_PATH}` on the host)
