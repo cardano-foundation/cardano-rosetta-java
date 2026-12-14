@@ -12,6 +12,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.bloxbean.cardano.yaci.helper.model.Transaction;
+import com.bloxbean.cardano.yaci.store.events.RollbackEvent;
 import com.bloxbean.cardano.yaci.store.events.TransactionEvent;
 import com.bloxbean.cardano.yaci.store.transaction.util.TxSizeUtil;
 
@@ -44,6 +45,21 @@ public class CustomTransactionSizeStore {
 
       // TODO add storing error to db?
     }
+  }
+
+  /**
+   * Removes the sizes of the transactions rolled back, i.e. in blocks after the rollback point. Same listener pattern
+   * as yaci-store's own stores ({@code @EventListener} + {@code @Transactional}): it joins the transaction that
+   * publishes the event if there is one, and runs in its own transaction otherwise. A rollback missed because the
+   * indexer stopped before this ran is applied on the next start: yaci-store then publishes a RollbackEvent to its
+   * cursor (StartService), which this handler receives like any other.
+   */
+  @EventListener
+  @Transactional
+  public void handleRollbackEvent(RollbackEvent rollbackEvent) {
+    long rollbackSlot = rollbackEvent.getRollbackTo().getSlot();
+    int deleted = transactionSizeRepository.deleteAfterSlot(rollbackSlot);
+    log.info("Rollback to slot {}: removed {} transaction sizes", rollbackSlot, deleted);
   }
 
   /**

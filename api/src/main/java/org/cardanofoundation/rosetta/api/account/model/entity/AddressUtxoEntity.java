@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import io.hypersistence.utils.hibernate.type.json.JsonType;
+import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.Type;
 
 import org.cardanofoundation.rosetta.api.account.model.domain.Amt;
@@ -20,6 +21,7 @@ import org.cardanofoundation.rosetta.api.account.model.domain.Amt;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Immutable
 @Table(name = "address_utxo")
 @IdClass(UtxoId.class)
 public class AddressUtxoEntity {

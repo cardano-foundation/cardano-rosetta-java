@@ -2,6 +2,8 @@ package org.cardanofoundation.rosetta.api.block.model.entity;
 
 import jakarta.persistence.*;
 
+import org.hibernate.annotations.Immutable;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -10,6 +12,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
+@Immutable
 @Table(name = "pool_retirement")
 @IdClass(PoolRetirementId.class)
 public class PoolRetirementEntity {

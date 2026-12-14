@@ -10,12 +10,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import io.hypersistence.utils.hibernate.type.json.JsonType;
+import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.Type;
 
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Immutable
 @Table(name = "epoch_param")
 public class EpochParamEntity {
 
