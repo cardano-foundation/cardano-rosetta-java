@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.openapitools.client.model.*;
 
@@ -17,6 +18,7 @@ import org.cardanofoundation.rosetta.api.account.mapper.AccountMapper;
 import org.cardanofoundation.rosetta.api.account.mapper.AddressBalanceMapper;
 import org.cardanofoundation.rosetta.api.account.model.domain.AddressBalance;
 import org.cardanofoundation.rosetta.api.account.model.domain.Utxo;
+import org.cardanofoundation.rosetta.api.account.model.repository.StakeRewardRepository;
 import org.cardanofoundation.rosetta.api.common.model.AssetFingerprint;
 import org.cardanofoundation.rosetta.api.common.model.TokenRegistryCurrencyData;
 import org.cardanofoundation.rosetta.api.common.service.TokenRegistryService;
@@ -44,6 +46,17 @@ public class AccountServiceImpl implements AccountService {
   private final YaciHttpGateway yaciHttpGateway;
   private final AddressBalanceMapper balanceMapper;
   private final TokenRegistryService tokenRegistryService;
+  private final StakeRewardRepository stakeRewardRepository;
+
+  /** Spike: answer stake-address balances from the indexer's adapot reward history, at any retained block. */
+  @Value("${cardano.rosetta.ADAPOT_ENABLED:false}")
+  private boolean adapotEnabled;
+
+  @Value("${cardano.rosetta.REMOVE_SPENT_UTXOS:true}")
+  private boolean removeSpentUtxos;
+
+  @Value("${cardano.rosetta.REMOVE_SPENT_UTXOS_LAST_BLOCKS_GRACE_COUNT:129600}")
+  private long removeSpentUtxosGraceBlocks = 129_600;
 
   @Override
   public AccountBalanceResponse getAccountBalance(AccountBalanceRequest accountBalanceRequest) {
@@ -104,7 +117,9 @@ public class AccountServiceImpl implements AccountService {
               );
 
               List<AddressBalance> balances;
-              if (isStakeAddress(address)) {
+              if (isStakeAddress(address) && adapotEnabled) {
+                balances = List.of(stakeBalanceFromRewardHistory(address, number, hash, blockDto));
+              } else if (isStakeAddress(address)) {
                 ensureStakeBalanceIsRequestedAtTip(number, hash, blockDto);
                 StakeAccountInfo stakeAccountInfo = yaciHttpGateway.getStakeAccountRewards(address);
 
@@ -145,6 +160,28 @@ public class AccountServiceImpl implements AccountService {
     if (requestedBlock.getNumber() != tip) {
       throw ExceptionFactory.stakeAddressHistoricalBalanceNotSupported(requestedBlock.getNumber(), tip);
     }
+  }
+
+  /**
+   * Stake-address balance at {@code block} from the adapot reward history (no node query). With spent-UTxO pruning,
+   * withdrawn rewards are pruned after the same window, so blocks older than that window are rejected rather than
+   * answered with an incomplete balance.
+   */
+  private AddressBalance stakeBalanceFromRewardHistory(String address,
+                                                       @Nullable Long number,
+                                                       @Nullable String hash,
+                                                       BlockIdentifierExtended block) {
+    boolean blockRequested = number != null || hash != null;
+    if (blockRequested && removeSpentUtxos) {
+      long tip = ledgerBlockService.findLatestBlockIdentifier().getNumber();
+      if (block.getNumber() < tip - removeSpentUtxosGraceBlocks) {
+        throw ExceptionFactory.stakeAddressHistoricalBalanceNotSupported(block.getNumber(), tip);
+      }
+    }
+    var rewards = stakeRewardRepository.findWithdrawableRewardsAtBlock(address, block.getNumber());
+
+    return balanceMapper.convertToAdaAddressBalance(
+        StakeAccountInfo.builder().stakeAddress(address).withdrawableAmount(rewards).build(), block.getNumber());
   }
 
   private Optional<BlockIdentifierExtended> findBlockOrLast(Long number, String hash) {

@@ -78,7 +78,8 @@ class AccountServiceImplStakeBalanceBlockTest {
     DataMapper dataMapper = new DataMapper(new TokenRegistryMapperImpl());
     accountService = new AccountServiceImpl(ledgerAccountService, ledgerBlockService,
         new AccountMapperImpl(new AccountMapperUtil(dataMapper)), yaciHttpGateway, new AddressBalanceMapperImpl(),
-        tokenRegistryService);
+        tokenRegistryService, org.mockito.Mockito.mock(
+            org.cardanofoundation.rosetta.api.account.model.repository.StakeRewardRepository.class));
   }
 
   @Nested
