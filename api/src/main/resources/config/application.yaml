@@ -58,6 +58,8 @@ cardano:
     BLOCK_TRANSACTIONS_THRESHOLD: ${BLOCK_TRANSACTIONS_THRESHOLD:450}
     # Spike: read /account/balance from the indexer-maintained rosetta_address_balance aggregate
     BALANCE_AGGREGATE_ENABLED: ${BALANCE_AGGREGATE_ENABLED:false}
+    # Spike: /search/transactions by address from the indexer-maintained rosetta_address_tx index
+    ADDRESS_TX_INDEX_ENABLED: ${ADDRESS_TX_INDEX_ENABLED:false}
 
     YACI_HTTP_BASE_URL: ${YACI_HTTP_BASE_URL:http://localhost:9095}
     HTTP_CONNECT_TIMEOUT_SECONDS: ${HTTP_CONNECT_TIMEOUT_SECONDS:5}
