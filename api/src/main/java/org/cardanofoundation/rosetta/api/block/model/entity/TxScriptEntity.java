@@ -11,6 +11,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.Immutable;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -21,6 +23,7 @@ import org.cardanofoundation.rosetta.common.enumeration.ScriptType;
 @Getter
 @NoArgsConstructor
 @Entity
+@Immutable
 @Table(name = "transaction_scripts")
 public class TxScriptEntity {
 
