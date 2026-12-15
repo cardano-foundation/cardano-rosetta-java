@@ -44,6 +44,7 @@ These values are shared across all subcharts via `global.*`.
 | `global.mithril.aggregatorEndpoint` | `""` | `AGGREGATOR_ENDPOINT` | Custom aggregator URL. Empty = use network default |
 | `global.mithril.genesisVerificationKey` | `""` | `GENESIS_VERIFICATION_KEY` | Custom genesis verification key |
 | `global.mithril.ancillaryVerificationKey` | `""` | `ANCILLARY_VERIFICATION_KEY` | Custom ancillary verification key |
+| `global.mithril.utxoHdFlavor` | `"LSM"` | `MITHRIL_UTXO_HD_FLAVOR` | UTxO-HD flavor the init container converts the ledger snapshot to on every start (once per change); must match `LedgerDB.Backend` in the node config. The conversion only runs while `global.mithril.enabled` is `true` |
 
 ### Storage (`global.storage`)
 

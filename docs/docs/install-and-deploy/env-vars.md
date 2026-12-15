@@ -63,6 +63,7 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `AGGREGATOR_ENDPOINT`                         | Mithril aggregator endpoint (uses default if not set)                 | (empty)                                | added in release 1.0.0  |
 | `GENESIS_VERIFICATION_KEY`                    | Mithril genesis verification key (uses default if not set)            | (empty)                                | added in release 1.0.0  |
 | `ANCILLARY_VERIFICATION_KEY`                  | Mithril ancillary verification key (uses default if not set)          | (empty)                                | added in release 1.2.9  |
+| `MITHRIL_UTXO_HD_FLAVOR`                      | UTxO-HD flavor the ledger snapshot is converted to before the node starts (`LSM` or `InMemory`); must match `LedgerDB.Backend` in the node config, see [UTxO-HD ledger backend](../advanced-configuration/utxo-hd.md) | LSM | added in release 3.0.0  |
 | `RELEASE_VERSION`                             | Docker image tag for API and Indexer images                           | 2.4.4                                  | added in release 2.0.0  |
 | `API_SPRING_PROFILES_ACTIVE`                  | API spring profile                                                    | staging                                | added in release 1.0.0  |
 | `API_PORT`                                    | Rosetta API exposed port                                              | 8082                                   | added in release 1.0.0  |

@@ -29,9 +29,11 @@ spec:
             - |
               if [ -d /node/db ] && [ "$(ls -A /node/db 2>/dev/null)" ]; then
                 echo "Node DB already exists ($(du -sh /node/db 2>/dev/null | cut -f1)), skipping Mithril download"
-                exit 0
+                # The entrypoint still converts the ledger snapshot to MITHRIL_UTXO_HD_FLAVOR if needed.
+                export MITHRIL_SYNC=false
+              else
+                echo "No existing node DB found, starting Mithril download..."
               fi
-              echo "No existing node DB found, starting Mithril download..."
               exec /sbin/entrypoint.sh
           env:
             - name: NETWORK
@@ -46,6 +48,14 @@ spec:
               value: {{ .Values.global.mithril.genesisVerificationKey | quote }}
             - name: ANCILLARY_VERIFICATION_KEY
               value: {{ .Values.global.mithril.ancillaryVerificationKey | quote }}
+            - name: CARDANO_NODE_VERSION
+              value: {{ .Values.global.cardanoNodeVersion | quote }}
+            - name: MITHRIL_UTXO_HD_FLAVOR
+              value: {{ .Values.global.mithril.utxoHdFlavor | default "LSM" | quote }}
+          # The LSM ledger snapshot conversion uses io_uring, which the runtime's default seccomp profile blocks.
+          securityContext:
+            seccompProfile:
+              type: Unconfined
           volumeMounts:
             - name: node-data
               mountPath: /node
@@ -59,6 +69,11 @@ spec:
         - name: cardano-node
           image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s" .Values.global.cardanoNodeVersion) | quote }}
           command: ["/sbin/entrypoint.sh", "cardano-node"]
+          # The LSM ledger backend (UTxO-HD) does its disk I/O with io_uring, which the runtime's default seccomp
+          # profile blocks.
+          securityContext:
+            seccompProfile:
+              type: Unconfined
           env:
             - name: CARDANO_NODE_SOCKET_PATH
               value: /node/node.socket
