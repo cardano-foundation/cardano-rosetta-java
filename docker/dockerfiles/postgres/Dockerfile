@@ -25,9 +25,9 @@ RUN apt update && apt install -y \
   && update-locale LANG=en_US.UTF-8 \
   && apt clean
 
-# Source tag for the PostgreSQL git checkout (PostgreSQL 18.7). The data directory stays at
-# /var/lib/postgresql/data, so an existing PostgreSQL 18 data directory starts unchanged.
-ENV PG_VERSION_TAG=REL_18_7
+# Source tag for the PostgreSQL git checkout (PostgreSQL 19.0). A PostgreSQL 18 data directory does not start on
+# PostgreSQL 19: a new major version needs a fresh database (resync) or pg_upgrade.
+ENV PG_VERSION_TAG=REL_19_0
 ENV PG_DATA="/var/lib/postgresql/data"
 ENV PG_BIN="/usr/local/pgsql/bin"
 ENV PATH="$PG_BIN:$PATH"
