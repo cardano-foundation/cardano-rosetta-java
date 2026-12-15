@@ -86,6 +86,8 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `INDEX_QUERY_TIMEOUT_SECONDS`                 | JDBC statement timeout per `CREATE/DROP INDEX CONCURRENTLY`           | 21600                                  | added in release 2.3.0  |
 | `YACI_SPRING_PROFILES`                        | Yaci indexer spring profile (postgres, n2c-socket)                    | postgres,n2c-socket                    | added in release 1.0.0  |
 | `DEVKIT_ENABLED`                              | Devkit enabled                                                        | false                                  | added in release 1.0.0  |
+| `MEMPOOL_ENABLED`                             | Serve `/mempool` and `/mempool/transaction` from the node's mempool (local-tx-monitor over the node socket; not in offline mode)| false                                  | added in release 4.0.0 (spike)|
+| `MEMPOOL_POLL_INTERVAL_MS`                    | Delay between two reads of the node's mempool, in milliseconds        | 1000                                   | added in release 4.0.0 (spike)|
 | `DEVKIT_URL`                                  | Devkit URL                                                            | yaci-cli                               | added in release 1.0.0  |
 | `DEVKIT_PORT`                                 | Devkit port                                                           | 3333                                   | added in release 1.0.0  |
 | `LOG_FILE_NAME`                               | Log file name with path                                               | /var/log/rosetta-java/rosetta-api.log  | added in release 1.0.0  |
