@@ -88,7 +88,7 @@ class BlockToEntityTest extends BaseMapperSetup {
         .block(BlockEntity.builder().hash("blockHash1").number(22L).build())
         .fee(BigInteger.TEN)
         .inputKeys(List.of())
-            .sizeEntity(new TransactionSizeEntity("txHash", 0L, 0))
+            .sizeEntity(new TransactionSizeEntity("txHash", 0))
         .outputKeys(List.of())
         .build());
   }

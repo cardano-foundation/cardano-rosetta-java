@@ -23,9 +23,6 @@ public class TransactionSizeEntity {
   @Id
   private String txHash;
 
-  @Column(name = "block_number")
-  private long blockNumber;
-
   @Column(name = "size")
   private int size;
 

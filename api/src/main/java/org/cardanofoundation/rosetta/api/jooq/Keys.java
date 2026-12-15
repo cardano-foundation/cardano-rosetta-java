@@ -10,7 +10,6 @@ import org.cardanofoundation.rosetta.api.jooq.tables.Cip26Metadata;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip68Metadata;
 import org.cardanofoundation.rosetta.api.jooq.tables.InvalidTransaction;
 import org.cardanofoundation.rosetta.api.jooq.tables.Transaction;
-import org.cardanofoundation.rosetta.api.jooq.tables.TransactionSize;
 import org.cardanofoundation.rosetta.api.jooq.tables.TxInput;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.AddressUtxoRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.BlockRecord;
@@ -18,7 +17,6 @@ import org.cardanofoundation.rosetta.api.jooq.tables.records.Cip26MetadataRecord
 import org.cardanofoundation.rosetta.api.jooq.tables.records.Cip68MetadataRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.InvalidTransactionRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.TransactionRecord;
-import org.cardanofoundation.rosetta.api.jooq.tables.records.TransactionSizeRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.TxInputRecord;
 import org.jooq.TableField;
 import org.jooq.UniqueKey;
@@ -43,6 +41,5 @@ public class Keys {
     public static final UniqueKey<Cip68MetadataRecord> CIP68_METADATA_PKEY = Internal.createUniqueKey(Cip68Metadata.CIP68_METADATA, DSL.name("cip68_metadata_pkey"), new TableField[] { Cip68Metadata.CIP68_METADATA.POLICY_ID, Cip68Metadata.CIP68_METADATA.ASSET_NAME, Cip68Metadata.CIP68_METADATA.SLOT, Cip68Metadata.CIP68_METADATA.TX_HASH }, true);
     public static final UniqueKey<InvalidTransactionRecord> INVALID_TRANSACTION_PKEY = Internal.createUniqueKey(InvalidTransaction.INVALID_TRANSACTION, DSL.name("invalid_transaction_pkey"), new TableField[] { InvalidTransaction.INVALID_TRANSACTION.TX_HASH }, true);
     public static final UniqueKey<TransactionRecord> TRANSACTION_PKEY = Internal.createUniqueKey(Transaction.TRANSACTION, DSL.name("transaction_pkey"), new TableField[] { Transaction.TRANSACTION.TX_HASH }, true);
-    public static final UniqueKey<TransactionSizeRecord> TRANSACTION_SIZE_PKEY = Internal.createUniqueKey(TransactionSize.TRANSACTION_SIZE, DSL.name("transaction_size_pkey"), new TableField[] { TransactionSize.TRANSACTION_SIZE.TX_HASH }, true);
     public static final UniqueKey<TxInputRecord> TX_INPUT_PKEY = Internal.createUniqueKey(TxInput.TX_INPUT, DSL.name("tx_input_pkey"), new TableField[] { TxInput.TX_INPUT.OUTPUT_INDEX, TxInput.TX_INPUT.TX_HASH }, true);
 }

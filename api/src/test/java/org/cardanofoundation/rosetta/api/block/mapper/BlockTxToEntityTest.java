@@ -28,7 +28,7 @@ class BlockTxToEntityTest extends BaseMapperSetup {
   @Test
   void mapToBlockTx_Test() {
     //given
-    TxnEntity from = newTxnEntity(new TransactionSizeEntity("txHash1", 22L, 703));
+    TxnEntity from = newTxnEntity(new TransactionSizeEntity("txHash1", 703));
     //when
     BlockTx into = my.mapToBlockTx(from);
     //then
