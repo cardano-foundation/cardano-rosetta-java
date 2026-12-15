@@ -13,6 +13,18 @@ public class ExceptionFactory {
         return new ApiException(RosettaErrorType.BLOCK_NOT_FOUND.toRosettaError(false));
     }
 
+    /**
+     * Thrown only when the client explicitly asks for a stake address's balance at a block (a {@code block_identifier}
+     * with an index or a hash) that is no longer the tip. The balance is the current withdrawable reward balance,
+     * read from the node's current ledger state; historical reward balances are not supported yet.
+     */
+    public static ApiException stakeAddressHistoricalBalanceNotSupported(long requestedBlock, long tipBlock) {
+        return new ApiException(RosettaErrorType.STAKE_ADDRESS_HISTORICAL_BALANCE_NOT_SUPPORTED.toRosettaError(false,
+                Details.builder().message(("Requested block %d is no longer the tip (current tip %d). Only the current "
+                        + "reward balance is known: request the current tip, or omit block_identifier for the current "
+                        + "balance.").formatted(requestedBlock, tipBlock)).build()));
+    }
+
     public static ApiException genesisBlockNotFound() {
         return new ApiException(RosettaErrorType.GENESIS_BLOCK_NOT_FOUND.toRosettaError(false));
     }
