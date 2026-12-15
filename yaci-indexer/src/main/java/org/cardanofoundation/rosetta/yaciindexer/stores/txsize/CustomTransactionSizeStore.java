@@ -2,7 +2,6 @@ package org.cardanofoundation.rosetta.yaciindexer.stores.txsize;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 import javax.annotation.Nullable;
 
@@ -12,23 +11,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import co.nstant.in.cbor.model.Array;
-import co.nstant.in.cbor.model.DataItem;
-import co.nstant.in.cbor.model.Map;
-import co.nstant.in.cbor.model.UnsignedInteger;
-import com.bloxbean.cardano.client.util.HexUtil;
-import com.bloxbean.cardano.yaci.core.util.CborSerializationUtil;
 import com.bloxbean.cardano.yaci.helper.model.Transaction;
+import com.bloxbean.cardano.yaci.store.events.RollbackEvent;
 import com.bloxbean.cardano.yaci.store.events.TransactionEvent;
+import com.bloxbean.cardano.yaci.store.transaction.util.TxSizeUtil;
 
-import org.cardanofoundation.rosetta.yaciindexer.domain.model.TransactionBuildingConstants;
-import org.cardanofoundation.rosetta.yaciindexer.service.TransactionScriptSizeCalculator;
-import org.cardanofoundation.rosetta.yaciindexer.service.TransactionSizeCalculator;
 import org.cardanofoundation.rosetta.yaciindexer.stores.txsize.model.TransactionSizeEntity;
 import org.cardanofoundation.rosetta.yaciindexer.stores.txsize.model.TransactionSizeRepository;
 
-import static co.nstant.in.cbor.model.SimpleValue.TRUE;
-import static org.cardanofoundation.rosetta.yaciindexer.domain.model.TransactionBuildingConstants.*;
+import static com.bloxbean.cardano.client.util.HexUtil.decodeHexString;
 
 @Service
 @RequiredArgsConstructor
@@ -36,8 +27,6 @@ import static org.cardanofoundation.rosetta.yaciindexer.domain.model.Transaction
 public class CustomTransactionSizeStore {
 
   private final TransactionSizeRepository transactionSizeRepository;
-  private final TransactionSizeCalculator transactionSizeCalculator;
-  private final TransactionScriptSizeCalculator transactionScriptSizeCalculator;
 
   @EventListener
   @Transactional
@@ -45,7 +34,7 @@ public class CustomTransactionSizeStore {
     try {
       List<TransactionSizeEntity> transactionSizeEntities = transactionEvent.getTransactions()
               .stream()
-              .map(this::convertToEntitySafely)
+              .map(CustomTransactionSizeStore::convertToEntity)
               .filter(Objects::nonNull)
               .toList();
 
@@ -58,54 +47,37 @@ public class CustomTransactionSizeStore {
     }
   }
 
-  @Nullable
-  private TransactionSizeEntity convertToEntitySafely(Transaction tx) {
-    try {
-      return convertToEntity(tx);
-    } catch (StackOverflowError e) {
-      log.error("Could not calculate size for transaction {} (too deeply nested), skipping", tx.getTxHash());
-      return null;
-    }
-  }
-
-  private TransactionSizeEntity convertToEntity(Transaction tx) {
-    Map signedTransaction = new Map();
-
-    DataItem txBody = CborSerializationUtil.deserialize(HexUtil.decodeHexString(tx.getBody().getCbor()))[0];
-    signedTransaction.put(new UnsignedInteger(TX_BODY_INDEX), txBody);
-
-    // TODO this is specific for main-net but not other environments, right??
-    if (tx.getBlockNumber() >= ALONZO_START_BLOCKNUMBER) { // starting from alonzo era
-      signedTransaction.put(new UnsignedInteger(SUCCESS_INDICATOR_INDEX), TRUE);
-    }
-
-    addAuxDataToTransaction(tx, signedTransaction);
-
-    return TransactionSizeEntity.builder()
-            .txHash(tx.getTxHash())
-            .size(transactionSizeCalculator.calculateSize(signedTransaction))
-            .scriptSize(transactionScriptSizeCalculator.calculateScriptSize(tx, signedTransaction))
-            .blockNumber(tx.getBlockNumber())
-            .build();
+  /**
+   * Removes the sizes of the transactions rolled back, i.e. in blocks after the rollback point. Same listener pattern
+   * as yaci-store's own stores ({@code @EventListener} + {@code @Transactional}): it joins the transaction that
+   * publishes the event if there is one, and runs in its own transaction otherwise. A rollback missed because the
+   * indexer stopped before this ran is applied on the next start: yaci-store then publishes a RollbackEvent to its
+   * cursor (StartService), which this handler receives like any other.
+   */
+  @EventListener
+  @Transactional
+  public void handleRollbackEvent(RollbackEvent rollbackEvent) {
+    long rollbackSlot = rollbackEvent.getRollbackTo().getSlot();
+    int deleted = transactionSizeRepository.deleteAfterSlot(rollbackSlot);
+    log.info("Rollback to slot {}: removed {} transaction sizes", rollbackSlot, deleted);
   }
 
   /**
-   * Extracting the Auxiliary data and adding it to the transaction. CDDL spec: https://github.com/IntersectMBO/cardano-ledger/blob/e6b6d4f85fb72b5cb5b5361e534d3bb71bb9e55e/eras/alonzo/impl/cddl-files/alonzo.cddl#L17
-   *
-   * @param tx Transcation to get the auxdata from
-   * @param signedTransaction Map to add the auxdata
+   * Size from the original tx bytes (YaciConfig.returnFullTxCbor), so it matches the ledger / db-sync tx.size.
    */
-  private static void addAuxDataToTransaction(Transaction tx, Map signedTransaction) {
-    Optional.ofNullable(tx.getAuxData()).ifPresent(auxData -> {
-      Array auxiliaryData = new Array();
+  @Nullable
+  private static TransactionSizeEntity convertToEntity(Transaction tx) {
+    Integer size = tx.getTxCbor() == null ? null : TxSizeUtil.ledgerSize(decodeHexString(tx.getTxCbor()));
+    if (size == null) {
+      log.warn("No full CBOR for transaction {} in block {}, skipping its size", tx.getTxHash(), tx.getBlockNumber());
+      return null;
+    }
 
-      Optional.ofNullable(tx.getAuxData().getMetadataCbor()).ifPresent(cbor -> {
-
-        auxiliaryData.add(CborSerializationUtil.deserialize(
-                HexUtil.decodeHexString(tx.getAuxData().getMetadataCbor()))[0]);
-        signedTransaction.put(new UnsignedInteger(TransactionBuildingConstants.AUXILIARY_DATA_INDEX), auxiliaryData);
-      });
-    });
+    return TransactionSizeEntity.builder()
+            .txHash(tx.getTxHash())
+            .size(size)
+            .blockNumber(tx.getBlockNumber())
+            .build();
   }
 
 }

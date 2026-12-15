@@ -260,8 +260,7 @@ class CallServiceImplTest {
 
     @Test
     void icarusStyleByronAddressIsRejected() {
-      // Real Icarus-format (Ae2-prefixed) mainnet address, lifted from
-      // postmanTests/rosetta-java.postman_collection.json. Icarus and Daedalus addresses
+      // Real Icarus-format (Ae2-prefixed) mainnet address. Icarus and Daedalus addresses
       // differ only in derivation scheme, not wire format, so this exercises the same
       // Byron-era rejection path as any other Byron address.
       assertCode(resolveError(MAINNET, address("Ae2tdPwUPEZC6WJfVQxTNN2tWw4skGrN6zRVukvxJmTFy1nYkVGQBuURU3L")),

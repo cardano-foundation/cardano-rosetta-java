@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.Immutable;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,6 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Getter
 @Entity
+@Immutable
 @Table(name = "transaction_size")
 public class TransactionSizeEntity {
 
@@ -25,8 +28,5 @@ public class TransactionSizeEntity {
 
   @Column(name = "size")
   private int size;
-
-  @Column(name = "script_size")
-  private int scriptSize;
 
 }

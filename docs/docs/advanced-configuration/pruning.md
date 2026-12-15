@@ -83,7 +83,7 @@ Once data is pruned, it cannot be recovered without a full blockchain resynchron
 
 ## Configuration
 
-Spent UTXO pruning is configured via environment variables, typically set in your `.env.dockerfile` or `.env.docker-compose` file:
+Spent UTXO pruning is configured via environment variables, typically set in your `.env.docker-compose` file:
 
 ```bash
 # --- Spent UTXO Pruning Configuration ---

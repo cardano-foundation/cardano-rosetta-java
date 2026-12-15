@@ -4,41 +4,21 @@
 package org.cardanofoundation.rosetta.api.jooq;
 
 
-import org.cardanofoundation.rosetta.api.jooq.tables.Address;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressUtxo;
 import org.cardanofoundation.rosetta.api.jooq.tables.Block;
-import org.cardanofoundation.rosetta.api.jooq.tables.CostModel;
-import org.cardanofoundation.rosetta.api.jooq.tables.Cursor_;
-import org.cardanofoundation.rosetta.api.jooq.tables.Delegation;
-import org.cardanofoundation.rosetta.api.jooq.tables.EpochParam;
-import org.cardanofoundation.rosetta.api.jooq.tables.Era;
-import org.cardanofoundation.rosetta.api.jooq.tables.Error;
-import org.cardanofoundation.rosetta.api.jooq.tables.ErrorReview;
-import org.cardanofoundation.rosetta.api.jooq.tables.FlywaySchemaHistory;
+import org.cardanofoundation.rosetta.api.jooq.tables.Cip26Metadata;
+import org.cardanofoundation.rosetta.api.jooq.tables.Cip68Metadata;
 import org.cardanofoundation.rosetta.api.jooq.tables.InvalidTransaction;
-import org.cardanofoundation.rosetta.api.jooq.tables.LocalEpochParam;
-import org.cardanofoundation.rosetta.api.jooq.tables.PoolRegistration;
-import org.cardanofoundation.rosetta.api.jooq.tables.PoolRetirement;
-import org.cardanofoundation.rosetta.api.jooq.tables.ProtocolParamsProposal;
-import org.cardanofoundation.rosetta.api.jooq.tables.Rollback;
-import org.cardanofoundation.rosetta.api.jooq.tables.StakeRegistration;
 import org.cardanofoundation.rosetta.api.jooq.tables.Transaction;
 import org.cardanofoundation.rosetta.api.jooq.tables.TransactionSize;
-import org.cardanofoundation.rosetta.api.jooq.tables.TransactionWitness;
 import org.cardanofoundation.rosetta.api.jooq.tables.TxInput;
-import org.cardanofoundation.rosetta.api.jooq.tables.Withdrawal;
 
 
 /**
- * Convenience access to all tables in preprod.
+ * Convenience access to all tables in public.
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
-
-    /**
-     * The table <code>public.address</code>.
-     */
-    public static final Address ADDRESS = Address.ADDRESS;
 
     /**
      * The table <code>public.address_utxo</code>.
@@ -51,79 +31,19 @@ public class Tables {
     public static final Block BLOCK = Block.BLOCK;
 
     /**
-     * The table <code>public.cost_model</code>.
+     * The table <code>public.cip26_metadata</code>.
      */
-    public static final CostModel COST_MODEL = CostModel.COST_MODEL;
+    public static final Cip26Metadata CIP26_METADATA = Cip26Metadata.CIP26_METADATA;
 
     /**
-     * The table <code>public.cursor_</code>.
+     * The table <code>public.cip68_metadata</code>.
      */
-    public static final Cursor_ CURSOR_ = Cursor_.CURSOR_;
-
-    /**
-     * The table <code>public.delegation</code>.
-     */
-    public static final Delegation DELEGATION = Delegation.DELEGATION;
-
-    /**
-     * The table <code>public.epoch_param</code>.
-     */
-    public static final EpochParam EPOCH_PARAM = EpochParam.EPOCH_PARAM;
-
-    /**
-     * The table <code>public.era</code>.
-     */
-    public static final Era ERA = Era.ERA;
-
-    /**
-     * The table <code>public.error</code>.
-     */
-    public static final Error ERROR = Error.ERROR;
-
-    /**
-     * The table <code>public.error_review</code>.
-     */
-    public static final ErrorReview ERROR_REVIEW = ErrorReview.ERROR_REVIEW;
-
-    /**
-     * The table <code>public.flyway_schema_history</code>.
-     */
-    public static final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
+    public static final Cip68Metadata CIP68_METADATA = Cip68Metadata.CIP68_METADATA;
 
     /**
      * The table <code>public.invalid_transaction</code>.
      */
     public static final InvalidTransaction INVALID_TRANSACTION = InvalidTransaction.INVALID_TRANSACTION;
-
-    /**
-     * The table <code>public.local_epoch_param</code>.
-     */
-    public static final LocalEpochParam LOCAL_EPOCH_PARAM = LocalEpochParam.LOCAL_EPOCH_PARAM;
-
-    /**
-     * The table <code>public.pool_registration</code>.
-     */
-    public static final PoolRegistration POOL_REGISTRATION = PoolRegistration.POOL_REGISTRATION;
-
-    /**
-     * The table <code>public.pool_retirement</code>.
-     */
-    public static final PoolRetirement POOL_RETIREMENT = PoolRetirement.POOL_RETIREMENT;
-
-    /**
-     * The table <code>public.protocol_params_proposal</code>.
-     */
-    public static final ProtocolParamsProposal PROTOCOL_PARAMS_PROPOSAL = ProtocolParamsProposal.PROTOCOL_PARAMS_PROPOSAL;
-
-    /**
-     * The table <code>public.rollback</code>.
-     */
-    public static final Rollback ROLLBACK = Rollback.ROLLBACK;
-
-    /**
-     * The table <code>public.stake_registration</code>.
-     */
-    public static final StakeRegistration STAKE_REGISTRATION = StakeRegistration.STAKE_REGISTRATION;
 
     /**
      * The table <code>public.transaction</code>.
@@ -136,17 +56,7 @@ public class Tables {
     public static final TransactionSize TRANSACTION_SIZE = TransactionSize.TRANSACTION_SIZE;
 
     /**
-     * The table <code>public.transaction_witness</code>.
-     */
-    public static final TransactionWitness TRANSACTION_WITNESS = TransactionWitness.TRANSACTION_WITNESS;
-
-    /**
      * The table <code>public.tx_input</code>.
      */
     public static final TxInput TX_INPUT = TxInput.TX_INPUT;
-
-    /**
-     * The table <code>public.withdrawal</code>.
-     */
-    public static final Withdrawal WITHDRAWAL = Withdrawal.WITHDRAWAL;
 }

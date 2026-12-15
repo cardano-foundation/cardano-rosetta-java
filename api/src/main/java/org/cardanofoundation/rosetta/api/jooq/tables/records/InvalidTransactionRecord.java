@@ -136,6 +136,6 @@ public class InvalidTransactionRecord extends UpdatableRecordImpl<InvalidTransac
         setTransaction(transaction);
         setCreateDatetime(createDatetime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

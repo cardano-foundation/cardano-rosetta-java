@@ -346,6 +346,6 @@ public class AddressUtxoRecord extends UpdatableRecordImpl<AddressUtxoRecord> {
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

@@ -89,12 +89,11 @@ The following metadata is also returned, when querying for block information:
 }
 ```
 
-For transaction fields for the `size` and `scriptSize` are added to Transaction metadata.
+For transactions, `size` is added to Transaction metadata. It is the ledger size of the transaction in bytes (the same value as db-sync `tx.size`).
 
 ```json
 {
-  "size": { "type": "integer", "format": "int64" },
-  "scriptSize": { "type": "integer", "format": "int64" }
+  "size": { "type": "integer", "format": "int64" }
 }
 ```
 
@@ -183,12 +182,16 @@ To present a wallet's total value, clients should query both the payment address
 A stake address never holds UTXOs and cannot have a spendable balance. The `/account/balance` response for a stake address always reflects only the withdrawable rewards.
 :::
 
+:::warning Stake address balances are current only
+The rewards balance is read from the node's current ledger state, so it is only available for the tip: historical reward balances are not supported yet. A request for a stake address with a `block_identifier` other than the current tip returns error `5068` ("Requested block has expired for a stake address balance: historical reward balances are not supported yet"), HTTP 400. This includes a tip that has moved on since the client read it: repeat the request with the new tip, or omit `block_identifier` for the current balance.
+:::
+
 Internally, the Rosetta service gathers these two figures from different subsystems:
 
 - **Spendable funds** (ADA and native tokens) are obtained by summing all unspent UTXOs that belong to the payment address(es). These UTXOs are stored in the PostgreSQL database maintained by the **Yaci Indexer**.
 - **Rewards balance** is fetched directly from the **Yaci Store** through a lightweight internal HTTP call, which queries the current withdrawable rewards for the stake address.
 
-As a consequence, the spendable portion updates whenever new blocks modify the UTXO set for the payment address, whereas the rewards portion changes only after the protocol distributes staking rewards (typically once per epoch).
+As a consequence, the spendable portion updates whenever new blocks modify the UTXO set for the payment address, whereas the rewards portion changes when the protocol distributes staking rewards (once per epoch) and when rewards are withdrawn.
 
 ### `/account/coins`
 

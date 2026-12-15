@@ -1,7 +1,10 @@
 package org.cardanofoundation.rosetta.api.block.model.entity;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import jakarta.persistence.*;
+
+import org.hibernate.annotations.Immutable;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,6 +17,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 @Entity
+@Immutable
 @Table(name = "block")
 public class BlockEntity {
 
@@ -36,11 +40,14 @@ public class BlockEntity {
   private BlockEntity prev;
 
   @OneToMany(fetch = FetchType.LAZY, mappedBy = "block")
+  @OrderBy("txIndex")
   private List<TxnEntity> transactions;
 
   @Column(name = "body_size")
   private Long blockBodySize;
 
+  // NULL for Byron blocks: yaci-store sets it only for Shelley and later
+  @Nullable
   @Column(name = "no_of_txs")
   private Long noOfTxs;
 

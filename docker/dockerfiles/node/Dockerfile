@@ -1,4 +1,4 @@
-FROM ubuntu:24.04 AS cardano-builder
+FROM ubuntu:26.04 AS cardano-builder
 
 WORKDIR /root/src
 
@@ -8,11 +8,11 @@ WORKDIR /root/src
 RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::http::No-Cache "true";\n' \
         > /etc/apt/apt.conf.d/99-retries
 
-# Install dependencies
+# Install dependencies.
 RUN apt update --fix-missing \
     && apt install -y --no-install-recommends \
-        automake build-essential pkg-config libffi-dev libgmp-dev libssl-dev libncurses-dev libsystemd-dev zlib1g-dev make \
-        g++ tmux git jq wget libncursesw5-dev libtool autoconf liblmdb-dev curl ca-certificates \
+        automake build-essential pkg-config libffi-dev libgmp-dev libssl-dev libsystemd-dev zlib1g-dev make \
+        g++ tmux git jq wget libncurses-dev libtool autoconf liblmdb-dev curl ca-certificates \
         liburing-dev libsnappy-dev protobuf-compiler \
     && apt-get clean
 
@@ -40,21 +40,15 @@ RUN bash -c "ghcup set ghc ${GHC_VERSION}"
 
 WORKDIR /usr/local/src
 
-# Clone config fork reposotory
-ARG CONFIG_FORK_REPO="VladislavKudrin/gnu-config-fork"
-ARG CONFIG_FORK_BRANCH="master"
-
 # Install sodium
+# libsodium's autogen.sh downloads config.guess / config.sub from
+# git.savannah.gnu.org (curl without -f, so an error page can end up saved as
+# config.sub and break configure). DO_NOT_UPDATE_CONFIG_SCRIPTS=1 disables that
+# download and keeps the copies automake installs from autotools-dev.
 RUN git clone --branch master https://github.com/IntersectMBO/libsodium.git \
  && cd libsodium \
  && git checkout ${LIBSODIUM_VERSION} \
- && ./autogen.sh -b \
- && curl -sSL --fail -o build-aux/config.guess \
-    "https://raw.githubusercontent.com/${CONFIG_FORK_REPO}/${CONFIG_FORK_BRANCH}/config.guess" \
- && chmod +x build-aux/config.guess \
- && curl -sSL --fail -o build-aux/config.sub \
-    "https://raw.githubusercontent.com/${CONFIG_FORK_REPO}/${CONFIG_FORK_BRANCH}/config.sub" \
- && chmod +x build-aux/config.sub \
+ && DO_NOT_UPDATE_CONFIG_SCRIPTS=1 ./autogen.sh -b \
  && ./configure \
  && make \
  && make check \
@@ -132,7 +126,7 @@ RUN mkdir -p /root/.local/bin \
     && cp -p "$(./scripts/bin-path.sh cardano-submit-api)" /root/.local/bin/
 
 
-FROM ubuntu:24.04 AS node-runner
+FROM ubuntu:26.04 AS node-runner
 
 RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::http::No-Cache "true";\n' \
         > /etc/apt/apt.conf.d/99-retries \

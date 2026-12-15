@@ -8,7 +8,7 @@ on:
   workflow_call:
     inputs:
       release_tag:
-        description: GitHub release tag, for example 2.4.0
+        description: GitHub release tag, 2.x or later, plain or -rcN, for example 2.4.2, 3.0.0, 3.0.0-rc1 or 4.0.0
         required: true
         type: string
     outputs:
@@ -34,13 +34,13 @@ on:
         description: Commit of the tested release tag
         value: ${{ jobs.resolve.outputs.source_sha }}
       upgrade_api_image:
-        description: API image of the preceding stable release
+        description: API image of the preceding stable release, empty when there is none
         value: ${{ jobs.resolve.outputs.upgrade_api_image }}
       upgrade_from_tag:
-        description: Preceding stable release used as the upgrade baseline
+        description: Preceding stable release of the same major version used as the upgrade baseline, empty for the first release of a major version
         value: ${{ jobs.resolve.outputs.upgrade_from_tag }}
       upgrade_indexer_image:
-        description: Indexer image of the preceding stable release
+        description: Indexer image of the preceding stable release, empty when there is none
         value: ${{ jobs.resolve.outputs.upgrade_indexer_image }}
 
 permissions:
@@ -72,8 +72,11 @@ jobs:
             echo "Pre-release testing must run from $EXPECTED_REPOSITORY, not $GITHUB_REPOSITORY."
             exit 1
           fi
-          if [[ ! "$RELEASE_TAG" =~ ^2\.[0-9]+\.[0-9]+$ ]]; then
-            echo "release_tag must identify a 2.x GitHub release."
+          # Accepted: any 2.x or later release, plain or a release candidate,
+          # e.g. 2.4.2, 3.0.0, 3.0.0-rc1, 4.0.0, 4.1.0-rc2. Rejected: 1.x (the
+          # 1.5.x line predates this automation) and other suffixes (-beta1).
+          if [[ ! "$RELEASE_TAG" =~ ^([2-9]|[1-9][0-9]+)\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            echo "release_tag must identify a 2.x or later GitHub release, for example 2.4.2, 3.0.0, 3.0.0-rc1 or 4.0.0."
             exit 1
           fi
 
@@ -105,7 +108,7 @@ jobs:
         with:
           script: |
             const parse = (tag) => {
-              const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(tag);
+              const match = /^(\d+)\.(\d+)\.(\d+)(?:-rc\d+)?$/.exec(tag);
               return match ? match.slice(1).map(Number) : null;
             };
             const compare = (left, right) => {
@@ -127,17 +130,20 @@ jobs:
               core.setFailed(`${candidateTag} must be an existing, non-draft GitHub release.`);
               return;
             }
+            // Upgrades are tested within a major version only: a new major
+            // version may require a full resync (3.0.0 does).
             const previous = releases
-              .filter((release) => !release.draft && !release.prerelease)
+              .filter((release) => !release.draft && !release.prerelease && !release.tag_name.includes('-'))
               .map((release) => ({ release, version: parse(release.tag_name) }))
               .filter(({ version }) => version && version[0] === candidateVersion[0] && compare(version, candidateVersion) < 0)
               .sort((left, right) => compare(right.version, left.version))[0];
 
+            core.setOutput('image_tag', current.prerelease ? `${candidateTag}-pre-release` : candidateTag);
             if (!previous) {
-              core.setFailed(`No earlier stable GitHub release exists for ${candidateTag}.`);
+              core.setOutput('upgrade_from_tag', '');
+              core.notice(`No earlier stable ${candidateVersion[0]}.x release: ${candidateTag} is tested without an upgrade test.`);
               return;
             }
-            core.setOutput('image_tag', current.prerelease ? `${candidateTag}-pre-release` : candidateTag);
             core.setOutput('upgrade_from_tag', previous.release.tag_name);
             core.info(`Latest earlier stable GitHub release: ${previous.release.tag_name}`);
 
@@ -189,6 +195,7 @@ jobs:
 
           source "$GITHUB_WORKSPACE/.release-automation/.github/scripts/release_test_images.sh"
           resolve_release_images "$PRERELEASE_TAG"
+          [[ -n "$UPGRADE_FROM_TAG" ]] || exit 0
           resolve_published_image \
             cardanofoundation/cardano-rosetta-java-api "$UPGRADE_FROM_TAG" upgrade_api_image
           resolve_published_image \

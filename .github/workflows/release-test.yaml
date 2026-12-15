@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: GitHub release tag, for example 2.4.0
+        description: GitHub release tag, 2.x or later, plain or -rcN, for example 2.4.2, 3.0.0, 3.0.0-rc1 or 4.0.0
         required: true
         type: string
 
@@ -99,7 +99,7 @@ jobs:
 
           A successful Mainnet job means the deployment and performance evidence was generated. It does not accept a performance regression. Review both uploaded comparison reports before the release decision.
 
-          Each Mainnet target clean-syncs the previous stable release, tests the upgrade, then clean-syncs the candidate for performance testing. Deployments are stopped after testing while retaining data; retries always start from the baseline reset boundary.
+          Each Mainnet target clean-syncs the previous stable release of the same major version, tests the upgrade, then clean-syncs the candidate for performance testing. The first release of a major version (for example 3.0.0-rc1) has no upgrade test: only the clean sync of the candidate. Deployments are stopped after testing while retaining data; retries always start from the baseline reset boundary.
           EOF
 
           [[ "${{ needs.validate.result }}" == "success" &&

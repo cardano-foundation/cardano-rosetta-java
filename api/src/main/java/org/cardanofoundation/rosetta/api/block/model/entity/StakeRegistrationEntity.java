@@ -2,6 +2,8 @@ package org.cardanofoundation.rosetta.api.block.model.entity;
 
 import jakarta.persistence.*;
 
+import org.hibernate.annotations.Immutable;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,6 +14,7 @@ import com.bloxbean.cardano.yaci.core.model.certs.CertificateType;
 @Setter
 @NoArgsConstructor
 @Entity
+@Immutable
 @Table(name = "stake_registration")
 @IdClass(StakeRegistrationId.class)
 public class StakeRegistrationEntity {

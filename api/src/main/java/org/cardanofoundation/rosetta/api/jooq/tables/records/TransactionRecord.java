@@ -287,45 +287,73 @@ public class TransactionRecord extends UpdatableRecordImpl<TransactionRecord> {
     }
 
     /**
+     * Setter for <code>public.transaction.treasury_donation</code>.
+     */
+    public void setTreasuryDonation(Long value) {
+        set(19, value);
+    }
+
+    /**
+     * Getter for <code>public.transaction.treasury_donation</code>.
+     */
+    public Long getTreasuryDonation() {
+        return (Long) get(19);
+    }
+
+    /**
+     * Setter for <code>public.transaction.epoch</code>.
+     */
+    public void setEpoch(Integer value) {
+        set(20, value);
+    }
+
+    /**
+     * Getter for <code>public.transaction.epoch</code>.
+     */
+    public Integer getEpoch() {
+        return (Integer) get(20);
+    }
+
+    /**
      * Setter for <code>public.transaction.block</code>.
      */
     public void setBlock(Long value) {
-        set(19, value);
+        set(21, value);
     }
 
     /**
      * Getter for <code>public.transaction.block</code>.
      */
     public Long getBlock() {
-        return (Long) get(19);
+        return (Long) get(21);
     }
 
     /**
      * Setter for <code>public.transaction.block_time</code>.
      */
     public void setBlockTime(Long value) {
-        set(20, value);
+        set(22, value);
     }
 
     /**
      * Getter for <code>public.transaction.block_time</code>.
      */
     public Long getBlockTime() {
-        return (Long) get(20);
+        return (Long) get(22);
     }
 
     /**
      * Setter for <code>public.transaction.update_datetime</code>.
      */
     public void setUpdateDatetime(LocalDateTime value) {
-        set(21, value);
+        set(23, value);
     }
 
     /**
      * Getter for <code>public.transaction.update_datetime</code>.
      */
     public LocalDateTime getUpdateDatetime() {
-        return (LocalDateTime) get(21);
+        return (LocalDateTime) get(23);
     }
 
     // -------------------------------------------------------------------------
@@ -351,7 +379,7 @@ public class TransactionRecord extends UpdatableRecordImpl<TransactionRecord> {
     /**
      * Create a detached, initialised TransactionRecord
      */
-    public TransactionRecord(String txHash, String auxiliaryDatahash, String blockHash, JSONB collateralInputs, JSONB collateralReturn, Long fee, JSONB inputs, Boolean invalid, Short networkId, JSONB outputs, JSONB referenceInputs, JSONB requiredSigners, String scriptDatahash, Long slot, Long totalCollateral, Long ttl, Long validityIntervalStart, JSONB collateralReturnJson, Integer txIndex, Long block, Long blockTime, LocalDateTime updateDatetime) {
+    public TransactionRecord(String txHash, String auxiliaryDatahash, String blockHash, JSONB collateralInputs, JSONB collateralReturn, Long fee, JSONB inputs, Boolean invalid, Short networkId, JSONB outputs, JSONB referenceInputs, JSONB requiredSigners, String scriptDatahash, Long slot, Long totalCollateral, Long ttl, Long validityIntervalStart, JSONB collateralReturnJson, Integer txIndex, Long treasuryDonation, Integer epoch, Long block, Long blockTime, LocalDateTime updateDatetime) {
         super(Transaction.TRANSACTION);
 
         setTxHash(txHash);
@@ -373,9 +401,11 @@ public class TransactionRecord extends UpdatableRecordImpl<TransactionRecord> {
         setValidityIntervalStart(validityIntervalStart);
         setCollateralReturnJson(collateralReturnJson);
         setTxIndex(txIndex);
+        setTreasuryDonation(treasuryDonation);
+        setEpoch(epoch);
         setBlock(block);
         setBlockTime(blockTime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

@@ -3,6 +3,8 @@ package org.cardanofoundation.rosetta.api.block.model.entity;
 import java.math.BigInteger;
 import jakarta.persistence.*;
 
+import org.hibernate.annotations.Immutable;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,6 +15,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Immutable
 @Table(name = "withdrawal")
 @IdClass(WithdrawalId.class)
 public class WithdrawalEntity {

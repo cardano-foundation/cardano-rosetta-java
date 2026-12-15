@@ -83,13 +83,15 @@ class AccountBalanceApiTest extends BaseSpringMvcSetup {
     assertEquals(3, accountBalanceResponse.getBalances().size());
     assertAdaCurrency(accountBalanceResponse);
 
-    assertEquals(TestConstants.ACCOUNT_BALANCE_MINTED_TOKENS_AMOUNT,
-            accountBalanceResponse.getBalances().get(2).getValue());
+    // Locate the MyAsset balance by its hex symbol rather than positional index so the
+    // assertion is robust against changes in devkit minting order across fixture regens.
+    var myAssetBalance = accountBalanceResponse.getBalances().stream()
+            .filter(b -> "4d794173736574".equals(b.getCurrency().getSymbol()))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("MyAsset balance not found"));
 
-    assertNotEquals(accountBalanceResponse.getBalances().getFirst().getCurrency().getSymbol(),
-            accountBalanceResponse.getBalances().get(2).getCurrency().getSymbol());
-
-    assertEquals("4d794173736574", accountBalanceResponse.getBalances().get(2).getCurrency().getSymbol());
+    assertEquals(TestConstants.ACCOUNT_BALANCE_MINTED_TOKENS_AMOUNT, myAssetBalance.getValue());
+    assertNotEquals(Constants.ADA, myAssetBalance.getCurrency().getSymbol());
   }
 
   @Test
@@ -203,19 +205,18 @@ class AccountBalanceApiTest extends BaseSpringMvcSetup {
   }
 
   @Test
-  void accountBalanceStakeAddressUntilBlockNumber_Test() {
-    String balanceUpToBlock = "969750";
+  void accountBalanceStakeAddressAtPastBlockIsRejected_Test() throws Exception {
+    // The reward balance comes from the node's current ledger state: it cannot be given for a past block (#953).
     AccountBalanceRequest accountBalanceRequest = newAccBalanceUntilBlock(
             STAKE_ADDRESS_WITH_EARNED_REWARDS, upToBlockNumber, upToBlockHash);
 
-    AccountBalanceResponse accountBalanceResponse =  post(accountBalanceRequest);
-
-    assertNotNull(accountBalanceResponse);
-    assertEquals(1, accountBalanceResponse.getBalances().size());
-
-//    assertEquals(TestConstants.STAKE_ACCOUNT_BALANCE_AMOUNT,
-//            accountBalanceResponse.getBalances().getFirst().getValue());
-//    assertAdaCurrency(accountBalanceResponse);
+    mockMvc.perform(MockMvcRequestBuilders.post("/account/balance")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(accountBalanceRequest)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value(5068))
+            .andExpect(jsonPath("$.message").value("Requested block has expired for a stake address balance: historical reward balances are not supported yet"))
+            .andExpect(jsonPath("$.retriable").value(false));
   }
 
   @Test

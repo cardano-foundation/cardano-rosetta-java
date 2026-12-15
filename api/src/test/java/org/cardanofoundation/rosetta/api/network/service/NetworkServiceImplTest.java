@@ -24,6 +24,7 @@ import org.cardanofoundation.rosetta.common.exception.ApiException;
 import org.cardanofoundation.rosetta.common.util.Constants;
 import org.cardanofoundation.rosetta.common.util.RosettaConstants.RosettaErrorType;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -172,7 +173,8 @@ class NetworkServiceImplTest extends IntegrationTest {
       NetworkStatusResponse networkStatus = networkService.getNetworkStatus(networkRequest);
       // then
       assertEquals(0, networkStatus.getGenesisBlockIdentifier().getIndex());
-      assertEquals("Genesis", networkStatus.getGenesisBlockIdentifier().getHash());
+      // the yaci-cli 0.12 devnet has a real block 0, as on mainnet and preprod (no "Genesis" placeholder hash)
+      assertThat(networkStatus.getGenesisBlockIdentifier().getHash()).matches("[0-9a-f]{64}");
     }
   }
 

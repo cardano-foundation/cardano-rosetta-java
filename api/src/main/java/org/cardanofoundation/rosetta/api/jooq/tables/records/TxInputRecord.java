@@ -163,6 +163,6 @@ public class TxInputRecord extends UpdatableRecordImpl<TxInputRecord> {
         setSpentBlockTime(spentBlockTime);
         setSpentEpoch(spentEpoch);
         setSpentTxHash(spentTxHash);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

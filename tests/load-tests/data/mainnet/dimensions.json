@@ -6,6 +6,7 @@
     "utxo_count": {
       "description": "Address UTXO Count",
       "unit": "UTXOs",
+      "data_type": "addresses",
       "endpoints": [
         "/account/balance",
         "/account/coins"
@@ -42,6 +43,7 @@
     "token_count": {
       "description": "Address Distinct Token Types",
       "unit": "token types",
+      "data_type": "addresses",
       "endpoints": [
         "/account/balance",
         "/account/coins"
@@ -78,6 +80,7 @@
     "tx_history": {
       "description": "Address Transaction History",
       "unit": "transactions",
+      "data_type": "addresses",
       "endpoints": [
         "/search/transactions"
       ],
@@ -113,6 +116,7 @@
     "block_tx_count": {
       "description": "Block Transaction Count",
       "unit": "transactions",
+      "data_type": "blocks",
       "endpoints": [
         "/block"
       ],
@@ -148,6 +152,7 @@
     "block_body_size": {
       "description": "Block Body Size",
       "unit": "bytes",
+      "data_type": "blocks",
       "endpoints": [
         "/block"
       ],
@@ -183,6 +188,7 @@
     "block_era": {
       "description": "Block Era (Age)",
       "unit": "era",
+      "data_type": "blocks",
       "endpoints": [
         "/block"
       ],
@@ -228,6 +234,7 @@
     "tx_io_count": {
       "description": "Transaction I/O Count",
       "unit": "inputs+outputs",
+      "data_type": "transactions",
       "endpoints": [
         "/block/transaction",
         "/search/transactions"
@@ -254,6 +261,7 @@
     "tx_has_script": {
       "description": "Transaction Has Plutus Script",
       "unit": "boolean",
+      "data_type": "transactions",
       "endpoints": [
         "/block/transaction",
         "/search/transactions"
@@ -271,6 +279,7 @@
     "tx_token_count": {
       "description": "Transaction Token Types",
       "unit": "token types",
+      "data_type": "transactions",
       "endpoints": [
         "/block/transaction",
         "/search/transactions"

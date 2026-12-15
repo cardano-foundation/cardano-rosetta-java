@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import javax.annotation.Nullable;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -104,6 +105,7 @@ public class AccountServiceImpl implements AccountService {
 
               List<AddressBalance> balances;
               if (isStakeAddress(address)) {
+                ensureStakeBalanceIsRequestedAtTip(number, hash, blockDto);
                 StakeAccountInfo stakeAccountInfo = yaciHttpGateway.getStakeAccountRewards(address);
 
                 balances = List.of(balanceMapper.convertToAdaAddressBalance(stakeAccountInfo, blockDto.getNumber()));
@@ -126,6 +128,28 @@ public class AccountServiceImpl implements AccountService {
               return accountBalanceResponse;
             })
             .orElseThrow(ExceptionFactory::blockNotFoundException);
+  }
+
+  /**
+   * Applies only when the <b>client explicitly asks</b> for a stake address's balance at a block: the request carries a
+   * {@code block_identifier} with an index or a hash. Without one (or with an empty one) the current balance is
+   * asked for, and it is served at the tip without this check.
+   *
+   * <p>A stake address's balance is its withdrawable reward balance, read from the node's current ledger state, so it
+   * is only correct for the tip; historical reward balances are not supported yet. A request for any other block,
+   * including a tip that has moved on since the client read it, is rejected as expired instead of answered with
+   * today's balance labelled as that block's. The client can repeat it with the new tip. One query: the tip.
+   */
+  private void ensureStakeBalanceIsRequestedAtTip(@Nullable Long number,
+                                                  @Nullable String hash,
+                                                  BlockIdentifierExtended requestedBlock) {
+    if (number == null && hash == null) {
+      return; // no block identifier: the tip was resolved
+    }
+    long tip = ledgerBlockService.findLatestBlockIdentifier().getNumber();
+    if (requestedBlock.getNumber() != tip) {
+      throw ExceptionFactory.stakeAddressHistoricalBalanceNotSupported(requestedBlock.getNumber(), tip);
+    }
   }
 
   private Optional<BlockIdentifierExtended> findBlockOrLast(Long number, String hash) {

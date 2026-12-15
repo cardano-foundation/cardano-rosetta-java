@@ -437,6 +437,6 @@ public class BlockRecord extends UpdatableRecordImpl<BlockRecord> {
         setOpCertSigma(opCertSigma);
         setCreateDatetime(createDatetime);
         setUpdateDatetime(updateDatetime);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

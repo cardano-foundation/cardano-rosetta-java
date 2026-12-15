@@ -4,25 +4,30 @@
 package org.cardanofoundation.rosetta.api.jooq.tables;
 
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 
+import org.cardanofoundation.rosetta.api.jooq.Indexes;
 import org.cardanofoundation.rosetta.api.jooq.Keys;
 import org.cardanofoundation.rosetta.api.jooq.Public;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.TransactionSizeRecord;
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.Index;
 import org.jooq.Name;
 import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -63,11 +68,6 @@ public class TransactionSize extends TableImpl<TransactionSizeRecord> {
      */
     public final TableField<TransactionSizeRecord, Integer> SIZE = createField(DSL.name("size"), SQLDataType.INTEGER.nullable(false), this, "");
 
-    /**
-     * The column <code>public.transaction_size.script_size</code>.
-     */
-    public final TableField<TransactionSizeRecord, Integer> SCRIPT_SIZE = createField(DSL.name("script_size"), SQLDataType.INTEGER.nullable(false), this, "");
-
     private TransactionSize(Name alias, Table<TransactionSizeRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -100,6 +100,11 @@ public class TransactionSize extends TableImpl<TransactionSizeRecord> {
     @Override
     public Schema getSchema() {
         return aliased() ? null : Public.PUBLIC;
+    }
+
+    @Override
+    public List<Index> getIndexes() {
+        return Arrays.asList(Indexes.IDX_TRANSACTION_SIZE_BLOCK_NUMBER);
     }
 
     @Override
@@ -151,7 +156,7 @@ public class TransactionSize extends TableImpl<TransactionSizeRecord> {
      */
     @Override
     public TransactionSize where(Condition condition) {
-        return new TransactionSize(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TransactionSize(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -218,7 +223,7 @@ public class TransactionSize extends TableImpl<TransactionSizeRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TransactionSize whereExists(Select<?> select) {
+    public TransactionSize whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -226,7 +231,7 @@ public class TransactionSize extends TableImpl<TransactionSizeRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TransactionSize whereNotExists(Select<?> select) {
+    public TransactionSize whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

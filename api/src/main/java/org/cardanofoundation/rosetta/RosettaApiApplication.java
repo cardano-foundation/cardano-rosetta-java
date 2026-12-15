@@ -6,6 +6,7 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -26,8 +27,8 @@ import org.openapitools.jackson.nullable.JsonNullableModule;
     "org.cardanofoundation.rosetta.api.error.model.entity",
     "org.cardanofoundation.rosetta.api.block.model.entity",
     "org.cardanofoundation.rosetta.api.construction.model.entity",
-    "org.cardanofoundation.rosetta.api.network.model.entity",
-    "org.cardanofoundation.rosetta.api.common.model.entity"})
+    "org.cardanofoundation.rosetta.api.network.model.entity"})
+@EnableJpaRepositories(basePackages = "org.cardanofoundation.rosetta")
 @OpenAPIDefinition(info = @Info(title = "APIs", version = "1.0", description = "Rosetta APIs v1.0"))
 @EnableScheduling
 public class RosettaApiApplication {

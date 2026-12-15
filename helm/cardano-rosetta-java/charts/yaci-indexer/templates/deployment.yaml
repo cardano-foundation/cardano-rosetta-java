@@ -20,7 +20,7 @@ spec:
 
       initContainers:
         - name: wait-for-postgres
-          image: postgres:16-alpine
+          image: postgres:18-alpine
           command:
             - sh
             - -c
@@ -38,7 +38,7 @@ spec:
             {{- toYaml .Values.global.initContainerResources | nindent 12 }}
 
         - name: wait-for-node-sync
-          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s" .Values.global.cardanoNodeVersion) | quote }}
+          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s_%s" .Values.global.cardanoNodeVersion (toString .Values.global.cardanoNodeImageRevision)) | quote }}
           command:
             - /bin/bash
             - -c
@@ -79,7 +79,7 @@ spec:
             {{- toYaml .Values.global.initContainerResources | nindent 12 }}
 
         - name: copy-node-config
-          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s" .Values.global.cardanoNodeVersion) | quote }}
+          image: {{ .Values.global.cardanoNodeImage | default (printf "cardanofoundation/cardano-rosetta-java-cardano-node:%s_%s" .Values.global.cardanoNodeVersion (toString .Values.global.cardanoNodeImageRevision)) | quote }}
           command: ["sh", "-c", "cp -a /config/{{ .Values.global.network }}/. /shared-config/"]
           volumeMounts:
             - name: node-config
@@ -94,6 +94,8 @@ spec:
           env:
             - name: NETWORK
               value: {{ .Values.global.network | quote }}
+            - name: OFFCHAIN_DATA_ENABLED
+              value: {{ .Values.global.offchainDataEnabled | toString | quote }}
             # Use n2c-socat profile for TCP socket bridge (K8s compatible)
             - name: YACI_SPRING_PROFILES
               value: "postgres,n2c-socat"

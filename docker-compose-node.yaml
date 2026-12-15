@@ -1,6 +1,6 @@
 services:
   mithril:
-    image: cardanofoundation/cardano-rosetta-java-mithril:${MITHRIL_VERSION}
+    image: cardanofoundation/cardano-rosetta-java-mithril:${MITHRIL_VERSION}_${MITHRIL_IMAGE_REVISION}
     build:
       context: ./
       dockerfile: ./docker/dockerfiles/mithril/Dockerfile
@@ -17,7 +17,7 @@ services:
       - ${CARDANO_NODE_DIR}:/node
 
   cardano-node:
-    image: cardanofoundation/cardano-rosetta-java-cardano-node:${CARDANO_NODE_VERSION}
+    image: cardanofoundation/cardano-rosetta-java-cardano-node:${CARDANO_NODE_VERSION}_${CARDANO_NODE_IMAGE_REVISION}
     build:
       context: ./
       dockerfile: ./docker/dockerfiles/node/Dockerfile
@@ -49,7 +49,7 @@ services:
         condition: service_completed_successfully
 
   cardano-submit-api:
-    image: cardanofoundation/cardano-rosetta-java-cardano-node:${CARDANO_NODE_VERSION}
+    image: cardanofoundation/cardano-rosetta-java-cardano-node:${CARDANO_NODE_VERSION}_${CARDANO_NODE_IMAGE_REVISION}
     build:
       context: ./
       dockerfile: ./docker/dockerfiles/node/Dockerfile
@@ -78,7 +78,7 @@ services:
         condition: service_completed_successfully
 
   cardano-sync-waiter:
-    image: cardanofoundation/cardano-rosetta-java-cardano-node:${CARDANO_NODE_VERSION}
+    image: cardanofoundation/cardano-rosetta-java-cardano-node:${CARDANO_NODE_VERSION}_${CARDANO_NODE_IMAGE_REVISION}
     build:
       context: ./
       dockerfile: ./docker/dockerfiles/node/Dockerfile
