@@ -3,6 +3,8 @@ package org.cardanofoundation.rosetta.api.block.mapper;
 import com.bloxbean.cardano.yaci.core.model.certs.CertificateType;
 import org.cardanofoundation.rosetta.api.common.model.AssetFingerprint;
 import org.cardanofoundation.rosetta.api.common.model.TokenRegistryCurrencyData;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Builder;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -54,6 +56,14 @@ public interface TransactionMapper {
   @Mapping(source = "drepHash", target = "drep.drepId") // Map entity's drepHash (hex) to domain's drepId field (Rosetta uses hex, not human readable bech32)
   @Mapping(source = "drepType", target = "drep.drepType", qualifiedByName = "convertYaciDrepType")
   DRepDelegation mapEntityToDRepDelegation(DrepVoteDelegationEntity entity);
+
+  @BeanMapping(builder = @Builder(disableBuilder = false)) // the entity is @Immutable and has no setters
+  @Mapping(source = "txHash", target = "txHash")
+  @Mapping(source = "certIndex", target = "certIndex")
+  @Mapping(source = "address", target = "address")
+  @Mapping(source = "drep.drepId", target = "drepHash") // Map entity's drepHash (hex) to domain's drepId field (Rosetta uses hex, not human readable bech32 format)
+  @Mapping(source = "drep.drepType", target = "drepType", qualifiedByName = "convertClientDrepType")
+  DrepVoteDelegationEntity mapDRepDelegationToEntity(DRepDelegation dRepDelegation);
 
   StakePoolDelegation mapPoolDelegationEntityToDelegation(PoolDelegationEntity entity);
 
