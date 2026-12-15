@@ -182,10 +182,8 @@ To present a wallet's total value, clients should query both the payment address
 A stake address never holds UTXOs and cannot have a spendable balance. The `/account/balance` response for a stake address always reflects only the withdrawable rewards.
 :::
 
-:::warning Stake address balances at a given block
-Historical reward balances are not supported yet: the rewards balance is read from the node's current ledger state. Without a `block_identifier`, `/account/balance` returns the current balance at the tip.
-
-When the client explicitly asks for a block (a `block_identifier` with an `index` or `hash`), the current balance is returned for that block only if nothing has changed it since: the block is in the current epoch and the stake address has made no reward withdrawal after it. A reward balance only changes at epoch boundaries (rewards distribution) and on withdrawals. Otherwise the request fails with error `5068`, and its details name the blocks the balance can be given for. Omit `block_identifier` for the current balance.
+:::warning Stake address balances are current only
+The rewards balance is read from the node's current ledger state, so it is only available for the tip: historical reward balances are not supported yet. A request for a stake address with a `block_identifier` other than the current tip returns error `5068` ("Requested block has expired for a stake address balance: historical reward balances are not supported yet"), HTTP 400. This includes a tip that has moved on since the client read it: repeat the request with the new tip, or omit `block_identifier` for the current balance.
 :::
 
 Internally, the Rosetta service gathers these two figures from different subsystems:

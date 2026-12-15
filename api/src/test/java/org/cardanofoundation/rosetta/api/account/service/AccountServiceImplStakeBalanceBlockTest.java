@@ -4,13 +4,14 @@ import java.math.BigInteger;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.openapitools.client.model.AccountBalanceRequest;
@@ -40,13 +41,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * A stake address's balance is its current withdrawable rewards (the node's current ledger state). When the client
- * explicitly asks for it at a block, {@code /account/balance} serves it only if nothing changed the reward balance
- * since that block (same epoch as the tip, no later withdrawal), and otherwise rejects it naming the blocks it can be
- * given for (issue #953).
+ * A stake address's balance is its current withdrawable rewards (the node's current ledger state), so
+ * {@code /account/balance} may only answer it for the tip; a past block, including a tip that has moved on, must be
+ * rejected as expired (issue #953).
  */
 @ExtendWith(MockitoExtension.class)
 class AccountServiceImplStakeBalanceBlockTest {
@@ -59,11 +60,8 @@ class AccountServiceImplStakeBalanceBlockTest {
   private static final String TIP_HASH = "tiphash";
   private static final long PAST = 90L;
   private static final String PAST_HASH = "pasthash";
-  private static final long OLD = 70L;
-  private static final long EPOCH_START = 80L;
-  private static final long EPOCH_START_SLOT = slotOf(EPOCH_START);
 
-  private static final int STAKE_BALANCE_NOT_AVAILABLE_AT_BLOCK = 5068;
+  private static final int STAKE_HISTORICAL_BALANCE_NOT_SUPPORTED = 5068;
   private static final int BLOCK_NOT_FOUND = 4001;
 
   @Mock private LedgerAccountService ledgerAccountService;
@@ -75,7 +73,6 @@ class AccountServiceImplStakeBalanceBlockTest {
 
   private final BlockIdentifierExtended tipBlock = block(TIP, TIP_HASH);
   private final BlockIdentifierExtended pastBlock = block(PAST, PAST_HASH);
-  private final BlockIdentifierExtended oldBlock = block(OLD, "oldhash");
 
   @BeforeEach
   void setUp() {
@@ -175,151 +172,116 @@ class AccountServiceImplStakeBalanceBlockTest {
   }
 
   @Nested
-  @DisplayName("stake address, past block in the tip's epoch")
-  class PastBlockInTheTipEpoch {
+  @DisplayName("stake address, block identifier of a past block")
+  class AtAPastBlock {
 
     @Test
-    void isServedWhenNothingChangedTheBalanceSince() {
+    void byIndexIsRejectedWithoutQueryingTheNode() {
       when(ledgerBlockService.findBlockIdentifier(PAST, null)).thenReturn(Optional.of(pastBlock));
       when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
-      givenTipEpochStartSlot();
-      givenLatestWithdrawalAfterSlot(slotOf(PAST), null);
-      givenRewards(5_000_000L);
 
-      AccountBalanceResponse response = accountService.getAccountBalance(
-          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(PAST)));
+      assertThatThrownBy(() -> accountService.getAccountBalance(
+          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(PAST))))
+          .isInstanceOfSatisfying(ApiException.class,
+              e -> assertThat(e.getError().getCode()).isEqualTo(STAKE_HISTORICAL_BALANCE_NOT_SUPPORTED));
 
-      assertThat(response.getBlockIdentifier().getIndex()).isEqualTo(PAST);
-      assertThat(response.getBlockIdentifier().getHash()).isEqualTo(PAST_HASH);
-      assertThat(response.getBalances().getFirst().getValue()).isEqualTo("5000000");
+      verifyNoInteractions(yaciHttpGateway);
     }
 
     @Test
-    void isServedByHash() {
+    void byHashIsRejected() {
       when(ledgerBlockService.findBlockIdentifier(null, PAST_HASH)).thenReturn(Optional.of(pastBlock));
       when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
-      givenTipEpochStartSlot();
-      givenLatestWithdrawalAfterSlot(slotOf(PAST), null);
-      givenRewards(6L);
 
-      AccountBalanceResponse response = accountService.getAccountBalance(
-          request(STAKE_ADDRESS, new PartialBlockIdentifier().hash(PAST_HASH)));
+      assertThatThrownBy(() -> accountService.getAccountBalance(
+          request(STAKE_ADDRESS, new PartialBlockIdentifier().hash(PAST_HASH))))
+          .isInstanceOfSatisfying(ApiException.class,
+              e -> assertThat(e.getError().getCode()).isEqualTo(STAKE_HISTORICAL_BALANCE_NOT_SUPPORTED));
 
-      assertThat(response.getBlockIdentifier().getHash()).isEqualTo(PAST_HASH);
-      assertThat(response.getBalances().getFirst().getValue()).isEqualTo("6");
+      verifyNoInteractions(yaciHttpGateway);
+    }
+
+    @ParameterizedTest(name = "{0} block(s) below the tip")
+    @ValueSource(longs = {1, 2, 2160, 129_600})
+    void anyBlockBelowTheTipIsRejected(long depth) {
+      BlockIdentifierExtended requested = block(TIP - depth, "hash-" + depth);
+      when(ledgerBlockService.findBlockIdentifier(TIP - depth, null)).thenReturn(Optional.of(requested));
+      when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
+
+      assertThatThrownBy(() -> accountService.getAccountBalance(
+          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(TIP - depth))))
+          .isInstanceOfSatisfying(ApiException.class,
+              e -> assertThat(e.getError().getCode()).isEqualTo(STAKE_HISTORICAL_BALANCE_NOT_SUPPORTED));
     }
 
     @Test
-    void isRejectedAfterALaterWithdrawalWithoutQueryingTheNode() {
+    void theErrorIsNotRetriableAndNamesBothBlocks() {
       when(ledgerBlockService.findBlockIdentifier(PAST, null)).thenReturn(Optional.of(pastBlock));
       when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
-      givenTipEpochStartSlot();
-      givenLatestWithdrawalAfterSlot(slotOf(PAST), 95L);
 
       assertThatThrownBy(() -> accountService.getAccountBalance(
           request(STAKE_ADDRESS, new PartialBlockIdentifier().index(PAST))))
           .isInstanceOfSatisfying(ApiException.class, e -> {
-            assertThat(e.getError().getCode()).isEqualTo(STAKE_BALANCE_NOT_AVAILABLE_AT_BLOCK);
-            assertThat(e.getError().getDetails().getMessage())
-                .contains("Requested block " + PAST)
-                .contains("changed at block 95 (reward withdrawal)")
-                .contains("available for blocks 95 to " + TIP + " (tip)");
+            assertThat(e.getError().isRetriable()).isFalse();
+            assertThat(e.getError().getMessage())
+                .isEqualTo("Requested block has expired for a stake address balance: historical reward balances are not supported yet");
+            Details details = e.getError().getDetails();
+            assertThat(details.getMessage())
+                .isEqualTo("Requested block 90 is no longer the tip (current tip 100). Only the current reward balance"
+                    + " is known: request the current tip, or omit block_identifier for the current balance.");
           });
-
-      verifyNoInteractions(yaciHttpGateway);
-      verify(ledgerBlockService, never()).findFirstBlockNumberFromSlot(EPOCH_START_SLOT);
     }
 
     @Test
-    void isServedAtTheBlockOfTheLatestWithdrawal() {
-      BlockIdentifierExtended withdrawalBlock = block(95L, "withdrawalhash");
-      when(ledgerBlockService.findBlockIdentifier(95L, null)).thenReturn(Optional.of(withdrawalBlock));
+    void looksUpOnlyTheRequestedBlockAndTheTip() {
+      when(ledgerBlockService.findBlockIdentifier(PAST, null)).thenReturn(Optional.of(pastBlock));
       when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
-      givenTipEpochStartSlot();
-      givenLatestWithdrawalAfterSlot(slotOf(95L), null);
-      givenRewards(8L);
 
-      AccountBalanceResponse response = accountService.getAccountBalance(
-          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(95L)));
+      assertThatThrownBy(() -> accountService.getAccountBalance(
+          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(PAST))))
+          .isInstanceOf(ApiException.class);
 
-      assertThat(response.getBlockIdentifier().getIndex()).isEqualTo(95L);
-      assertThat(response.getBalances().getFirst().getValue()).isEqualTo("8");
+      verify(ledgerBlockService).findBlockIdentifier(PAST, null);
+      verify(ledgerBlockService).findLatestBlockIdentifier();
+      verifyNoMoreInteractions(ledgerBlockService);
+      verifyNoInteractions(ledgerAccountService, yaciHttpGateway);
     }
   }
 
   @Nested
-  @DisplayName("stake address, block in an earlier epoch")
-  class BlockInAnEarlierEpoch {
+  @DisplayName("stake address, the tip moved on between the client's requests")
+  class TipMovedOn {
+
+    private final BlockIdentifierExtended newTipBlock = block(TIP + 1, "newtiphash");
 
     @Test
-    void isRejectedNamingTheStartOfTheTipEpoch() {
-      when(ledgerBlockService.findBlockIdentifier(OLD, null)).thenReturn(Optional.of(oldBlock));
-      when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
-      givenTipEpochStartSlot();
-      givenLatestWithdrawalAfterSlot(EPOCH_START_SLOT - 1, null);
-      when(ledgerBlockService.findFirstBlockNumberFromSlot(EPOCH_START_SLOT)).thenReturn(Optional.of(EPOCH_START));
+    void theBlockThatWasTheTipHasExpired() {
+      // the client read TIP from /network/status, then block TIP + 1 arrived before its /account/balance request
+      when(ledgerBlockService.findBlockIdentifier(TIP, TIP_HASH)).thenReturn(Optional.of(tipBlock));
+      when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(newTipBlock);
 
       assertThatThrownBy(() -> accountService.getAccountBalance(
-          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(OLD))))
+          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(TIP).hash(TIP_HASH))))
           .isInstanceOfSatisfying(ApiException.class, e -> {
-            assertThat(e.getError().getCode()).isEqualTo(STAKE_BALANCE_NOT_AVAILABLE_AT_BLOCK);
+            assertThat(e.getError().getCode()).isEqualTo(STAKE_HISTORICAL_BALANCE_NOT_SUPPORTED);
             assertThat(e.getError().getDetails().getMessage())
-                .contains("changed at block " + EPOCH_START + " (start of the current epoch, rewards distributed)")
-                .contains("available for blocks " + EPOCH_START + " to " + TIP);
+                .startsWith("Requested block 100 is no longer the tip (current tip 101)");
           });
 
       verifyNoInteractions(yaciHttpGateway);
     }
 
     @Test
-    void namesAWithdrawalAfterTheEpochStart() {
-      when(ledgerBlockService.findBlockIdentifier(OLD, null)).thenReturn(Optional.of(oldBlock));
-      when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
-      givenTipEpochStartSlot();
-      givenLatestWithdrawalAfterSlot(EPOCH_START_SLOT - 1, 85L);
+    void repeatingTheRequestWithTheNewTipIsServed() {
+      when(ledgerBlockService.findBlockIdentifier(TIP + 1, null)).thenReturn(Optional.of(newTipBlock));
+      when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(newTipBlock);
+      givenRewards(5L);
 
-      assertThatThrownBy(() -> accountService.getAccountBalance(
-          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(OLD))))
-          .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getError().getDetails().getMessage())
-              .contains("changed at block 85 (reward withdrawal)")
-              .contains("available for blocks 85 to " + TIP));
-    }
+      AccountBalanceResponse response = accountService.getAccountBalance(
+          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(TIP + 1)));
 
-    @Test
-    void searchesWithdrawalsOnlyFromTheEpochStart() {
-      when(ledgerBlockService.findBlockIdentifier(OLD, null)).thenReturn(Optional.of(oldBlock));
-      when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
-      givenTipEpochStartSlot();
-      givenLatestWithdrawalAfterSlot(EPOCH_START_SLOT - 1, null);
-      when(ledgerBlockService.findFirstBlockNumberFromSlot(EPOCH_START_SLOT)).thenReturn(Optional.of(EPOCH_START));
-
-      assertThatThrownBy(() -> accountService.getAccountBalance(
-          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(OLD))))
-          .isInstanceOf(ApiException.class);
-
-      // withdrawals between the requested block and the epoch start are covered by the epoch start, and an
-      // unbounded search is slow for addresses with millions of withdrawals
-      verify(ledgerBlockService).findLatestRewardWithdrawalBlock(STAKE_ADDRESS, EPOCH_START_SLOT - 1);
-    }
-
-    @Test
-    void theErrorIsNotRetriableAndSaysHistoricalRewardsAreNotSupported() {
-      when(ledgerBlockService.findBlockIdentifier(OLD, null)).thenReturn(Optional.of(oldBlock));
-      when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
-      givenTipEpochStartSlot();
-      givenLatestWithdrawalAfterSlot(EPOCH_START_SLOT - 1, null);
-      when(ledgerBlockService.findFirstBlockNumberFromSlot(EPOCH_START_SLOT)).thenReturn(Optional.of(EPOCH_START));
-
-      assertThatThrownBy(() -> accountService.getAccountBalance(
-          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(OLD))))
-          .isInstanceOfSatisfying(ApiException.class, e -> {
-            assertThat(e.getError().isRetriable()).isFalse();
-            assertThat(e.getError().getMessage()).isEqualTo(
-                "Stake address balance is not available at the requested block: "
-                    + "historical reward balances are not supported yet");
-            Details details = e.getError().getDetails();
-            assertThat(details.getMessage()).contains("omit block_identifier for the current balance");
-          });
+      assertThat(response.getBlockIdentifier().getIndex()).isEqualTo(TIP + 1);
+      assertThat(response.getBalances().getFirst().getValue()).isEqualTo("5");
     }
   }
 
@@ -362,15 +324,6 @@ class AccountServiceImplStakeBalanceBlockTest {
     }
   }
 
-  private void givenTipEpochStartSlot() {
-    when(ledgerBlockService.findEpochStartSlot(TIP)).thenReturn(Optional.of(EPOCH_START_SLOT));
-  }
-
-  private void givenLatestWithdrawalAfterSlot(long slot, @Nullable Long withdrawalBlock) {
-    when(ledgerBlockService.findLatestRewardWithdrawalBlock(STAKE_ADDRESS, slot))
-        .thenReturn(Optional.ofNullable(withdrawalBlock));
-  }
-
   private void givenRewards(long lovelace) {
     when(yaciHttpGateway.getStakeAccountRewards(STAKE_ADDRESS)).thenReturn(StakeAccountInfo.builder()
         .stakeAddress(STAKE_ADDRESS)
@@ -387,12 +340,8 @@ class AccountServiceImplStakeBalanceBlockTest {
   }
 
   private static BlockIdentifierExtended block(long number, String hash) {
-    return BlockIdentifierExtended.builder().number(number).hash(hash).slot(slotOf(number)).blockTimeInSeconds(number)
+    return BlockIdentifierExtended.builder().number(number).hash(hash).slot(number * 20).blockTimeInSeconds(number)
         .build();
-  }
-
-  private static long slotOf(long blockNumber) {
-    return blockNumber * 20;
   }
 
 }

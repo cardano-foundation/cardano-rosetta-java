@@ -27,7 +27,7 @@ class WithdrawalEntityToWithdrawalTest extends BaseMapperSetup {
   }
 
   private WithdrawalEntity newWithdrawalEntity() {
-    return new WithdrawalEntity("address", null, BigInteger.ONE, null, null);
+    return new WithdrawalEntity("address", null, BigInteger.ONE);
   }
 
 }

@@ -20,7 +20,6 @@ import org.cardanofoundation.rosetta.testgenerator.common.TestTransactionNames;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.cardanofoundation.rosetta.testgenerator.common.TestConstants.*;
-import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -206,33 +205,17 @@ class AccountBalanceApiTest extends BaseSpringMvcSetup {
   }
 
   @Test
-  void accountBalanceStakeAddressAtPastBlockOfTheTipEpoch_Test() {
-    // Only the current reward balance is known (#953). The block is in the tip's epoch and the address made no
-    // withdrawal since, so the current balance is the balance at that block.
+  void accountBalanceStakeAddressAtPastBlockIsRejected_Test() throws Exception {
+    // The reward balance comes from the node's current ledger state: it cannot be given for a past block (#953).
     AccountBalanceRequest accountBalanceRequest = newAccBalanceUntilBlock(
             STAKE_ADDRESS_WITH_EARNED_REWARDS, upToBlockNumber, upToBlockHash);
-
-    AccountBalanceResponse accountBalanceResponse = post(accountBalanceRequest);
-
-    assertEquals(upToBlockNumber, accountBalanceResponse.getBlockIdentifier().getIndex());
-    assertEquals(1, accountBalanceResponse.getBalances().size());
-    assertEquals("1000000", accountBalanceResponse.getBalances().getFirst().getValue());
-  }
-
-  @Test
-  void accountBalanceStakeAddressAtBlockOfAnEarlierEpochIsRejected_Test() throws Exception {
-    // Block 1 is in the first epoch, before the rewards of later epoch boundaries (#953).
-    AccountBalanceRequest accountBalanceRequest = newAccBalanceUntilBlock(
-            STAKE_ADDRESS_WITH_EARNED_REWARDS, 1L, null);
 
     mockMvc.perform(MockMvcRequestBuilders.post("/account/balance")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(accountBalanceRequest)))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(5068))
-            .andExpect(jsonPath("$.message").value("Stake address balance is not available at the requested block: "
-                    + "historical reward balances are not supported yet"))
-            .andExpect(jsonPath("$.details.message").value(containsString("rewards distributed")))
+            .andExpect(jsonPath("$.message").value("Requested block has expired for a stake address balance: historical reward balances are not supported yet"))
             .andExpect(jsonPath("$.retriable").value(false));
   }
 

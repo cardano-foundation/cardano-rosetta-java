@@ -38,17 +38,4 @@ public interface BlockRepository extends JpaRepository<BlockEntity, Long> {
   Optional<BlockIdentifierProjection> findBlockIdentifierByNumberAndHash(
           Long blockNumber,
           String blockHash);
-
-  /**
-   * The first slot of the epoch of the given block: its slot minus its slot within the epoch.
-   */
-  @Query("SELECT b.slot - b.epochSlot FROM BlockEntity b WHERE b.number = :blockNumber AND b.epochSlot IS NOT NULL")
-  Optional<Long> findEpochStartSlotByNumber(@Param("blockNumber") long blockNumber);
-
-  /**
-   * Ordered by slot so that Postgres walks {@code idx_block_slot} and stops at the first row. A {@code MIN(number)}
-   * with a filter makes it walk {@code idx_block_number} from genesis instead (minutes on mainnet).
-   */
-  @Query("SELECT b.number FROM BlockEntity b WHERE b.slot >= :slot ORDER BY b.slot ASC LIMIT 1")
-  Optional<Long> findFirstBlockNumberFromSlot(@Param("slot") long slot);
 }
