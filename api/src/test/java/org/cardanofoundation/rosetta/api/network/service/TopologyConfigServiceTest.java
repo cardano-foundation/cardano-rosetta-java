@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.cardanofoundation.rosetta.client.YaciHttpGateway;
+import org.cardanofoundation.rosetta.client.model.domain.DiscoveredPeer;
 import org.cardanofoundation.rosetta.common.exception.ApiException;
 import org.cardanofoundation.rosetta.common.util.FileUtils;
 import org.cardanofoundation.rosetta.common.util.RosettaConstants.RosettaErrorType;
@@ -26,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TopologyConfigServiceTest {
@@ -131,6 +135,59 @@ class TopologyConfigServiceTest {
     Assertions.assertThat(peers)
         .map(Peer::getPeerId)
         .containsExactlyInAnyOrder("test1.cardano.org:3001", "test2.cardano.org:3002");
+  }
+
+  @Test
+  void discoveredPeersAreFetchedOnceForRequestsWithinTheCacheTime() {
+    when(yaciHttpGateway.getDiscoveredPeers()).thenReturn(List.of(discoveredPeer("1.2.3.4", 3001)));
+
+    List<Peer> first = topologyConfigService.getPeers();
+    List<Peer> second = topologyConfigService.getPeers();
+
+    Assertions.assertThat(first).map(Peer::getPeerId).containsExactly("1.2.3.4:3001");
+    Assertions.assertThat(second).isEqualTo(first);
+    verify(yaciHttpGateway, times(1)).getDiscoveredPeers();
+  }
+
+  @Test
+  void discoveredPeersAreFetchedAgainOnceTheCacheTimeHasPassed() {
+    when(yaciHttpGateway.getDiscoveredPeers())
+        .thenReturn(List.of(discoveredPeer("1.2.3.4", 3001)))
+        .thenReturn(List.of(discoveredPeer("5.6.7.8", 3001)));
+    topologyConfigService.getPeers();
+    expireDiscoveredPeersCache();
+
+    List<Peer> peers = topologyConfigService.getPeers();
+
+    Assertions.assertThat(peers).map(Peer::getPeerId).containsExactly("5.6.7.8:3001");
+    verify(yaciHttpGateway, times(2)).getDiscoveredPeers();
+  }
+
+  @Test
+  void whenTheIndexerCannotBeReachedTheStaticPeersAreServedAndTheIndexerIsAskedAgainAfterTheCacheTime() {
+    topologyConfigService.init();
+    when(yaciHttpGateway.getDiscoveredPeers())
+        .thenThrow(new IllegalStateException("indexer down"))
+        .thenReturn(List.of(discoveredPeer("1.2.3.4", 3001)));
+
+    Assertions.assertThat(topologyConfigService.getPeers()).map(Peer::getPeerId)
+        .containsExactly("preview-node.play.dev.cardano.org:3001");
+    Assertions.assertThat(topologyConfigService.getPeers()).map(Peer::getPeerId)
+        .containsExactly("preview-node.play.dev.cardano.org:3001");
+    verify(yaciHttpGateway, times(1)).getDiscoveredPeers();
+
+    expireDiscoveredPeersCache();
+
+    Assertions.assertThat(topologyConfigService.getPeers()).map(Peer::getPeerId).containsExactly("1.2.3.4:3001");
+  }
+
+  private void expireDiscoveredPeersCache() {
+    ReflectionTestUtils.setField(topologyConfigService, "discoveredPeersFetchedAt",
+        System.nanoTime() - java.util.concurrent.TimeUnit.SECONDS.toNanos(61));
+  }
+
+  private static DiscoveredPeer discoveredPeer(String address, int port) {
+    return DiscoveredPeer.builder().type("IPv4").address(address).port(port).build();
   }
 
 }
