@@ -3,19 +3,16 @@ package org.cardanofoundation.rosetta.api.block.model.entity;
 import com.bloxbean.cardano.yaci.core.model.certs.StakeCredType;
 import com.bloxbean.cardano.yaci.core.model.governance.DrepType;
 import jakarta.persistence.*;
-
-import org.hibernate.annotations.Immutable;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.annotations.Immutable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import javax.annotation.Nullable;
 import java.time.LocalDateTime;
 
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity

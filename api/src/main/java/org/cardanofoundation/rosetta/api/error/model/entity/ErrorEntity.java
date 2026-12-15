@@ -5,14 +5,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.Immutable;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
@@ -35,7 +34,6 @@ public class ErrorEntity {
     @Column(name = "details")
     private String details;
 
-    @UpdateTimestamp
     @Column(name = "update_datetime")
     private LocalDateTime updateDateTime;
 

@@ -55,13 +55,6 @@ public interface TransactionMapper {
   @Mapping(source = "drepType", target = "drep.drepType", qualifiedByName = "convertYaciDrepType")
   DRepDelegation mapEntityToDRepDelegation(DrepVoteDelegationEntity entity);
 
-  @Mapping(source = "txHash", target = "txHash")
-  @Mapping(source = "certIndex", target = "certIndex")
-  @Mapping(source = "address", target = "address")
-  @Mapping(source = "drep.drepId", target = "drepHash") // Map entity's drepHash (hex) to domain's drepId field (Rosetta uses hex, not human readable bech32 format)
-  @Mapping(source = "drep.drepType", target = "drepType", qualifiedByName = "convertClientDrepType")
-  DrepVoteDelegationEntity mapDRepDelegationToEntity(DRepDelegation dRepDelegation);
-
   StakePoolDelegation mapPoolDelegationEntityToDelegation(PoolDelegationEntity entity);
 
   @Mapping(target = "status", source = "status.status")

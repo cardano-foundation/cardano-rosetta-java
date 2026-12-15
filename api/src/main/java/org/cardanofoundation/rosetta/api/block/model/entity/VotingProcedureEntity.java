@@ -1,13 +1,12 @@
 package org.cardanofoundation.rosetta.api.block.model.entity;
 
 import jakarta.persistence.*;
-
-import org.hibernate.annotations.Immutable;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.annotations.Immutable;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import javax.annotation.Nullable;
 import java.time.LocalDateTime;
@@ -24,9 +23,9 @@ import java.util.UUID;
  * For SPO voting specifically, filter by voterType = STAKING_POOL_KEY_HASH
  */
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder(toBuilder = true)
 @Entity
 @Immutable
 @Table(name = "voting_procedure")
