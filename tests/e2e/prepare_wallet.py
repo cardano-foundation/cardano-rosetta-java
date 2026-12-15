@@ -708,26 +708,21 @@ def cmd_check():
             row("POOL_REGISTRATION_CERT", True, f"{len(pool_cert)} hex chars")
         else:
             cert_pool_hash = pool_cert[idx + 4 : idx + 4 + 56]
-            # Registration state is read from the ordered update history: the
-            # last action says whether the pool is registered now.
             try:
-                updates = koios_paged(
-                    "pool_updates", pool_id_hex=f"eq.{cert_pool_hash}", order="block_time.asc"
-                )
+                pools = koios_get("pool_list", pool_id_hex=f"eq.{cert_pool_hash}")
             except Exception as exc:
                 warn("Pool from cert", f"{cert_pool_hash[:16]}... lookup failed: {exc}")
-                updates = None
-
-            if updates is not None and not updates:
-                row("Pool from cert", True, f"{cert_pool_hash[:16]}... never registered (fresh)")
-            elif updates:
-                last_action = updates[-1].get("update_type")
-                if last_action == "registration":
-                    warn("Pool from cert", f"{cert_pool_hash[:16]}... currently registered; "
-                                           "the retirement test cleans it up")
+            else:
+                if not pools:
+                    row("Pool from cert", True, f"{cert_pool_hash[:16]}... not registered (fresh)")
+                elif pools[0].get("pool_status") == "retired":
+                    row("Pool from cert", True, f"{cert_pool_hash[:16]}... retired (fresh)")
                 else:
-                    row("Pool from cert", True, f"{cert_pool_hash[:16]}... not registered "
-                                                f"(last action: {last_action or 'none'})")
+                    status = pools[0].get("pool_status") or "registered"
+                    if pools[0].get("retiring_epoch"):
+                        status = f"retiring at epoch {pools[0]['retiring_epoch']}"
+                    warn("Pool from cert", f"{cert_pool_hash[:16]}... {status}; "
+                                           "test_pool_registration needs a deregistered pool")
     else:
         row("POOL_REGISTRATION_CERT", False, "not valid even-length hex")
 

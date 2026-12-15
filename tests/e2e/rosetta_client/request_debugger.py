@@ -155,7 +155,7 @@ class RequestDebugger:
             error_code = None
             error_message = None
             
-            if hasattr(e, "response") and e.response:
+            if getattr(e, "response", None) is not None:
                 status_code = e.response.status_code
                 response_body = self._get_safe_response_body(e.response)
                 
