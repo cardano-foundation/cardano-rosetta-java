@@ -54,7 +54,7 @@ The Cardano Node is a full implementation of the Cardano blockchain protocol tha
 
 :::info
 **Version**: 10.5.3 (configurable via build args)  
-**Built with**: GHC 9.6.7 and Cabal 3.12.1.0  
+**Built with**: GHC 9.6.7 and Cabal 3.16.1.0  
 **Runtime socket path**: `/node/node.socket`  
 **Data directory**: `/node/db`  
 **Network options**: mainnet, preprod, preview, devkit  

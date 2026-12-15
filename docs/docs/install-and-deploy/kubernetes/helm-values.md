@@ -19,7 +19,7 @@ These values are shared across all subcharts via `global.*`.
 | `global.protocolMagic` | `"764824073"` | `PROTOCOL_MAGIC` | Cardano protocol magic number (always a quoted string to prevent scientific notation) |
 | `global.releaseVersion` | `"3.0.0"` | `RELEASE_VERSION` | Docker image tag for API and indexer |
 | `global.cardanoNodeVersion` | `"11.1.3"` | `CARDANO_NODE_VERSION` | Cardano node version (image tag is `<version>_<revision>`) |
-| `global.cardanoNodeImageRevision` | `"1"` | `CARDANO_NODE_IMAGE_REVISION` | Cardano node image revision |
+| `global.cardanoNodeImageRevision` | `"2"` | `CARDANO_NODE_IMAGE_REVISION` | Cardano node image revision |
 | `global.pgVersionTag` | `REL_18_7` | `PG_VERSION_TAG` | PostgreSQL version (image tag is `<version>_<revision>`) |
 | `global.pgImageRevision` | `"1"` | `PG_IMAGE_REVISION` | PostgreSQL image revision |
 | `global.mithrilVersion` | `2642.0` | `MITHRIL_VERSION` | Mithril client version (image tag is `<version>_<revision>`) |
