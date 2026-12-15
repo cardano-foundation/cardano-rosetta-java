@@ -363,7 +363,7 @@ class VotingProcedureMapperTest {
   // Helper methods
 
   private VotingProcedureEntity createCompleteVotingProcedureEntity() {
-    VotingProcedureEntity entity = VotingProcedureEntity.builder()
+    return VotingProcedureEntity.builder()
         .id(UUID.randomUUID())
         .txHash("tx_hash_123")
         .voterHash("abcd1234567890abcdef")
@@ -381,11 +381,11 @@ class VotingProcedureMapperTest {
         .blockTime(1704067200L)
         .updateDateTime(LocalDateTime.now())
         .build();
-    return entity;
   }
 
   private VotingProcedureEntity createMinimalVotingProcedureEntity() {
-    VotingProcedureEntity entity = VotingProcedureEntity.builder()
+    // Optional fields (anchorUrl, anchorHash) left as null
+    return VotingProcedureEntity.builder()
         .id(UUID.randomUUID())
         .txHash("minimal_tx_hash")
         .voterHash("abcdef1234567890abcdef1234567890abcdef1234567890abcdef12") // Valid 56-char hex
@@ -401,8 +401,6 @@ class VotingProcedureMapperTest {
         .blockTime(1L)
         .updateDateTime(LocalDateTime.now())
         .build();
-    // Optional fields (anchorUrl, anchorHash) left as null
-    return entity;
   }
 
 }

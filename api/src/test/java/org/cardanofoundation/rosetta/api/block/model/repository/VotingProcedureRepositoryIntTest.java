@@ -296,7 +296,7 @@ class VotingProcedureRepositoryIntTest extends IntegrationTest {
   }
 
   private VotingProcedureEntity createCompleteVotingProcedure(String txHash) {
-    VotingProcedureEntity entity = VotingProcedureEntity.builder()
+    return VotingProcedureEntity.builder()
         .id(UUID.randomUUID())
         .txHash(txHash)
         .voterHash("complete_pool_hash")
@@ -314,7 +314,6 @@ class VotingProcedureRepositoryIntTest extends IntegrationTest {
         .blockTime(1704067200L)
         .updateDateTime(LocalDateTime.now())
         .build();
-    return entity;
   }
 
 }
