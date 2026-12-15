@@ -1,6 +1,8 @@
+import json
 import logging
 from typing import Dict, List, Optional
-import json
+
+import requests
 
 from .exceptions import NetworkError, ValidationError
 from .request_debugger import RequestDebugger
@@ -32,30 +34,34 @@ class RosettaClient:
 
     def _handle_request_error(self, err, context="API request"):
         """Handle request errors with appropriate exception types."""
-        import requests
-        
-        if isinstance(err, requests.exceptions.HTTPError):
-            status_code = err.response.status_code
-            error_response = None
-            try:
-                error_response = err.response.json()
-            except Exception:
-                pass
-
-            logger.error(
-                "HTTP Error %d: %s\nResponse: %s", 
-                status_code, 
-                str(err),
-                json.dumps(error_response, indent=2) if error_response else "No response body"
-            )
-            
-            if 400 <= status_code < 500:
-                raise ValidationError(f"{context} validation error: {str(err)}")
-            else:
-                raise NetworkError(f"{context} server error: {str(err)}")
-        else:
+        if not isinstance(err, requests.exceptions.HTTPError):
             logger.error("Request Error: %s", str(err))
             raise NetworkError(f"{context} network error: {str(err)}")
+
+        status_code = err.response.status_code
+        try:
+            detail = err.response.json()["details"]["message"]
+        except (ValueError, KeyError, TypeError):
+            detail = (err.response.text or "").strip()
+        message = f"{context} error: {err}\n{self._pretty_error_detail(detail)}".strip()
+        logger.error("%s", message)
+
+        if 400 <= status_code < 500:
+            raise ValidationError(message)
+        raise NetworkError(message)
+
+    @staticmethod
+    def _pretty_error_detail(detail: str) -> str:
+        """Pretty-print a JSON payload embedded in an error detail string."""
+        start = detail.find("{")
+        if start < 0:
+            return detail
+        nested = detail[start:]
+        try:
+            body = json.loads(nested[: nested.rfind("}") + 1])
+        except ValueError:
+            return detail
+        return f"{detail[:start].rstrip(' \"').removesuffix(':')}\n{json.dumps(body, indent=2)}"
 
     # ==================
     # Network Endpoints

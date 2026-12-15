@@ -28,8 +28,8 @@ jobs:
     needs: validate
     uses: ./.github/workflows/release-test-preprod.yaml
     secrets:
-      BLOCKFROST_PROJECT_ID: ${{ secrets.BLOCKFROST_PROJECT_ID }}
       TEST_WALLET_MNEMONIC: ${{ secrets.TEST_WALLET_MNEMONIC }}
+      POOL_REGISTRATION_CERT: ${{ secrets.POOL_REGISTRATION_CERT }}
     with:
       candidate_api_image: ${{ needs.validate.outputs.api_image }}
       candidate_cardano_node_image: ${{ needs.validate.outputs.cardano_node_image }}

@@ -3,12 +3,12 @@ name: Pre-release testing - Preprod E2E
 on:
   workflow_call:
     secrets:
-      BLOCKFROST_PROJECT_ID:
-        description: Blockfrost API key for Preprod
-        required: true
       TEST_WALLET_MNEMONIC:
         description: Mnemonic of the funded Preprod test wallet
         required: true
+      POOL_REGISTRATION_CERT:
+        description: Hex-encoded pool registration certificate for the Preprod test wallet
+        required: false
     inputs:
       candidate_api_image:
         required: true
@@ -95,13 +95,12 @@ jobs:
 
       - name: Validate runner prerequisites
         env: &e2e_env
-          BLOCKFROST_PROJECT_ID: ${{ secrets.BLOCKFROST_PROJECT_ID }}
           TEST_WALLET_MNEMONIC: ${{ secrets.TEST_WALLET_MNEMONIC }}
+          POOL_REGISTRATION_CERT: ${{ secrets.POOL_REGISTRATION_CERT }}
           CARDANO_NETWORK: preprod
           ROSETTA_ENDPOINT: http://127.0.0.1:8083/
         run: |
           set -euo pipefail
-          : "${BLOCKFROST_PROJECT_ID:?Missing BLOCKFROST_PROJECT_ID secret}"
           : "${TEST_WALLET_MNEMONIC:?Missing TEST_WALLET_MNEMONIC secret}"
           export PATH="$HOME/.local/bin:$PATH"
 
