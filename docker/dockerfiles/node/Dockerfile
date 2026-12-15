@@ -24,7 +24,8 @@ ENV PATH=/root/.local/bin:/root/.ghcup/bin:/root/.cabal/bin:${PATH}
 
 ARG BLST_VERSION="0.3.14"
 ARG LIBSODIUM_VERSION="dbb48cc"
-ARG SECP256K1_VERSION="ac83be33"
+# secp256k1 v0.3.2, the version cardano-node pins (flake.lock, iohk-nix)
+ARG SECP256K1_VERSION="acf5c55a"
 
 ARG CABAL_VERSION=${CABAL_VERSION:-3.16.1.0}
 ARG GHC_VERSION=${GHC_VERSION:-9.6.7}
@@ -140,9 +141,9 @@ RUN ldconfig
 
 # Link secp256k1 library
 COPY --from=cardano-builder --chown=root:root /usr/local/src/secp256k1/.libs/libsecp256k1.so /usr/local/lib
-RUN ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.0 \
-    && ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.1 \
-    && ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.1.0.1
+# v0.3.2's soname is libsecp256k1.so.2 (libtool version 2:2:0)
+RUN ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.2 \
+    && ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.2.0.2
 RUN ldconfig
 
 ENV LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
