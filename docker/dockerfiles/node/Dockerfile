@@ -12,7 +12,7 @@ RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https:
 RUN apt update --fix-missing \
     && apt install -y --no-install-recommends \
         automake build-essential pkg-config libffi-dev libgmp-dev libssl-dev libncurses-dev libsystemd-dev zlib1g-dev make \
-        g++ tmux git jq wget libncursesw5-dev libtool autoconf liblmdb-dev curl ca-certificates \
+        g++ tmux git jq wget libncursesw5-dev libtool autoconf curl ca-certificates \
         liburing-dev libsnappy-dev protobuf-compiler \
     && apt-get clean
 
@@ -24,13 +24,13 @@ ENV PATH=/root/.local/bin:/root/.ghcup/bin:/root/.cabal/bin:${PATH}
 
 ARG BLST_VERSION="0.3.14"
 ARG LIBSODIUM_VERSION="dbb48cc"
-ARG SECP256K1_VERSION="ac83be33"
-ARG LMDB_VERSION="ce20108"
+# secp256k1 v0.3.2, the version cardano-node pins (flake.lock, iohk-nix)
+ARG SECP256K1_VERSION="acf5c55a"
 
-ARG CABAL_VERSION=${CABAL_VERSION:-3.12.1.0}
+ARG CABAL_VERSION=${CABAL_VERSION:-3.16.1.0}
 ARG GHC_VERSION=${GHC_VERSION:-9.6.7}
 
-ARG CARDANO_NODE_VERSION=${CARDANO_NODE_VERSION:-11.1.3}
+ARG CARDANO_NODE_VERSION=${CARDANO_NODE_VERSION:-11.2.4}
 
 RUN bash -c "ghcup install cabal ${CABAL_VERSION}"
 RUN bash -c "ghcup set cabal ${CABAL_VERSION}"
@@ -91,14 +91,6 @@ RUN git clone --branch master https://github.com/supranational/blst.git \
     && cp libblst.a /usr/local/lib \
     && bash -c "chmod u=rw,go=r /usr/local/{lib/{libblst.a,pkgconfig/libblst.pc},include/{blst.{h,hpp},blst_aux.h}}"
 
-# Install lmdb
-RUN git clone --branch mdb.master https://github.com/LMDB/lmdb.git \
- && cd lmdb \
- && git checkout ${LMDB_VERSION} \
- && cd libraries/liblmdb \
- && make \
- && make install
-
 # Install cardano-node
 RUN git clone https://github.com/intersectmbo/cardano-node.git \
     && cd cardano-node \
@@ -149,14 +141,9 @@ RUN ldconfig
 
 # Link secp256k1 library
 COPY --from=cardano-builder --chown=root:root /usr/local/src/secp256k1/.libs/libsecp256k1.so /usr/local/lib
-RUN ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.0 \
-    && ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.1 \
-    && ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.1.0.1
-RUN ldconfig
-
-# Link lmdb library
-COPY --from=cardano-builder /usr/local/lib/liblmdb.so /usr/local/lib/
-RUN ln -snf /usr/local/lib/liblmdb.so /usr/local/lib/liblmdb.so.0
+# v0.3.2's soname is libsecp256k1.so.2 (libtool version 2:2:0)
+RUN ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.2 \
+    && ln -snf /usr/local/lib/libsecp256k1.so /usr/local/lib/libsecp256k1.so.2.0.2
 RUN ldconfig
 
 ENV LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
