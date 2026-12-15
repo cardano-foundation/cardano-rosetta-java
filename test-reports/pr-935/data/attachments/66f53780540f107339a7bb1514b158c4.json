@@ -1,0 +1,184 @@
+{
+  "status_code": 200,
+  "body": {
+    "block": {
+      "block_identifier": {
+        "index": 5532563,
+        "hash": "17bba3801194bf3e58bc1777ca17b68d414b746ba44e7c3645b86affedf50e0a"
+      },
+      "parent_block_identifier": {
+        "index": 5532562,
+        "hash": "d942a31c4340765e7afc0a6dd7672153fc65b05073d3a0158f9695491f954ddf"
+      },
+      "timestamp": 1797346623000,
+      "transactions": [
+        {
+          "transaction_identifier": {
+            "hash": "bef774b09ed684fe7256eb4e7289cf05d65bd98a2d776d01e516287371066648"
+          },
+          "operations": [
+            {
+              "operation_identifier": {
+                "index": 0
+              },
+              "type": "input",
+              "status": "success",
+              "account": {
+                "address": "addr_test1wqquh2r9luk3tyv5ttkx2vtgjywtrm67d35340n3yy7qpdsctquc6"
+              },
+              "amount": {
+                "value": "-4000000",
+                "currency": {
+                  "symbol": "ADA",
+                  "decimals": 6
+                }
+              },
+              "coin_change": {
+                "coin_identifier": {
+                  "identifier": "dfc6c0eaf7f2b26dc22c12fc7ab319c02a2acc7397541e1eaac2a19973dc38f0:0"
+                },
+                "coin_action": "coin_spent"
+              },
+              "metadata": {
+                "tokenBundle": [
+                  {
+                    "policyId": "01cba865ff2d1591945aec653168911cb1ef5e6c691abe71213c00b6",
+                    "tokens": [
+                      {
+                        "value": "-1",
+                        "currency": {
+                          "symbol": "4144",
+                          "decimals": 0,
+                          "metadata": {
+                            "policyId": "01cba865ff2d1591945aec653168911cb1ef5e6c691abe71213c00b6"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "operation_identifier": {
+                "index": 1
+              },
+              "type": "input",
+              "status": "success",
+              "account": {
+                "address": "addr_test1qr6nt66wzc4pxsyd6zahvsvrl9nacy0na2xttlhg2xhm8u8jveycs26ar0ue6qgexy52upnl6lrth464dafaty33a9fq5ptveh"
+              },
+              "amount": {
+                "value": "-2196145278",
+                "currency": {
+                  "symbol": "ADA",
+                  "decimals": 6
+                }
+              },
+              "coin_change": {
+                "coin_identifier": {
+                  "identifier": "dfc6c0eaf7f2b26dc22c12fc7ab319c02a2acc7397541e1eaac2a19973dc38f0:1"
+                },
+                "coin_action": "coin_spent"
+              }
+            },
+            {
+              "operation_identifier": {
+                "index": 2,
+                "network_index": 0
+              },
+              "related_operations": [
+                {
+                  "index": 0
+                },
+                {
+                  "index": 1
+                }
+              ],
+              "type": "output",
+              "status": "success",
+              "account": {
+                "address": "addr_test1wqquh2r9luk3tyv5ttkx2vtgjywtrm67d35340n3yy7qpdsctquc6"
+              },
+              "amount": {
+                "value": "4000000",
+                "currency": {
+                  "symbol": "ADA",
+                  "decimals": 6
+                }
+              },
+              "coin_change": {
+                "coin_identifier": {
+                  "identifier": "bef774b09ed684fe7256eb4e7289cf05d65bd98a2d776d01e516287371066648:0"
+                },
+                "coin_action": "coin_created"
+              },
+              "metadata": {
+                "tokenBundle": [
+                  {
+                    "policyId": "01cba865ff2d1591945aec653168911cb1ef5e6c691abe71213c00b6",
+                    "tokens": [
+                      {
+                        "value": "1",
+                        "currency": {
+                          "symbol": "4144",
+                          "decimals": 0,
+                          "metadata": {
+                            "policyId": "01cba865ff2d1591945aec653168911cb1ef5e6c691abe71213c00b6"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "operation_identifier": {
+                "index": 3,
+                "network_index": 1
+              },
+              "related_operations": [
+                {
+                  "index": 0
+                },
+                {
+                  "index": 1
+                }
+              ],
+              "type": "output",
+              "status": "success",
+              "account": {
+                "address": "addr_test1qr6nt66wzc4pxsyd6zahvsvrl9nacy0na2xttlhg2xhm8u8jveycs26ar0ue6qgexy52upnl6lrth464dafaty33a9fq5ptveh"
+              },
+              "amount": {
+                "value": "2195825715",
+                "currency": {
+                  "symbol": "ADA",
+                  "decimals": 6
+                }
+              },
+              "coin_change": {
+                "coin_identifier": {
+                  "identifier": "bef774b09ed684fe7256eb4e7289cf05d65bd98a2d776d01e516287371066648:1"
+                },
+                "coin_action": "coin_created"
+              }
+            }
+          ],
+          "metadata": {
+            "size": 605,
+            "scriptSize": 2095
+          }
+        }
+      ],
+      "metadata": {
+        "transactionsCount": 1,
+        "createdBy": "415400e22bd7be4ce18fb8edffbb9d502858209281d4cd1611c63339",
+        "size": 2832,
+        "epochNo": 331,
+        "slotNo": 141663423
+      }
+    }
+  }
+}
