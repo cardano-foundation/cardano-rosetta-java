@@ -79,7 +79,7 @@ public class LedgerAccountServiceImpl implements LedgerAccountService {
             .toList();
   }
 
-  private static boolean isAmountMatchesCurrency(List<CurrencyRequest> currencies, Amt amt) {
+  static boolean isAmountMatchesCurrency(List<CurrencyRequest> currencies, Amt amt) {
     return currencies.stream()
         .anyMatch(currency -> {
           String currencyUnit = Formatters.isEmptyHexString(currency.getSymbol()) ?

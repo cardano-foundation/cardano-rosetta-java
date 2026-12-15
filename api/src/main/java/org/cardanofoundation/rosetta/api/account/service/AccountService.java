@@ -11,4 +11,10 @@ public interface AccountService {
 
   AccountCoinsResponse getAccountCoins(AccountCoinsRequest accountCoinsResponse);
 
+  /**
+   * Validates the request like {@link #getAccountCoins} and then writes the response to {@code out} while reading
+   * the coins, instead of returning it. Validation errors are thrown before anything is written.
+   */
+  void streamAccountCoins(AccountCoinsRequest accountCoinsRequest, java.io.OutputStream out) throws java.io.IOException;
+
 }
