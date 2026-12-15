@@ -121,7 +121,7 @@ class AccountServiceImplTest {
             accountBalanceRequest, blockIdentifier, accountAddress);
     BlockIdentifierExtended block = getMockedBlockIdentifierExtended();
     when(ledgerBlockService.findBlockIdentifier(1L, HASH)).thenReturn(Optional.of(block));
-    // The requested block is the tip, the only block a stake balance can be given for, see issue 953
+    // The requested block is the tip, where the current stake balance always applies, see issue 953
     when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(block);
 
     StakeAccountInfo stakeAccountInfo = StakeAccountInfo.builder()
@@ -231,8 +231,7 @@ class AccountServiceImplTest {
 
     when(ledgerBlockService.findBlockIdentifier(1L, HASH)).thenReturn(Optional.of(block));
 
-    // The requested block is the tip, the only block a stake balance can be given for, see issue 953
-
+    // The requested block is the tip, where the current stake balance always applies, see issue 953
     when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(block);
 
     StakeAccountInfo stakeAccountInfo = StakeAccountInfo.builder()
@@ -322,8 +321,7 @@ class AccountServiceImplTest {
 
     when(ledgerBlockService.findBlockIdentifier(1L, HASH)).thenReturn(Optional.of(block));
 
-    // The requested block is the tip, the only block a stake balance can be given for, see issue 953
-
+    // The requested block is the tip, where the current stake balance always applies, see issue 953
     when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(block);
 
     AccountBalanceResponse actual = accountService.getAccountBalance(accountBalanceRequest);

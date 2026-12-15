@@ -179,7 +179,7 @@ public class RosettaConstants {
         CIP113_ADDRESS_NOT_SMART_WALLET("Address is not a CIP-113 smart wallet", 5065),
         CIP113_ADDRESS_TYPE_NOT_SUPPORTED("Address type not supported for resolve_smart_wallet_addr", 5066),
         CIP113_INVALID_ADDRESS("Invalid address for resolve_smart_wallet_addr", 5067),
-        STAKE_ADDRESS_HISTORICAL_BALANCE_NOT_SUPPORTED("Balance at a past block is not supported for stake addresses", 5068);
+        STAKE_ADDRESS_BALANCE_NOT_AVAILABLE_AT_BLOCK("Stake address balance is not available at the requested block: historical reward balances are not supported yet", 5068);
 
         final String message;
         final int code;

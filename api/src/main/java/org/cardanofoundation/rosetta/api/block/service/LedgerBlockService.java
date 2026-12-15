@@ -70,4 +70,21 @@ public interface LedgerBlockService {
    */
   Optional<BlockIdentifierExtended> findBlockIdentifier(Long number, String hash);
 
+  /**
+   * @return the first slot of the epoch of the given block, empty if the block is unknown or has no slot in epoch
+   */
+  Optional<Long> findEpochStartSlot(long blockNumber);
+
+  /**
+   * @return the number of the first block in the given slot or later, empty if there is none
+   */
+  Optional<Long> findFirstBlockNumberFromSlot(long slot);
+
+  /**
+   * @return the block of the latest non-zero reward withdrawal from the stake address in a slot after
+   * {@code afterSlot}, empty if there is none. Keep {@code afterSlot} within the current epoch, see
+   * {@code WithdrawalRepository#findLatestWithdrawalBlockNumber}.
+   */
+  Optional<Long> findLatestRewardWithdrawalBlock(String stakeAddress, long afterSlot);
+
 }

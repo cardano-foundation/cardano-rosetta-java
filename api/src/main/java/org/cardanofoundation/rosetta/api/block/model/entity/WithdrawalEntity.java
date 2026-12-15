@@ -31,4 +31,10 @@ public class WithdrawalEntity {
   @Column(name = "amount")
   private BigInteger amount;
 
+  @Column(name = "block")
+  private Long blockNumber;
+
+  @Column(name = "slot")
+  private Long slot;
+
 }

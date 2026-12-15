@@ -14,13 +14,23 @@ public class ExceptionFactory {
     }
 
     /**
-     * A stake address's balance is its current withdrawable reward balance, read from the node's current ledger
-     * state: it cannot be given for any other block than the tip.
+     * Thrown only when the client explicitly asks for a stake address's balance at a block (a
+     * {@code block_identifier} with an index or a hash) and the reward balance may have changed since that block.
+     * Historical reward balances are not indexed, so only the current balance is known; it is the balance at every
+     * block from {@code availableFromBlock} to the tip.
+     *
+     * @param changeReason what last changed the balance, at {@code availableFromBlock}
      */
-    public static ApiException stakeAddressHistoricalBalanceNotSupported(long requestedBlock, long tipBlock) {
-        return new ApiException(RosettaErrorType.STAKE_ADDRESS_HISTORICAL_BALANCE_NOT_SUPPORTED.toRosettaError(false,
-                Details.builder().message(("Requested block %d, current tip %d: omit block_identifier "
-                        + "or request the tip block").formatted(requestedBlock, tipBlock)).build()));
+    public static ApiException stakeAddressBalanceNotAvailableAtBlock(long requestedBlock,
+                                                                      long availableFromBlock,
+                                                                      String changeReason,
+                                                                      long tipBlock) {
+        return new ApiException(RosettaErrorType.STAKE_ADDRESS_BALANCE_NOT_AVAILABLE_AT_BLOCK.toRosettaError(false,
+                Details.builder().message(("Requested block %d. Only the current reward balance is known, and it "
+                        + "changed at block %d (%s). It is available for blocks %d to %d (tip); omit "
+                        + "block_identifier for the current balance.")
+                        .formatted(requestedBlock, availableFromBlock, changeReason, availableFromBlock, tipBlock))
+                        .build()));
     }
 
     public static ApiException genesisBlockNotFound() {

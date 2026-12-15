@@ -57,4 +57,8 @@ public class BlockEntity {
   @Column(name = "epoch")
   private Integer epochNumber;
 
+  @Nullable
+  @Column(name = "epoch_slot")
+  private Long epochSlot;
+
 }

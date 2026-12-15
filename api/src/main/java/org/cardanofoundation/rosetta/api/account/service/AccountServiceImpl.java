@@ -105,7 +105,7 @@ public class AccountServiceImpl implements AccountService {
 
               List<AddressBalance> balances;
               if (isStakeAddress(address)) {
-                ensureStakeBalanceIsRequestedAtTip(number, hash, blockDto);
+                ensureStakeBalanceUnchangedSince(address, number, hash, blockDto);
                 StakeAccountInfo stakeAccountInfo = yaciHttpGateway.getStakeAccountRewards(address);
 
                 balances = List.of(balanceMapper.convertToAdaAddressBalance(stakeAccountInfo, blockDto.getNumber()));
@@ -131,20 +131,54 @@ public class AccountServiceImpl implements AccountService {
   }
 
   /**
-   * A stake address's balance comes from the node's current ledger state (its withdrawable rewards now), so it is
-   * only correct for the tip. A request for any other block is rejected instead of answered with today's balance
-   * labelled as that block's.
+   * Guards a stake address's balance when the <b>client explicitly asks for it at a block</b>: the request carries a
+   * {@code block_identifier} with an index or a hash. A request without one (or with an empty one) asks for the
+   * current balance, which is always served, and none of these checks run.
+   *
+   * <p>A stake address's balance is its withdrawable reward balance, read from the node's <i>current</i> ledger
+   * state: historical reward balances are not indexed. The current value is still the exact balance at an earlier
+   * block if nothing has changed it since. A reward balance only changes
+   * <ul>
+   *   <li>at an epoch boundary (rewards, refunded governance deposits, treasury withdrawals), and</li>
+   *   <li>when the stake address withdraws rewards in a valid transaction.</li>
+   * </ul>
+   * So the requested block is served when it is in the tip's epoch and the stake address has not withdrawn rewards
+   * after it. Otherwise the request is rejected, naming the blocks the balance can be given for, instead of being
+   * answered with the current balance labelled as that block's.
    */
-  private void ensureStakeBalanceIsRequestedAtTip(@Nullable Long number,
-                                                  @Nullable String hash,
-                                                  BlockIdentifierExtended requestedBlock) {
+  private void ensureStakeBalanceUnchangedSince(String stakeAddress,
+                                                @Nullable Long number,
+                                                @Nullable String hash,
+                                                BlockIdentifierExtended requestedBlock) {
     if (number == null && hash == null) {
-      return; // no block identifier: the tip was resolved
+      return; // the client did not ask for a block: the current balance at the tip was requested
     }
-    long tip = ledgerBlockService.findLatestBlockIdentifier().getNumber();
-    if (requestedBlock.getNumber() != tip) {
-      throw ExceptionFactory.stakeAddressHistoricalBalanceNotSupported(requestedBlock.getNumber(), tip);
+    BlockIdentifierExtended tip = ledgerBlockService.findLatestBlockIdentifier();
+    if (requestedBlock.getNumber() >= tip.getNumber()) {
+      return;
     }
+    // Without the epoch start only the tip is known to be correct: the requested block counts as an earlier epoch's
+    long epochStartSlot = ledgerBlockService.findEpochStartSlot(tip.getNumber()).orElse(tip.getSlot());
+    boolean epochBoundaryCrossed = requestedBlock.getSlot() < epochStartSlot;
+    // Only withdrawals in the current epoch can matter: the search stays bounded (see findLatestRewardWithdrawalBlock)
+    long afterSlot = Math.max(requestedBlock.getSlot(), epochStartSlot - 1);
+    Optional<Long> latestWithdrawal = ledgerBlockService.findLatestRewardWithdrawalBlock(stakeAddress, afterSlot);
+    if (!epochBoundaryCrossed && latestWithdrawal.isEmpty()) {
+      return; // the balance has not changed since the requested block
+    }
+
+    // A withdrawal found is in the current epoch, so it is the latest change; otherwise the epoch start is
+    long availableFrom;
+    String changeReason;
+    if (latestWithdrawal.isPresent()) {
+      availableFrom = latestWithdrawal.get();
+      changeReason = "reward withdrawal";
+    } else {
+      availableFrom = ledgerBlockService.findFirstBlockNumberFromSlot(epochStartSlot).orElse(tip.getNumber());
+      changeReason = "start of the current epoch, rewards distributed";
+    }
+    throw ExceptionFactory.stakeAddressBalanceNotAvailableAtBlock(requestedBlock.getNumber(), availableFrom,
+        changeReason, tip.getNumber());
   }
 
   private Optional<BlockIdentifierExtended> findBlockOrLast(Long number, String hash) {

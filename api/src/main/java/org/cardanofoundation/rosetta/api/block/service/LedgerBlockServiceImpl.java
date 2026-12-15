@@ -190,6 +190,21 @@ public class LedgerBlockServiceImpl implements LedgerBlockService {
   }
 
   @Override
+  public Optional<Long> findEpochStartSlot(long blockNumber) {
+    return blockRepository.findEpochStartSlotByNumber(blockNumber);
+  }
+
+  @Override
+  public Optional<Long> findFirstBlockNumberFromSlot(long slot) {
+    return blockRepository.findFirstBlockNumberFromSlot(slot);
+  }
+
+  @Override
+  public Optional<Long> findLatestRewardWithdrawalBlock(String stakeAddress, long afterSlot) {
+    return withdrawalRepository.findLatestWithdrawalBlockNumber(stakeAddress, afterSlot);
+  }
+
+  @Override
   public BlockIdentifierExtended findLatestBlockIdentifier() {
     log.debug("About to look for latest findLatestBlockIdentifier");
     BlockIdentifierExtended latestBlock = blockRepository.findLatestBlockIdentifier()
