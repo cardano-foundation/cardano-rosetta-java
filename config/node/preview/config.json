@@ -17,12 +17,14 @@
     "Backend": "V2InMemory",
     "QueryBatchSize": 100000,
     "Snapshots": {
+      "MaxDelay": 3600,
+      "MinDelay": 300,
       "NumOfDiskSnapshots": 2,
       "SlotOffset": 0,
       "SnapshotInterval": 17280
     }
   },
-  "MinNodeVersion": "11.1.0",
+  "MinNodeVersion": "11.2.0",
   "Protocol": "Cardano",
   "RequiresNetworkMagic": "RequiresMagic",
   "ShelleyGenesisFile": "shelley-genesis.json",
@@ -104,6 +106,9 @@
     },
     "Net.Mux.Remote": {
       "severity": "Info"
+    },
+    "Net.Mux.Remote.Bearer": {
+      "severity": "Silence"
     },
     "Net.PeerSelection": {
       "severity": "Info"
