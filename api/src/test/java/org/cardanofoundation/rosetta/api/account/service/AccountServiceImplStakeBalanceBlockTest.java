@@ -236,9 +236,9 @@ class AccountServiceImplStakeBalanceBlockTest {
     void looksUpOnlyTheRequestedBlockAndTheTip() {
       when(ledgerBlockService.findBlockIdentifier(PAST, null)).thenReturn(Optional.of(pastBlock));
       when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
+      AccountBalanceRequest pastBlockRequest = request(STAKE_ADDRESS, new PartialBlockIdentifier().index(PAST));
 
-      assertThatThrownBy(() -> accountService.getAccountBalance(
-          request(STAKE_ADDRESS, new PartialBlockIdentifier().index(PAST))))
+      assertThatThrownBy(() -> accountService.getAccountBalance(pastBlockRequest))
           .isInstanceOf(ApiException.class);
 
       verify(ledgerBlockService).findBlockIdentifier(PAST, null);
