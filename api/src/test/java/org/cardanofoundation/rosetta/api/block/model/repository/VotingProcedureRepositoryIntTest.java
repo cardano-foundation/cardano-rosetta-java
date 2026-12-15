@@ -274,45 +274,46 @@ class VotingProcedureRepositoryIntTest extends IntegrationTest {
   private VotingProcedureEntity createAndPersistVotingProcedure(
       String txHash, String voterHash, VoterType voterType, String govActionTxHash, int govActionIndex) {
 
-    VotingProcedureEntity entity = new VotingProcedureEntity();
-    entity.setId(UUID.randomUUID());
-    entity.setTxHash(txHash);
-    entity.setVoterHash(voterHash);
-    entity.setVoterType(voterType);
-    entity.setGovActionTxHash(govActionTxHash);
-    entity.setGovActionIndex(govActionIndex);
-    entity.setIdx(0);
-    entity.setTxIndex(1);
-    entity.setVote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.YES);
-    entity.setEpoch(1);
-    entity.setSlot(1L);
-    entity.setBlockNumber(1L);
-    entity.setBlockTime(1L);
-    entity.setUpdateDateTime(LocalDateTime.now());
+    VotingProcedureEntity entity = VotingProcedureEntity.builder()
+        .id(UUID.randomUUID())
+        .txHash(txHash)
+        .voterHash(voterHash)
+        .voterType(voterType)
+        .govActionTxHash(govActionTxHash)
+        .govActionIndex(govActionIndex)
+        .idx(0)
+        .txIndex(1)
+        .vote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.YES)
+        .epoch(1)
+        .slot(1L)
+        .blockNumber(1L)
+        .blockTime(1L)
+        .updateDateTime(LocalDateTime.now())
+        .build();
 
     entityManager.persist(entity);
     return entity;
   }
 
   private VotingProcedureEntity createCompleteVotingProcedure(String txHash) {
-    VotingProcedureEntity entity = new VotingProcedureEntity();
-    entity.setId(UUID.randomUUID());
-    entity.setTxHash(txHash);
-    entity.setVoterHash("complete_pool_hash");
-    entity.setVoterType(VoterType.STAKING_POOL_KEY_HASH);
-    entity.setGovActionTxHash("complete_gov_action");
-    entity.setGovActionIndex(5);
-    entity.setIdx(0);
-    entity.setTxIndex(10);
-    entity.setVote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.NO);
-    entity.setAnchorUrl("https://complete.example.com/rationale.json");
-    entity.setAnchorHash("abcd1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab");
-    entity.setEpoch(500);
-    entity.setSlot(987654321L);
-    entity.setBlockNumber(1234567L);
-    entity.setBlockTime(1704067200L);
-    entity.setUpdateDateTime(LocalDateTime.now());
-    return entity;
+    return VotingProcedureEntity.builder()
+        .id(UUID.randomUUID())
+        .txHash(txHash)
+        .voterHash("complete_pool_hash")
+        .voterType(VoterType.STAKING_POOL_KEY_HASH)
+        .govActionTxHash("complete_gov_action")
+        .govActionIndex(5)
+        .idx(0)
+        .txIndex(10)
+        .vote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.NO)
+        .anchorUrl("https://complete.example.com/rationale.json")
+        .anchorHash("abcd1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab")
+        .epoch(500)
+        .slot(987654321L)
+        .blockNumber(1234567L)
+        .blockTime(1704067200L)
+        .updateDateTime(LocalDateTime.now())
+        .build();
   }
 
 }

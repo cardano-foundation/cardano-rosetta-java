@@ -96,9 +96,10 @@ class VotingProcedureMapperTest {
     @Test
     void shouldMapVoterHashToPoolCredentialHex() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
       String expectedHash = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba98";
-      entity.setVoterHash(expectedHash);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .voterHash(expectedHash)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -114,8 +115,9 @@ class VotingProcedureMapperTest {
     @Test
     void shouldConvertYesVote() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setVote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.YES);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .vote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.YES)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -127,8 +129,9 @@ class VotingProcedureMapperTest {
     @Test
     void shouldConvertNoVote() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setVote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.NO);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .vote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.NO)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -140,8 +143,9 @@ class VotingProcedureMapperTest {
     @Test
     void shouldConvertAbstainVote() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setVote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.ABSTAIN);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .vote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.ABSTAIN)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -157,9 +161,10 @@ class VotingProcedureMapperTest {
     @Test
     void shouldMapGovActionTxHashAndIndex() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setGovActionTxHash("action_tx_hash_999");
-      entity.setGovActionIndex(42);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .govActionTxHash("action_tx_hash_999")
+          .govActionIndex(42)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -173,8 +178,9 @@ class VotingProcedureMapperTest {
     @Test
     void shouldHandleZeroGovActionIndex() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setGovActionIndex(0);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .govActionIndex(0)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -186,8 +192,9 @@ class VotingProcedureMapperTest {
     @Test
     void shouldHandleLargeGovActionIndex() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setGovActionIndex(Integer.MAX_VALUE);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .govActionIndex(Integer.MAX_VALUE)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -203,9 +210,10 @@ class VotingProcedureMapperTest {
     @Test
     void shouldMapAnchorWhenBothUrlAndHashPresent() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setAnchorUrl("https://example.com/rationale.json");
-      entity.setAnchorHash("1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .anchorUrl("https://example.com/rationale.json")
+          .anchorHash("1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef")
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -219,9 +227,10 @@ class VotingProcedureMapperTest {
     @Test
     void shouldNotMapAnchorWhenOnlyUrlPresent() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setAnchorUrl("https://example.com/rationale.json");
-      entity.setAnchorHash(null);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .anchorUrl("https://example.com/rationale.json")
+          .anchorHash(null)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -233,9 +242,10 @@ class VotingProcedureMapperTest {
     @Test
     void shouldNotMapAnchorWhenOnlyHashPresent() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setAnchorUrl(null);
-      entity.setAnchorHash("1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .anchorUrl(null)
+          .anchorHash("1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef")
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -247,9 +257,10 @@ class VotingProcedureMapperTest {
     @Test
     void shouldNotMapAnchorWhenBothNull() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setAnchorUrl(null);
-      entity.setAnchorHash(null);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .anchorUrl(null)
+          .anchorHash(null)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -278,10 +289,11 @@ class VotingProcedureMapperTest {
     @Test
     void shouldCreateCredentialFromVoterHash() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
       String voterHash = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba98";
 
-      entity.setVoterHash(voterHash);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .voterHash(voterHash)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -300,8 +312,9 @@ class VotingProcedureMapperTest {
     @Test
     void shouldHandleEmptyStrings() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
-      entity.setAnchorUrl("");
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .anchorUrl("")
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -315,10 +328,11 @@ class VotingProcedureMapperTest {
     @Test
     void shouldHandleSpecialCharactersInUrls() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
       String complexUrl = "https://example.com/path?param=value&other=test#anchor";
-      entity.setAnchorUrl(complexUrl);
-      entity.setAnchorHash("1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .anchorUrl(complexUrl)
+          .anchorHash("1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef")
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -331,10 +345,11 @@ class VotingProcedureMapperTest {
     @Test
     void shouldHandleVeryLongTxHashes() {
       // given
-      VotingProcedureEntity entity = createMinimalVotingProcedureEntity();
       String longHash = "a".repeat(64); // Standard Cardano tx hash length
-      entity.setTxHash(longHash);
-      entity.setGovActionTxHash(longHash);
+      VotingProcedureEntity entity = createMinimalVotingProcedureEntity().toBuilder()
+          .txHash(longHash)
+          .govActionTxHash(longHash)
+          .build();
 
       // when
       GovernancePoolVote result = transactionMapper.mapVotingProcedureEntityToGovernancePoolVote(entity);
@@ -348,44 +363,44 @@ class VotingProcedureMapperTest {
   // Helper methods
 
   private VotingProcedureEntity createCompleteVotingProcedureEntity() {
-    VotingProcedureEntity entity = new VotingProcedureEntity();
-    entity.setId(UUID.randomUUID());
-    entity.setTxHash("tx_hash_123");
-    entity.setVoterHash("abcd1234567890abcdef");
-    entity.setVoterType(org.cardanofoundation.rosetta.api.block.model.entity.VoterType.STAKING_POOL_KEY_HASH);
-    entity.setGovActionTxHash("gov_action_tx_hash_123");
-    entity.setGovActionIndex(5);
-    entity.setIdx(0);
-    entity.setTxIndex(10);
-    entity.setVote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.YES);
-    entity.setAnchorUrl("https://pool.example.com/vote-rationale.json");
-    entity.setAnchorHash("fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210");
-    entity.setEpoch(450);
-    entity.setSlot(123456789L);
-    entity.setBlockNumber(9876543L);
-    entity.setBlockTime(1704067200L);
-    entity.setUpdateDateTime(LocalDateTime.now());
-    return entity;
+    return VotingProcedureEntity.builder()
+        .id(UUID.randomUUID())
+        .txHash("tx_hash_123")
+        .voterHash("abcd1234567890abcdef")
+        .voterType(org.cardanofoundation.rosetta.api.block.model.entity.VoterType.STAKING_POOL_KEY_HASH)
+        .govActionTxHash("gov_action_tx_hash_123")
+        .govActionIndex(5)
+        .idx(0)
+        .txIndex(10)
+        .vote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.YES)
+        .anchorUrl("https://pool.example.com/vote-rationale.json")
+        .anchorHash("fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210")
+        .epoch(450)
+        .slot(123456789L)
+        .blockNumber(9876543L)
+        .blockTime(1704067200L)
+        .updateDateTime(LocalDateTime.now())
+        .build();
   }
 
   private VotingProcedureEntity createMinimalVotingProcedureEntity() {
-    VotingProcedureEntity entity = new VotingProcedureEntity();
-    entity.setId(UUID.randomUUID());
-    entity.setTxHash("minimal_tx_hash");
-    entity.setVoterHash("abcdef1234567890abcdef1234567890abcdef1234567890abcdef12"); // Valid 56-char hex
-    entity.setVoterType(org.cardanofoundation.rosetta.api.block.model.entity.VoterType.STAKING_POOL_KEY_HASH);
-    entity.setGovActionTxHash("minimal_gov_action");
-    entity.setGovActionIndex(1);
-    entity.setIdx(0);
-    entity.setTxIndex(5);
-    entity.setVote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.YES); // Vote is required
-    entity.setEpoch(1);
-    entity.setSlot(1L);
-    entity.setBlockNumber(1L);
-    entity.setBlockTime(1L);
-    entity.setUpdateDateTime(LocalDateTime.now());
     // Optional fields (anchorUrl, anchorHash) left as null
-    return entity;
+    return VotingProcedureEntity.builder()
+        .id(UUID.randomUUID())
+        .txHash("minimal_tx_hash")
+        .voterHash("abcdef1234567890abcdef1234567890abcdef1234567890abcdef12") // Valid 56-char hex
+        .voterType(org.cardanofoundation.rosetta.api.block.model.entity.VoterType.STAKING_POOL_KEY_HASH)
+        .govActionTxHash("minimal_gov_action")
+        .govActionIndex(1)
+        .idx(0)
+        .txIndex(5)
+        .vote(org.cardanofoundation.rosetta.api.block.model.entity.Vote.YES) // Vote is required
+        .epoch(1)
+        .slot(1L)
+        .blockNumber(1L)
+        .blockTime(1L)
+        .updateDateTime(LocalDateTime.now())
+        .build();
   }
 
 }

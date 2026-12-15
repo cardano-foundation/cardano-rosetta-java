@@ -5,9 +5,10 @@ import java.util.List;
 import java.util.Set;
 import jakarta.persistence.*;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import com.bloxbean.cardano.yaci.core.model.Relay;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
@@ -15,8 +16,9 @@ import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.Type;
 
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @Entity
 @Immutable
 @Table(name = "pool_registration")

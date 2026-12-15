@@ -129,8 +129,7 @@ class LedgerBlockServiceImplTest {
     transaction.setInputs(Collections.emptyList());
     transaction.setOutputs(Collections.emptyList());
 
-    val invalidTransaction = new InvalidTransactionEntity();
-    invalidTransaction.setTxHash("txHash1");
+    val invalidTransaction = InvalidTransactionEntity.builder().txHash("txHash1").build();
     
     val transactionInfo = new LedgerBlockServiceImpl.TransactionInfo(
             Collections.emptyList(), // utxos
@@ -182,11 +181,9 @@ class LedgerBlockServiceImplTest {
     transaction.setOutputs(Collections.emptyList());
 
     val utxoMap = new HashMap<LedgerBlockServiceImpl.UtxoKey, AddressUtxoEntity>();
-    StakeRegistrationEntity entity1 = new StakeRegistrationEntity();
-    entity1.setTxHash("txHash1");
+    StakeRegistrationEntity entity1 = StakeRegistrationEntity.builder().txHash("txHash1").build();
 
-    StakeRegistrationEntity entity2 = new StakeRegistrationEntity();
-    entity2.setTxHash("txHash2");
+    StakeRegistrationEntity entity2 = StakeRegistrationEntity.builder().txHash("txHash2").build();
 
     List<StakeRegistrationEntity> stakeRegistrations = List.of(entity1, entity2);
 
@@ -218,11 +215,9 @@ class LedgerBlockServiceImplTest {
     transaction.setOutputs(Collections.emptyList());
 
     val utxoMap = new HashMap<LedgerBlockServiceImpl.UtxoKey, AddressUtxoEntity>();
-    PoolDelegationEntity entity1 = new PoolDelegationEntity();
-    entity1.setTxHash("txHash1");
+    PoolDelegationEntity entity1 = PoolDelegationEntity.builder().txHash("txHash1").build();
 
-    PoolDelegationEntity entity2 = new PoolDelegationEntity();
-    entity2.setTxHash("txHash2");
+    PoolDelegationEntity entity2 = PoolDelegationEntity.builder().txHash("txHash2").build();
 
     List<PoolDelegationEntity> poolDelegations = List.of(entity1, entity2);
 
@@ -254,11 +249,9 @@ class LedgerBlockServiceImplTest {
 
     val utxoMap = new HashMap<LedgerBlockServiceImpl.UtxoKey, AddressUtxoEntity>();
 
-    WithdrawalEntity entity1 = new WithdrawalEntity();
-    entity1.setTxHash("txHash1");
+    WithdrawalEntity entity1 = WithdrawalEntity.builder().txHash("txHash1").build();
 
-    WithdrawalEntity entity2 = new WithdrawalEntity();
-    entity2.setTxHash("txHash2");
+    WithdrawalEntity entity2 = WithdrawalEntity.builder().txHash("txHash2").build();
 
     List<WithdrawalEntity> withdrawals = List.of(entity1, entity2);
 
@@ -289,11 +282,9 @@ class LedgerBlockServiceImplTest {
     transaction.setOutputs(Collections.emptyList());
 
     val utxoMap = new HashMap<LedgerBlockServiceImpl.UtxoKey, AddressUtxoEntity>();
-    PoolRegistrationEntity entity1 = new PoolRegistrationEntity();
-    entity1.setTxHash("txHash1");
+    PoolRegistrationEntity entity1 = PoolRegistrationEntity.builder().txHash("txHash1").build();
 
-    PoolRegistrationEntity entity2 = new PoolRegistrationEntity();
-    entity2.setTxHash("txHash2");
+    PoolRegistrationEntity entity2 = PoolRegistrationEntity.builder().txHash("txHash2").build();
 
     List<PoolRegistrationEntity> poolRegistrations = List.of(entity1, entity2);
 
@@ -324,11 +315,9 @@ class LedgerBlockServiceImplTest {
     transaction.setOutputs(Collections.emptyList());
 
     val utxoMap = new HashMap<LedgerBlockServiceImpl.UtxoKey, AddressUtxoEntity>();
-    PoolRetirementEntity entity1 = new PoolRetirementEntity();
-    entity1.setTxHash("txHash1");
+    PoolRetirementEntity entity1 = PoolRetirementEntity.builder().txHash("txHash1").build();
 
-    PoolRetirementEntity entity2 = new PoolRetirementEntity();
-    entity2.setTxHash("txHash2");
+    PoolRetirementEntity entity2 = PoolRetirementEntity.builder().txHash("txHash2").build();
 
     List<PoolRetirementEntity> poolRetirements = List.of(entity1, entity2);
 
