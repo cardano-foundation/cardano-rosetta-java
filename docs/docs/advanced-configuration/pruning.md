@@ -157,6 +157,11 @@ This is necessary in two main scenarios:
     :::tip Alternative Approach
     If you prefer to avoid the VACUUM FULL maintenance window, performing a complete indexer resynchronization (as described above) will achieve the same disk space reclamation while rebuilding the database from scratch with the new pruning configuration.
     :::
+- **Automatic online compaction (PostgreSQL 19)**: instead of the manual `VACUUM FULL` above, the indexer can compact these tables itself, without downtime, using PostgreSQL 19's `REPACK (CONCURRENTLY)`. Reads and writes continue during the copy; an exclusive lock is taken only for the final swap, and the job gives up after 5 s and retries later if it cannot get it. Enable it with `COMPACTION_ENABLED=true`, optionally limited to a daily UTC window such as `COMPACTION_WINDOW=02:00-05:00`.
+    - It runs only when the indexer is at tip and its indexes are built, one table at a time (`address_utxo`, `tx_input`), and only when a table is at least 1 GB and more than 3 times larger than its estimated live data (a compact table shows about 0.5 to 1.2 times). After the first pruning run on a full-history database, mainnet's `address_utxo` was about 14 times larger. Each table is compacted at most once every 7 days.
+    - Autovacuum still handles the steady state: pruning deletes about as many outputs as new ones arrive, so autovacuum reuses the space and the job finds nothing to do after the first compaction.
+    - It needs free disk space for a copy of the table's live data and its indexes (mainnet `address_utxo`: about 21 GB); the indexer logs the size before it starts.
+    - Like any `REPACK (CONCURRENTLY)`, it is not MVCC-safe for transactions whose snapshot is older than the repack: they see the table empty after the swap. Rosetta's own reads use short `READ COMMITTED` statements and are not affected; avoid long-running `REPEATABLE READ` sessions on these tables while it runs.
 - **To restore full history**: When you disable pruning, a resync will rebuild the complete transaction history that was previously pruned away.
 
 :::tip Quick Resynchronization Steps

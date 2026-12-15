@@ -138,6 +138,10 @@ spec:
               value: {{ .Values.env.removeSpentUtxosLastBlocksGraceCount | toString | quote }}
             - name: REMOVE_SPENT_UTXOS_BATCH_SIZE
               value: {{ .Values.env.removeSpentUtxosBatchSize | toString | quote }}
+            - name: COMPACTION_ENABLED
+              value: {{ .Values.env.compactionEnabled | toString | quote }}
+            - name: COMPACTION_WINDOW
+              value: {{ .Values.env.compactionWindow | toString | quote }}
             - name: BLOCK_TRANSACTION_API_TIMEOUT_SECS
               value: {{ .Values.env.blockTransactionApiTimeoutSecs | toString | quote }}
             - name: SEARCH_LIMIT

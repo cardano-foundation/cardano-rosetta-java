@@ -7,6 +7,8 @@ env:
   removeSpentUtxos: true
   removeSpentUtxosLastBlocksGraceCount: 129600  # 30 days @ ~20s/block; matches Docker Compose default
   removeSpentUtxosBatchSize: 3000               # matches Docker Compose default
+  compactionEnabled: false                      # online REPACK of tables pruning left mostly empty (PostgreSQL 19)
+  compactionWindow: ""                          # daily window in UTC, e.g. "02:00-05:00"; empty for any time
   blockTransactionApiTimeoutSecs: 120           # intentionally higher than Docker (5s) for K8s network latency
   searchLimit: 100                              # matches Docker Compose default
   continueParsingOnError: true                  # matches Docker Compose default

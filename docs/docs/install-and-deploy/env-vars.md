@@ -78,6 +78,8 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `REMOVE_SPENT_UTXOS`                          | If pruning should be enabled                                          | true                                   | added in release 1.0.0  |
 | `REMOVE_SPENT_UTXOS_LAST_BLOCKS_GRACE_COUNT`  | Number of safe blocks to keep in the store (~30 days)                 | 129600                                 | added in release 1.2.4  |
 | `REMOVE_SPENT_UTXOS_BATCH_SIZE`               | Batch size for UTXO removal operations                                | 3000                                   | added in release 1.4.0  |
+| `COMPACTION_ENABLED`                          | Compact tables pruning left mostly empty, online (PostgreSQL 19 `REPACK (CONCURRENTLY)`); needs free disk for a copy| false                                  | added in release 4.0.0  |
+| `COMPACTION_WINDOW`                           | Daily UTC window for compaction, e.g. `02:00-05:00`; empty for any time| (empty)                                | added in release 4.0.0  |
 | `BLOCK_TRANSACTION_API_TIMEOUT_SECS`          | Timeout for fetching blocks in seconds                                | 5                                      | added in release 1.2.11 |
 | `BLOCK_TRANSACTIONS_THRESHOLD`                | Max txs inlined in `/block`, else hashes in `other_transactions`      | 450                                    | added in release 3.0.0  |
 | `INDEX_STALL_TIMEOUT_MINUTES`                 | Liveness stall timeout while an index build is `APPLYING`             | 360                                    | added in release 2.3.0  |
