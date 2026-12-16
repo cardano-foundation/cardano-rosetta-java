@@ -13,8 +13,13 @@ services:
       - AGGREGATOR_ENDPOINT=${AGGREGATOR_ENDPOINT}
       - GENESIS_VERIFICATION_KEY=${GENESIS_VERIFICATION_KEY}
       - ANCILLARY_VERIFICATION_KEY=${ANCILLARY_VERIFICATION_KEY}
+      - CARDANO_NODE_VERSION=${CARDANO_NODE_VERSION}
+      - MITHRIL_UTXO_HD_FLAVOR=${MITHRIL_UTXO_HD_FLAVOR:-LSM}
     volumes:
       - ${CARDANO_NODE_DIR}:/node
+    # The LSM ledger snapshot conversion uses io_uring, which Docker's default seccomp profile blocks.
+    security_opt:
+      - seccomp=unconfined
 
   cardano-node:
     image: cardanofoundation/cardano-rosetta-java-cardano-node:${CARDANO_NODE_VERSION}
@@ -35,6 +40,9 @@ services:
       - ${CARDANO_NODE_DB}:${CARDANO_NODE_DB}
       - ${CARDANO_CONFIG}:${CARDANO_CONFIG_CONTAINER_PATH}
     restart: unless-stopped
+    # The LSM ledger backend (UTxO-HD) does its disk I/O with io_uring, which Docker's default seccomp profile blocks.
+    security_opt:
+      - seccomp=unconfined
     ports:
       - ${CARDANO_NODE_PORT}:${CARDANO_NODE_PORT}
     entrypoint: ["/sbin/entrypoint.sh", "cardano-node"]

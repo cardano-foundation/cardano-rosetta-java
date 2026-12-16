@@ -276,6 +276,10 @@ global:
     aggregatorEndpoint: ""
     genesisVerificationKey: ""
     ancillaryVerificationKey: ""
+    # UTxO-HD ledger flavor the init container converts the node's ledger snapshot to, on every start (once per
+    # change). Must match "LedgerDB"."Backend" in the node config baked into the image: LSM for V2LSM (default),
+    # InMemory for V2InMemory.
+    utxoHdFlavor: "LSM"
 
 ## -----------------------------------------------------------------------
 ## Stress testing with k6
