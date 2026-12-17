@@ -8,15 +8,20 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.cardanofoundation.rosetta.api.jooq.tables.AccountConfig;
+import org.cardanofoundation.rosetta.api.jooq.tables.AdapotJobs;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressBalanceCurrent;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressUtxo;
 import org.cardanofoundation.rosetta.api.jooq.tables.Block;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip26Metadata;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip68Metadata;
+import org.cardanofoundation.rosetta.api.jooq.tables.InstantReward;
 import org.cardanofoundation.rosetta.api.jooq.tables.InvalidTransaction;
+import org.cardanofoundation.rosetta.api.jooq.tables.Reward;
+import org.cardanofoundation.rosetta.api.jooq.tables.RewardRest;
 import org.cardanofoundation.rosetta.api.jooq.tables.Transaction;
 import org.cardanofoundation.rosetta.api.jooq.tables.TransactionSize;
 import org.cardanofoundation.rosetta.api.jooq.tables.TxInput;
+import org.cardanofoundation.rosetta.api.jooq.tables.Withdrawal;
 import org.jooq.Catalog;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
@@ -40,6 +45,11 @@ public class Public extends SchemaImpl {
      * The table <code>public.account_config</code>.
      */
     public final AccountConfig ACCOUNT_CONFIG = AccountConfig.ACCOUNT_CONFIG;
+
+    /**
+     * The table <code>public.adapot_jobs</code>.
+     */
+    public final AdapotJobs ADAPOT_JOBS = AdapotJobs.ADAPOT_JOBS;
 
     /**
      * The table <code>public.address_balance_current</code>.
@@ -67,9 +77,24 @@ public class Public extends SchemaImpl {
     public final Cip68Metadata CIP68_METADATA = Cip68Metadata.CIP68_METADATA;
 
     /**
+     * The table <code>public.instant_reward</code>.
+     */
+    public final InstantReward INSTANT_REWARD = InstantReward.INSTANT_REWARD;
+
+    /**
      * The table <code>public.invalid_transaction</code>.
      */
     public final InvalidTransaction INVALID_TRANSACTION = InvalidTransaction.INVALID_TRANSACTION;
+
+    /**
+     * The table <code>public.reward</code>.
+     */
+    public final Reward REWARD = Reward.REWARD;
+
+    /**
+     * The table <code>public.reward_rest</code>.
+     */
+    public final RewardRest REWARD_REST = RewardRest.REWARD_REST;
 
     /**
      * The table <code>public.transaction</code>.
@@ -85,6 +110,11 @@ public class Public extends SchemaImpl {
      * The table <code>public.tx_input</code>.
      */
     public final TxInput TX_INPUT = TxInput.TX_INPUT;
+
+    /**
+     * The table <code>public.withdrawal</code>.
+     */
+    public final Withdrawal WITHDRAWAL = Withdrawal.WITHDRAWAL;
 
     /**
      * No further instances allowed
@@ -103,15 +133,20 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             AccountConfig.ACCOUNT_CONFIG,
+            AdapotJobs.ADAPOT_JOBS,
             AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT,
             AddressUtxo.ADDRESS_UTXO,
             Block.BLOCK,
             Cip26Metadata.CIP26_METADATA,
             Cip68Metadata.CIP68_METADATA,
+            InstantReward.INSTANT_REWARD,
             InvalidTransaction.INVALID_TRANSACTION,
+            Reward.REWARD,
+            RewardRest.REWARD_REST,
             Transaction.TRANSACTION,
             TransactionSize.TRANSACTION_SIZE,
-            TxInput.TX_INPUT
+            TxInput.TX_INPUT,
+            Withdrawal.WITHDRAWAL
         );
     }
 }

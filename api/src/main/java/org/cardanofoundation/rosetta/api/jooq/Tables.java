@@ -5,15 +5,20 @@ package org.cardanofoundation.rosetta.api.jooq;
 
 
 import org.cardanofoundation.rosetta.api.jooq.tables.AccountConfig;
+import org.cardanofoundation.rosetta.api.jooq.tables.AdapotJobs;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressBalanceCurrent;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressUtxo;
 import org.cardanofoundation.rosetta.api.jooq.tables.Block;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip26Metadata;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip68Metadata;
+import org.cardanofoundation.rosetta.api.jooq.tables.InstantReward;
 import org.cardanofoundation.rosetta.api.jooq.tables.InvalidTransaction;
+import org.cardanofoundation.rosetta.api.jooq.tables.Reward;
+import org.cardanofoundation.rosetta.api.jooq.tables.RewardRest;
 import org.cardanofoundation.rosetta.api.jooq.tables.Transaction;
 import org.cardanofoundation.rosetta.api.jooq.tables.TransactionSize;
 import org.cardanofoundation.rosetta.api.jooq.tables.TxInput;
+import org.cardanofoundation.rosetta.api.jooq.tables.Withdrawal;
 
 
 /**
@@ -26,6 +31,11 @@ public class Tables {
      * The table <code>public.account_config</code>.
      */
     public static final AccountConfig ACCOUNT_CONFIG = AccountConfig.ACCOUNT_CONFIG;
+
+    /**
+     * The table <code>public.adapot_jobs</code>.
+     */
+    public static final AdapotJobs ADAPOT_JOBS = AdapotJobs.ADAPOT_JOBS;
 
     /**
      * The table <code>public.address_balance_current</code>.
@@ -53,9 +63,24 @@ public class Tables {
     public static final Cip68Metadata CIP68_METADATA = Cip68Metadata.CIP68_METADATA;
 
     /**
+     * The table <code>public.instant_reward</code>.
+     */
+    public static final InstantReward INSTANT_REWARD = InstantReward.INSTANT_REWARD;
+
+    /**
      * The table <code>public.invalid_transaction</code>.
      */
     public static final InvalidTransaction INVALID_TRANSACTION = InvalidTransaction.INVALID_TRANSACTION;
+
+    /**
+     * The table <code>public.reward</code>.
+     */
+    public static final Reward REWARD = Reward.REWARD;
+
+    /**
+     * The table <code>public.reward_rest</code>.
+     */
+    public static final RewardRest REWARD_REST = RewardRest.REWARD_REST;
 
     /**
      * The table <code>public.transaction</code>.
@@ -71,4 +96,9 @@ public class Tables {
      * The table <code>public.tx_input</code>.
      */
     public static final TxInput TX_INPUT = TxInput.TX_INPUT;
+
+    /**
+     * The table <code>public.withdrawal</code>.
+     */
+    public static final Withdrawal WITHDRAWAL = Withdrawal.WITHDRAWAL;
 }

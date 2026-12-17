@@ -1,5 +1,7 @@
 package org.cardanofoundation.rosetta.api.account.service;
 
+import org.cardanofoundation.rosetta.api.account.model.repository.StakeRewardRepository;
+
 
 import java.util.List;
 
@@ -17,6 +19,9 @@ public interface LedgerAccountService {
 
   /** The balance of an address at a block from its unspent outputs only (never from the balance aggregate). */
   List<AddressBalance> sumUnspentOutputs(String address, long number);
+
+  /** The withdrawable reward balance of a stake address at a block, from yaci-store's ledger state (adapot). */
+  StakeRewardRepository.WithdrawableReward findWithdrawableReward(String stakeAddress, long number);
 
   List<Utxo> findUtxoByAddressAndCurrency(String address, List<CurrencyRequest> currencies);
 

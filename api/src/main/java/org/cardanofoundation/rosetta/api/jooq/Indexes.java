@@ -4,13 +4,18 @@
 package org.cardanofoundation.rosetta.api.jooq;
 
 
+import org.cardanofoundation.rosetta.api.jooq.tables.AdapotJobs;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressUtxo;
 import org.cardanofoundation.rosetta.api.jooq.tables.Block;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip68Metadata;
+import org.cardanofoundation.rosetta.api.jooq.tables.InstantReward;
 import org.cardanofoundation.rosetta.api.jooq.tables.InvalidTransaction;
+import org.cardanofoundation.rosetta.api.jooq.tables.Reward;
+import org.cardanofoundation.rosetta.api.jooq.tables.RewardRest;
 import org.cardanofoundation.rosetta.api.jooq.tables.Transaction;
 import org.cardanofoundation.rosetta.api.jooq.tables.TransactionSize;
 import org.cardanofoundation.rosetta.api.jooq.tables.TxInput;
+import org.cardanofoundation.rosetta.api.jooq.tables.Withdrawal;
 import org.jooq.Index;
 import org.jooq.OrderField;
 import org.jooq.impl.DSL;
@@ -27,6 +32,7 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
+    public static final Index IDX_ADAPOT_JOBS_SLOT = Internal.createIndex(DSL.name("idx_adapot_jobs_slot"), AdapotJobs.ADAPOT_JOBS, new OrderField[] { AdapotJobs.ADAPOT_JOBS.SLOT }, false);
     public static final Index IDX_ADDRESS_UTXO_SLOT = Internal.createIndex(DSL.name("idx_address_utxo_slot"), AddressUtxo.ADDRESS_UTXO, new OrderField[] { AddressUtxo.ADDRESS_UTXO.SLOT }, false);
     public static final Index IDX_BLOCK_EPOCH = Internal.createIndex(DSL.name("idx_block_epoch"), Block.BLOCK, new OrderField[] { Block.BLOCK.EPOCH }, false);
     public static final Index IDX_BLOCK_NUMBER = Internal.createIndex(DSL.name("idx_block_number"), Block.BLOCK, new OrderField[] { Block.BLOCK.NUMBER }, false);
@@ -34,11 +40,24 @@ public class Indexes {
     public static final Index IDX_BLOCK_SLOT_LEADER = Internal.createIndex(DSL.name("idx_block_slot_leader"), Block.BLOCK, new OrderField[] { Block.BLOCK.SLOT_LEADER }, false);
     public static final Index IDX_CIP68_METADATA_LABEL = Internal.createIndex(DSL.name("idx_cip68_metadata_label"), Cip68Metadata.CIP68_METADATA, new OrderField[] { Cip68Metadata.CIP68_METADATA.LABEL }, false);
     public static final Index IDX_CIP68_METADATA_SLOT = Internal.createIndex(DSL.name("idx_cip68_metadata_slot"), Cip68Metadata.CIP68_METADATA, new OrderField[] { Cip68Metadata.CIP68_METADATA.SLOT }, false);
+    public static final Index IDX_INSTANT_REWARD_EARNED_EPOCH_TYPE = Internal.createIndex(DSL.name("idx_instant_reward_earned_epoch_type"), InstantReward.INSTANT_REWARD, new OrderField[] { InstantReward.INSTANT_REWARD.EARNED_EPOCH, InstantReward.INSTANT_REWARD.TYPE }, false);
+    public static final Index IDX_INSTANT_REWARD_SLOT = Internal.createIndex(DSL.name("idx_instant_reward_slot"), InstantReward.INSTANT_REWARD, new OrderField[] { InstantReward.INSTANT_REWARD.SLOT }, false);
+    public static final Index IDX_INSTANT_REWARD_SPENDABLE_EPOCH = Internal.createIndex(DSL.name("idx_instant_reward_spendable_epoch"), InstantReward.INSTANT_REWARD, new OrderField[] { InstantReward.INSTANT_REWARD.SPENDABLE_EPOCH }, false);
     public static final Index IDX_INVALID_TRANSACTION_SLOT = Internal.createIndex(DSL.name("idx_invalid_transaction_slot"), InvalidTransaction.INVALID_TRANSACTION, new OrderField[] { InvalidTransaction.INVALID_TRANSACTION.SLOT }, false);
     public static final Index IDX_REFERENCE_SCRIPT_HASH = Internal.createIndex(DSL.name("idx_reference_script_hash"), AddressUtxo.ADDRESS_UTXO, new OrderField[] { AddressUtxo.ADDRESS_UTXO.REFERENCE_SCRIPT_HASH }, false);
+    public static final Index IDX_REWARD_EARNED_EPOCH_TYPE = Internal.createIndex(DSL.name("idx_reward_earned_epoch_type"), Reward.REWARD, new OrderField[] { Reward.REWARD.EARNED_EPOCH, Reward.REWARD.TYPE }, false);
+    public static final Index IDX_REWARD_REST_ADDRESS = Internal.createIndex(DSL.name("idx_reward_rest_address"), RewardRest.REWARD_REST, new OrderField[] { RewardRest.REWARD_REST.ADDRESS }, false);
+    public static final Index IDX_REWARD_REST_EARNED_EPOCH = Internal.createIndex(DSL.name("idx_reward_rest_earned_epoch"), RewardRest.REWARD_REST, new OrderField[] { RewardRest.REWARD_REST.EARNED_EPOCH }, false);
+    public static final Index IDX_REWARD_REST_SLOT = Internal.createIndex(DSL.name("idx_reward_rest_slot"), RewardRest.REWARD_REST, new OrderField[] { RewardRest.REWARD_REST.SLOT }, false);
+    public static final Index IDX_REWARD_REST_SPENDABLE_EPOCH = Internal.createIndex(DSL.name("idx_reward_rest_spendable_epoch"), RewardRest.REWARD_REST, new OrderField[] { RewardRest.REWARD_REST.SPENDABLE_EPOCH }, false);
+    public static final Index IDX_REWARD_SLOT = Internal.createIndex(DSL.name("idx_reward_slot"), Reward.REWARD, new OrderField[] { Reward.REWARD.SLOT }, false);
+    public static final Index IDX_REWARD_SPENDABLE_EPOCH = Internal.createIndex(DSL.name("idx_reward_spendable_epoch"), Reward.REWARD, new OrderField[] { Reward.REWARD.SPENDABLE_EPOCH }, false);
     public static final Index IDX_TRANSACTION_EPOCH = Internal.createIndex(DSL.name("idx_transaction_epoch"), Transaction.TRANSACTION, new OrderField[] { Transaction.TRANSACTION.EPOCH }, false);
     public static final Index IDX_TRANSACTION_SIZE_BLOCK_NUMBER = Internal.createIndex(DSL.name("idx_transaction_size_block_number"), TransactionSize.TRANSACTION_SIZE, new OrderField[] { TransactionSize.TRANSACTION_SIZE.BLOCK_NUMBER }, false);
     public static final Index IDX_TRANSACTION_SLOT = Internal.createIndex(DSL.name("idx_transaction_slot"), Transaction.TRANSACTION, new OrderField[] { Transaction.TRANSACTION.SLOT }, false);
     public static final Index IDX_TX_INPUT_BLOCK = Internal.createIndex(DSL.name("idx_tx_input_block"), TxInput.TX_INPUT, new OrderField[] { TxInput.TX_INPUT.SPENT_AT_BLOCK }, false);
     public static final Index IDX_TX_INPUT_SLOT = Internal.createIndex(DSL.name("idx_tx_input_slot"), TxInput.TX_INPUT, new OrderField[] { TxInput.TX_INPUT.SPENT_AT_SLOT }, false);
+    public static final Index IDX_WITHDRAWAL_EPOCH = Internal.createIndex(DSL.name("idx_withdrawal_epoch"), Withdrawal.WITHDRAWAL, new OrderField[] { Withdrawal.WITHDRAWAL.EPOCH }, false);
+    public static final Index IDX_WITHDRAWAL_EPOCH_ADDRESS = Internal.createIndex(DSL.name("idx_withdrawal_epoch_address"), Withdrawal.WITHDRAWAL, new OrderField[] { Withdrawal.WITHDRAWAL.EPOCH, Withdrawal.WITHDRAWAL.ADDRESS }, false);
+    public static final Index IDX_WITHDRAWAL_SLOT = Internal.createIndex(DSL.name("idx_withdrawal_slot"), Withdrawal.WITHDRAWAL, new OrderField[] { Withdrawal.WITHDRAWAL.SLOT }, false);
 }

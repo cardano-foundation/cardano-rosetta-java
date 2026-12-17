@@ -22,8 +22,6 @@ import org.cardanofoundation.rosetta.api.common.model.TokenRegistryCurrencyData;
 import org.cardanofoundation.rosetta.api.common.service.TokenRegistryService;
 import org.cardanofoundation.rosetta.api.block.model.domain.BlockIdentifierExtended;
 import org.cardanofoundation.rosetta.api.block.service.LedgerBlockService;
-import org.cardanofoundation.rosetta.client.YaciHttpGateway;
-import org.cardanofoundation.rosetta.client.model.domain.StakeAccountInfo;
 import org.cardanofoundation.rosetta.common.exception.ExceptionFactory;
 import org.cardanofoundation.rosetta.common.util.CardanoAddressUtils;
 import org.cardanofoundation.rosetta.common.util.Constants;
@@ -41,7 +39,6 @@ public class AccountServiceImpl implements AccountService {
   private final LedgerAccountService ledgerAccountService;
   private final LedgerBlockService ledgerBlockService;
   private final AccountMapper accountMapper;
-  private final YaciHttpGateway yaciHttpGateway;
   private final AddressBalanceMapper balanceMapper;
   private final TokenRegistryService tokenRegistryService;
 
@@ -106,9 +103,11 @@ public class AccountServiceImpl implements AccountService {
               List<AddressBalance> balances;
               if (isStakeAddress(address)) {
                 ensureStakeBalanceIsRequestedAtTip(number, hash, blockDto);
-                StakeAccountInfo stakeAccountInfo = yaciHttpGateway.getStakeAccountRewards(address);
-
-                balances = List.of(balanceMapper.convertToAdaAddressBalance(stakeAccountInfo, blockDto.getNumber()));
+                var reward = ledgerAccountService.findWithdrawableReward(address, blockDto.getNumber());
+                if (!reward.ready()) {
+                  throw ExceptionFactory.stakeRewardsNotCalculatedYet(reward.epoch());
+                }
+                balances = List.of(balanceMapper.convertToAdaAddressBalance(address, reward.amount(), blockDto.getNumber()));
               } else {
                 balances = ledgerAccountService.findBalanceByAddressAndBlock(address, blockDto.getNumber());
               }

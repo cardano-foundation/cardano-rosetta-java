@@ -5,25 +5,35 @@ package org.cardanofoundation.rosetta.api.jooq;
 
 
 import org.cardanofoundation.rosetta.api.jooq.tables.AccountConfig;
+import org.cardanofoundation.rosetta.api.jooq.tables.AdapotJobs;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressBalanceCurrent;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressUtxo;
 import org.cardanofoundation.rosetta.api.jooq.tables.Block;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip26Metadata;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip68Metadata;
+import org.cardanofoundation.rosetta.api.jooq.tables.InstantReward;
 import org.cardanofoundation.rosetta.api.jooq.tables.InvalidTransaction;
+import org.cardanofoundation.rosetta.api.jooq.tables.Reward;
+import org.cardanofoundation.rosetta.api.jooq.tables.RewardRest;
 import org.cardanofoundation.rosetta.api.jooq.tables.Transaction;
 import org.cardanofoundation.rosetta.api.jooq.tables.TransactionSize;
 import org.cardanofoundation.rosetta.api.jooq.tables.TxInput;
+import org.cardanofoundation.rosetta.api.jooq.tables.Withdrawal;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.AccountConfigRecord;
+import org.cardanofoundation.rosetta.api.jooq.tables.records.AdapotJobsRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.AddressBalanceCurrentRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.AddressUtxoRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.BlockRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.Cip26MetadataRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.Cip68MetadataRecord;
+import org.cardanofoundation.rosetta.api.jooq.tables.records.InstantRewardRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.InvalidTransactionRecord;
+import org.cardanofoundation.rosetta.api.jooq.tables.records.RewardRecord;
+import org.cardanofoundation.rosetta.api.jooq.tables.records.RewardRestRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.TransactionRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.TransactionSizeRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.TxInputRecord;
+import org.cardanofoundation.rosetta.api.jooq.tables.records.WithdrawalRecord;
 import org.jooq.TableField;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -42,13 +52,18 @@ public class Keys {
     // -------------------------------------------------------------------------
 
     public static final UniqueKey<AccountConfigRecord> ACCOUNT_CONFIG_PKEY = Internal.createUniqueKey(AccountConfig.ACCOUNT_CONFIG, DSL.name("account_config_pkey"), new TableField[] { AccountConfig.ACCOUNT_CONFIG.CONFIG_ID }, true);
+    public static final UniqueKey<AdapotJobsRecord> ADAPOT_JOBS_PKEY = Internal.createUniqueKey(AdapotJobs.ADAPOT_JOBS, DSL.name("adapot_jobs_pkey"), new TableField[] { AdapotJobs.ADAPOT_JOBS.EPOCH }, true);
     public static final UniqueKey<AddressBalanceCurrentRecord> ADDRESS_BALANCE_CURRENT_PKEY = Internal.createUniqueKey(AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT, DSL.name("address_balance_current_pkey"), new TableField[] { AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT.ADDRESS, AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT.UNIT }, true);
     public static final UniqueKey<AddressUtxoRecord> ADDRESS_UTXO_PKEY = Internal.createUniqueKey(AddressUtxo.ADDRESS_UTXO, DSL.name("address_utxo_pkey"), new TableField[] { AddressUtxo.ADDRESS_UTXO.OUTPUT_INDEX, AddressUtxo.ADDRESS_UTXO.TX_HASH }, true);
     public static final UniqueKey<BlockRecord> BLOCK_PKEY = Internal.createUniqueKey(Block.BLOCK, DSL.name("block_pkey"), new TableField[] { Block.BLOCK.HASH }, true);
     public static final UniqueKey<Cip26MetadataRecord> CIP26_METADATA_PKEY = Internal.createUniqueKey(Cip26Metadata.CIP26_METADATA, DSL.name("cip26_metadata_pkey"), new TableField[] { Cip26Metadata.CIP26_METADATA.SUBJECT }, true);
     public static final UniqueKey<Cip68MetadataRecord> CIP68_METADATA_PKEY = Internal.createUniqueKey(Cip68Metadata.CIP68_METADATA, DSL.name("cip68_metadata_pkey"), new TableField[] { Cip68Metadata.CIP68_METADATA.POLICY_ID, Cip68Metadata.CIP68_METADATA.ASSET_NAME, Cip68Metadata.CIP68_METADATA.SLOT, Cip68Metadata.CIP68_METADATA.TX_HASH }, true);
+    public static final UniqueKey<InstantRewardRecord> INSTANT_REWARD_PKEY = Internal.createUniqueKey(InstantReward.INSTANT_REWARD, DSL.name("instant_reward_pkey"), new TableField[] { InstantReward.INSTANT_REWARD.ADDRESS, InstantReward.INSTANT_REWARD.TYPE, InstantReward.INSTANT_REWARD.EARNED_EPOCH }, true);
     public static final UniqueKey<InvalidTransactionRecord> INVALID_TRANSACTION_PKEY = Internal.createUniqueKey(InvalidTransaction.INVALID_TRANSACTION, DSL.name("invalid_transaction_pkey"), new TableField[] { InvalidTransaction.INVALID_TRANSACTION.TX_HASH }, true);
+    public static final UniqueKey<RewardRecord> REWARD_PKEY = Internal.createUniqueKey(Reward.REWARD, DSL.name("reward_pkey"), new TableField[] { Reward.REWARD.ADDRESS, Reward.REWARD.EARNED_EPOCH, Reward.REWARD.TYPE, Reward.REWARD.POOL_ID, Reward.REWARD.SPENDABLE_EPOCH }, true);
+    public static final UniqueKey<RewardRestRecord> REWARD_REST_PKEY = Internal.createUniqueKey(RewardRest.REWARD_REST, DSL.name("reward_rest_pkey"), new TableField[] { RewardRest.REWARD_REST.ID }, true);
     public static final UniqueKey<TransactionRecord> TRANSACTION_PKEY = Internal.createUniqueKey(Transaction.TRANSACTION, DSL.name("transaction_pkey"), new TableField[] { Transaction.TRANSACTION.TX_HASH }, true);
     public static final UniqueKey<TransactionSizeRecord> TRANSACTION_SIZE_PKEY = Internal.createUniqueKey(TransactionSize.TRANSACTION_SIZE, DSL.name("transaction_size_pkey"), new TableField[] { TransactionSize.TRANSACTION_SIZE.TX_HASH }, true);
     public static final UniqueKey<TxInputRecord> TX_INPUT_PKEY = Internal.createUniqueKey(TxInput.TX_INPUT, DSL.name("tx_input_pkey"), new TableField[] { TxInput.TX_INPUT.OUTPUT_INDEX, TxInput.TX_INPUT.TX_HASH }, true);
+    public static final UniqueKey<WithdrawalRecord> WITHDRAWAL_PKEY = Internal.createUniqueKey(Withdrawal.WITHDRAWAL, DSL.name("withdrawal_pkey"), new TableField[] { Withdrawal.WITHDRAWAL.ADDRESS, Withdrawal.WITHDRAWAL.TX_HASH }, true);
 }

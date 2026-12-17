@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.cardanofoundation.rosetta.client.model.domain.DiscoveredPeer;
-import org.cardanofoundation.rosetta.client.model.domain.StakeAccountInfo;
 import org.cardanofoundation.rosetta.common.exception.ExceptionFactory;
 
 import java.util.Arrays;
@@ -39,47 +38,6 @@ public class YaciHttpGatewayImpl implements YaciHttpGateway {
     @PostConstruct
     public void init() {
         log.info("YaciHttpGatewayImpl initialized with yaciBaseUrl: {}, httpRequestTimeoutSeconds: {}", yaciBaseUrl, httpRequestTimeoutSeconds);
-    }
-
-    @Override
-    public StakeAccountInfo getStakeAccountRewards(String stakeAddress) {
-        String url = yaciBaseUrl + "/rosetta/account/by-stake-address/" + stakeAddress;
-        var getStakeAccountDetailsHttpRequest = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .GET()
-                .timeout(Duration.ofSeconds(httpRequestTimeoutSeconds))
-                .header("Content-Type", "application/json")
-                .build();
-
-        try {
-            HttpResponse<String> response = httpClient.send(getStakeAccountDetailsHttpRequest, HttpResponse.BodyHandlers.ofString());
-
-            int statusCode = response.statusCode();
-            String responseBody = response.body();
-
-            if (statusCode >= 200 && statusCode < 300) {
-                return objectMapper.readValue(responseBody, StakeAccountInfo.class);
-            } else if (statusCode == 400) {
-                log.error("gatewayError, http status code: 400, url: {}, body: {}", url, responseBody);
-
-                throw ExceptionFactory.gatewayError(false);
-            } else if (statusCode == 500) {
-                log.error("gatewayError, http status code: 500, url: {}, body: {}", url, responseBody);
-
-                throw ExceptionFactory.gatewayError(true);
-            } else {
-                log.error("gatewayError, http status code: {}, url: {}, body: {}", statusCode, url, responseBody);
-
-                throw ExceptionFactory.gatewayError(false);
-            }
-        } catch (InterruptedException e) {
-            log.error("Error during yaci-indexer HTTP request, url: {}", url, e);
-            Thread.currentThread().interrupt();
-            throw ExceptionFactory.gatewayError(true);
-        } catch (IOException e) {
-            log.error("Error during yaci-indexer HTTP request, url: {}", url, e);
-            throw ExceptionFactory.gatewayError(true);
-        }
     }
 
     @Override

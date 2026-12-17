@@ -183,15 +183,19 @@ A stake address never holds UTXOs and cannot have a spendable balance. The `/acc
 :::
 
 :::warning Stake address balances are current only
-The rewards balance is read from the node's current ledger state, so it is only available for the tip: historical reward balances are not supported yet. A request for a stake address with a `block_identifier` other than the current tip returns error `5068` ("Requested block has expired for a stake address balance: historical reward balances are not supported yet"), HTTP 400. This includes a tip that has moved on since the client read it: repeat the request with the new tip, or omit `block_identifier` for the current balance.
+The rewards balance is only served for the tip: historical reward balances are not supported yet. A request for a stake address with a `block_identifier` other than the current tip returns error `5068` ("Requested block has expired for a stake address balance: historical reward balances are not supported yet"), HTTP 400. This includes a tip that has moved on since the client read it: repeat the request with the new tip, or omit `block_identifier` for the current balance.
 :::
 
 Internally, the Rosetta service gathers these two figures from different subsystems:
 
 - **Spendable funds** (ADA and native tokens) are obtained by summing all unspent UTXOs that belong to the payment address(es). These UTXOs are stored in the PostgreSQL database maintained by the **Yaci Indexer**.
-- **Rewards balance** is fetched directly from the **Yaci Store** through a lightweight internal HTTP call, which queries the current withdrawable rewards for the stake address.
+- **Rewards balance** is read from the ledger state the **Yaci Indexer** calculates (yaci-store's adapot module): every reward credited since the stake address's last withdrawal and spendable in the current epoch (pool rewards and deposit refunds, treasury withdrawals and proposal deposit refunds, instant rewards).
 
 As a consequence, the spendable portion updates whenever new blocks modify the UTXO set for the payment address, whereas the rewards portion changes when the protocol distributes staking rewards (once per epoch) and when rewards are withdrawn.
+
+:::info Rewards are calculated at each epoch transition
+The indexer calculates the rewards of a new epoch at the epoch transition, which takes several minutes on mainnet. Until it has finished, a stake address balance request returns error `5069` ("Reward balances of the current epoch are still being calculated"), retriable: retry after a few minutes.
+:::
 
 ### `/account/coins`
 

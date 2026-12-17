@@ -27,8 +27,7 @@ import org.cardanofoundation.rosetta.api.block.model.domain.BlockIdentifierExten
 import org.cardanofoundation.rosetta.api.block.service.LedgerBlockService;
 import org.cardanofoundation.rosetta.api.common.mapper.TokenRegistryMapperImpl;
 import org.cardanofoundation.rosetta.api.common.service.TokenRegistryService;
-import org.cardanofoundation.rosetta.client.YaciHttpGateway;
-import org.cardanofoundation.rosetta.client.model.domain.StakeAccountInfo;
+import org.cardanofoundation.rosetta.api.account.model.repository.StakeRewardRepository.WithdrawableReward;
 import org.cardanofoundation.rosetta.common.exception.ApiException;
 import org.cardanofoundation.rosetta.common.exception.Details;
 import org.cardanofoundation.rosetta.common.mapper.DataMapper;
@@ -36,6 +35,9 @@ import org.cardanofoundation.rosetta.common.mapper.DataMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -63,10 +65,10 @@ class AccountServiceImplStakeBalanceBlockTest {
 
   private static final int STAKE_HISTORICAL_BALANCE_NOT_SUPPORTED = 5068;
   private static final int BLOCK_NOT_FOUND = 4001;
+  private static final int STAKE_REWARDS_NOT_CALCULATED_YET = 5069;
 
   @Mock private LedgerAccountService ledgerAccountService;
   @Mock private LedgerBlockService ledgerBlockService;
-  @Mock private YaciHttpGateway yaciHttpGateway;
   @Mock private TokenRegistryService tokenRegistryService;
 
   private AccountServiceImpl accountService;
@@ -79,8 +81,26 @@ class AccountServiceImplStakeBalanceBlockTest {
     lenient().when(tokenRegistryService.fetchMetadataForAddressBalances(any())).thenReturn(Collections.emptyMap());
     DataMapper dataMapper = new DataMapper(new TokenRegistryMapperImpl());
     accountService = new AccountServiceImpl(ledgerAccountService, ledgerBlockService,
-        new AccountMapperImpl(new AccountMapperUtil(dataMapper)), yaciHttpGateway, new AddressBalanceMapperImpl(),
+        new AccountMapperImpl(new AccountMapperUtil(dataMapper)), new AddressBalanceMapperImpl(),
         tokenRegistryService);
+  }
+
+  @Nested
+  @DisplayName("stake address, reward calculation of the epoch not finished")
+  class RewardsNotCalculatedYet {
+
+    @Test
+    void isRejectedAsRetriable() {
+      when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(tipBlock);
+      when(ledgerAccountService.findWithdrawableReward(STAKE_ADDRESS, TIP))
+          .thenReturn(new WithdrawableReward(500, false, BigInteger.TEN));
+
+      assertThatThrownBy(() -> accountService.getAccountBalance(request(STAKE_ADDRESS, null)))
+          .isInstanceOfSatisfying(ApiException.class, e -> {
+            assertThat(e.getError().getCode()).isEqualTo(STAKE_REWARDS_NOT_CALCULATED_YET);
+            assertThat(e.getError().isRetriable()).isTrue();
+          });
+    }
   }
 
   @Nested
@@ -185,7 +205,7 @@ class AccountServiceImplStakeBalanceBlockTest {
           .isInstanceOfSatisfying(ApiException.class,
               e -> assertThat(e.getError().getCode()).isEqualTo(STAKE_HISTORICAL_BALANCE_NOT_SUPPORTED));
 
-      verifyNoInteractions(yaciHttpGateway);
+      verify(ledgerAccountService, never()).findWithdrawableReward(anyString(), anyLong());
     }
 
     @Test
@@ -198,7 +218,7 @@ class AccountServiceImplStakeBalanceBlockTest {
           .isInstanceOfSatisfying(ApiException.class,
               e -> assertThat(e.getError().getCode()).isEqualTo(STAKE_HISTORICAL_BALANCE_NOT_SUPPORTED));
 
-      verifyNoInteractions(yaciHttpGateway);
+      verify(ledgerAccountService, never()).findWithdrawableReward(anyString(), anyLong());
     }
 
     @ParameterizedTest(name = "{0} block(s) below the tip")
@@ -244,7 +264,7 @@ class AccountServiceImplStakeBalanceBlockTest {
       verify(ledgerBlockService).findBlockIdentifier(PAST, null);
       verify(ledgerBlockService).findLatestBlockIdentifier();
       verifyNoMoreInteractions(ledgerBlockService);
-      verifyNoInteractions(ledgerAccountService, yaciHttpGateway);
+      verifyNoInteractions(ledgerAccountService);
     }
   }
 
@@ -268,7 +288,7 @@ class AccountServiceImplStakeBalanceBlockTest {
                 .startsWith("Requested block 100 is no longer the tip (current tip 101)");
           });
 
-      verifyNoInteractions(yaciHttpGateway);
+      verify(ledgerAccountService, never()).findWithdrawableReward(anyString(), anyLong());
     }
 
     @Test
@@ -298,7 +318,7 @@ class AccountServiceImplStakeBalanceBlockTest {
           .isInstanceOfSatisfying(ApiException.class,
               e -> assertThat(e.getError().getCode()).isEqualTo(BLOCK_NOT_FOUND));
 
-      verifyNoInteractions(yaciHttpGateway);
+      verify(ledgerAccountService, never()).findWithdrawableReward(anyString(), anyLong());
       verify(ledgerBlockService, never()).findLatestBlockIdentifier();
     }
   }
@@ -319,17 +339,14 @@ class AccountServiceImplStakeBalanceBlockTest {
 
       assertThat(response.getBlockIdentifier().getIndex()).isEqualTo(PAST);
       assertThat(response.getBalances().getFirst().getValue()).isEqualTo("42");
-      verifyNoInteractions(yaciHttpGateway);
+      verify(ledgerAccountService, never()).findWithdrawableReward(anyString(), anyLong());
       verify(ledgerBlockService, never()).findLatestBlockIdentifier();
     }
   }
 
   private void givenRewards(long lovelace) {
-    when(yaciHttpGateway.getStakeAccountRewards(STAKE_ADDRESS)).thenReturn(StakeAccountInfo.builder()
-        .stakeAddress(STAKE_ADDRESS)
-        .withdrawableAmount(BigInteger.valueOf(lovelace))
-        .controlledAmount(BigInteger.valueOf(lovelace))
-        .build());
+    when(ledgerAccountService.findWithdrawableReward(eq(STAKE_ADDRESS), anyLong()))
+        .thenReturn(new WithdrawableReward(500, true, BigInteger.valueOf(lovelace)));
   }
 
   private static AccountBalanceRequest request(String address, PartialBlockIdentifier blockIdentifier) {
