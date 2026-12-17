@@ -1,7 +1,6 @@
 package org.cardanofoundation.rosetta.yaciindexer.resource;
 
 import java.math.BigInteger;
-import java.util.Optional;
 import jakarta.annotation.PostConstruct;
 
 import lombok.NonNull;
@@ -16,8 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import com.bloxbean.cardano.yaci.store.api.account.service.AccountService;
+
 import org.cardanofoundation.rosetta.yaciindexer.domain.model.StakeAccountRewardInfo;
-import org.cardanofoundation.rosetta.yaciindexer.service.AccountService;
 
 import static com.bloxbean.cardano.yaci.store.common.util.Bech32Prefixes.STAKE_ADDR_PREFIX;
 
@@ -46,9 +46,12 @@ public class AccountResource {
             throw new IllegalArgumentException("Invalid stake address"); // TODO introduce problem from zalando?
         }
 
-        Optional<StakeAccountRewardInfo> stakeAccountInfo = accountService.getAccountInfo(stakeAddress);
+        // yaci-store's account module: the node's current reward balance (DelegationsAndRewardAccounts query)
+        BigInteger withdrawableAmount = accountService.getAccountInfo(stakeAddress)
+                .map(com.bloxbean.cardano.yaci.store.account.domain.StakeAccountRewardInfo::getWithdrawableAmount)
+                .orElse(BigInteger.ZERO);
 
-        return stakeAccountInfo.orElseGet(() -> new StakeAccountRewardInfo(stakeAddress, BigInteger.ZERO));
+        return new StakeAccountRewardInfo(stakeAddress, withdrawableAmount);
     }
 
 }
