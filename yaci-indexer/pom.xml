@@ -92,6 +92,12 @@
             <artifactId>yaci-store-staking-spring-boot-starter</artifactId>
             <version>${yaci-store.version}</version>
         </dependency>
+        <!-- Current balance per address (address_balance_current), off unless BALANCE_AGGREGATE_ENABLED -->
+        <dependency>
+            <groupId>com.bloxbean.cardano</groupId>
+            <artifactId>yaci-store-account-spring-boot-starter</artifactId>
+            <version>${yaci-store.version}</version>
+        </dependency>
         <!-- auto recovery support -->
         <dependency>
             <groupId>com.bloxbean.cardano</groupId>

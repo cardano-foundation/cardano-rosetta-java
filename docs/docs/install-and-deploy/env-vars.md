@@ -77,6 +77,7 @@ Hardware profile files should be used **in combination** with a base `.env.docke
 | `SEARCH_LIMIT`                                | Search limit used in search                                           | 100                                    | added in release 1.3.2  |
 | `REMOVE_SPENT_UTXOS`                          | If pruning should be enabled                                          | true                                   | added in release 1.0.0  |
 | `REMOVE_SPENT_UTXOS_LAST_BLOCKS_GRACE_COUNT`  | Number of safe blocks to keep in the store (~30 days)                 | 129600                                 | added in release 1.2.4  |
+| `BALANCE_AGGREGATE_ENABLED`                   | Read `/account/balance` of payment addresses from yaci-store's current balance table (`address_balance_current`) instead of summing the unspent outputs, where it applies. Turns on yaci-store's account module in the indexer, which needs a sync from genesis | false | added in release 3.1.0  |
 | `REMOVE_SPENT_UTXOS_BATCH_SIZE`               | Batch size for UTXO removal operations                                | 3000                                   | added in release 1.4.0  |
 | `BLOCK_TRANSACTION_API_TIMEOUT_SECS`          | Timeout for fetching blocks in seconds                                | 5                                      | added in release 1.2.11 |
 | `BLOCK_TRANSACTIONS_THRESHOLD`                | Max txs inlined in `/block`, else hashes in `other_transactions`      | 450                                    | added in release 3.0.0  |
