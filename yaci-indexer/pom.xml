@@ -92,6 +92,24 @@
             <artifactId>yaci-store-staking-spring-boot-starter</artifactId>
             <version>${yaci-store.version}</version>
         </dependency>
+        <!-- Ledger state, collected from genesis but not read by the API yet (LEDGER_STATE_ENABLED):
+             account (address and stake-address balances), adapot (rewards; brings the MIR store),
+             governance-aggr (Conway treasury withdrawals and proposal refunds, proposal status, DRep distribution) -->
+        <dependency>
+            <groupId>com.bloxbean.cardano</groupId>
+            <artifactId>yaci-store-account-spring-boot-starter</artifactId>
+            <version>${yaci-store.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.bloxbean.cardano</groupId>
+            <artifactId>yaci-store-adapot-spring-boot-starter</artifactId>
+            <version>${yaci-store.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.bloxbean.cardano</groupId>
+            <artifactId>yaci-store-governance-aggr-spring-boot-starter</artifactId>
+            <version>${yaci-store.version}</version>
+        </dependency>
         <!-- auto recovery support -->
         <dependency>
             <groupId>com.bloxbean.cardano</groupId>
