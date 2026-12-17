@@ -12,8 +12,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import org.cardanofoundation.rosetta.api.BaseSpringMvcSetup;
-import org.cardanofoundation.rosetta.client.YaciHttpGateway;
-import org.cardanofoundation.rosetta.client.model.domain.StakeAccountInfo;
+import org.cardanofoundation.rosetta.api.account.model.repository.StakeRewardRepository;
 import org.cardanofoundation.rosetta.common.util.Constants;
 import org.cardanofoundation.rosetta.testgenerator.common.TestConstants;
 import org.cardanofoundation.rosetta.testgenerator.common.TestTransactionNames;
@@ -21,6 +20,7 @@ import org.cardanofoundation.rosetta.testgenerator.common.TestTransactionNames;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.cardanofoundation.rosetta.testgenerator.common.TestConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -38,19 +38,13 @@ class AccountBalanceApiTest extends BaseSpringMvcSetup {
   private final String previousAdaBalance = "110001635910";
 
   @MockitoBean
-  // we want to replace the real implementation with a mock bean since we do not actually want to test full http layer here but only business logic
-  private YaciHttpGateway yaciHttpGateway;
+  // the devkit fixture has no ledger state (adapot tables): the reward lookup is replaced by a mock
+  private StakeRewardRepository stakeRewardRepository;
 
   @BeforeEach
   public void beforeEachSetup() {
-    StakeAccountInfo stakeAccountInfo = StakeAccountInfo.builder()
-            .stakeAddress(TestConstants.STAKE_ADDRESS_WITH_EARNED_REWARDS)
-            .withdrawableAmount(BigInteger.valueOf(1_000_000L))
-            .controlledAmount(BigInteger.valueOf(1_000_000L).add(BigInteger.valueOf(1_000_000L)))
-            .build();
-
-    when(yaciHttpGateway.getStakeAccountRewards(anyString()))
-            .thenReturn(stakeAccountInfo);
+    when(stakeRewardRepository.findWithdrawableReward(anyString(), anyLong()))
+            .thenReturn(new StakeRewardRepository.WithdrawableReward(1, true, BigInteger.valueOf(1_000_000L)));
   }
 
   @Test

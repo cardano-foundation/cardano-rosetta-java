@@ -98,6 +98,18 @@
             <artifactId>yaci-store-account-spring-boot-starter</artifactId>
             <version>${yaci-store.version}</version>
         </dependency>
+        <!-- Ledger state for stake reward balances: rewards (adapot) and, for Conway's treasury withdrawals and
+             proposal refunds, governance-aggr. adapot also brings the MIR store (instant rewards). -->
+        <dependency>
+            <groupId>com.bloxbean.cardano</groupId>
+            <artifactId>yaci-store-adapot-spring-boot-starter</artifactId>
+            <version>${yaci-store.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.bloxbean.cardano</groupId>
+            <artifactId>yaci-store-governance-aggr-spring-boot-starter</artifactId>
+            <version>${yaci-store.version}</version>
+        </dependency>
         <!-- auto recovery support -->
         <dependency>
             <groupId>com.bloxbean.cardano</groupId>

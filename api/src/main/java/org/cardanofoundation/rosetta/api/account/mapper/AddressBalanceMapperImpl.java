@@ -1,11 +1,12 @@
 package org.cardanofoundation.rosetta.api.account.mapper;
 
+import java.math.BigInteger;
+
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Service;
 
 import org.cardanofoundation.rosetta.api.account.model.domain.AddressBalance;
-import org.cardanofoundation.rosetta.client.model.domain.StakeAccountInfo;
 
 import static org.cardanofoundation.rosetta.common.util.Constants.LOVELACE;
 
@@ -14,11 +15,11 @@ import static org.cardanofoundation.rosetta.common.util.Constants.LOVELACE;
 public class AddressBalanceMapperImpl implements AddressBalanceMapper {
 
     @Override
-    public AddressBalance convertToAdaAddressBalance(StakeAccountInfo stakeAccountInfo, Long number) {
+    public AddressBalance convertToAdaAddressBalance(String stakeAddress, BigInteger withdrawableReward, Long number) {
         return AddressBalance.builder()
-                .address(stakeAccountInfo.getStakeAddress())
+                .address(stakeAddress)
                 .unit(LOVELACE)
-                .quantity(stakeAccountInfo.getWithdrawableAmount())
+                .quantity(withdrawableReward)
                 .number(number)
                 .build();
     }

@@ -3,6 +3,7 @@ package org.cardanofoundation.rosetta.common.exception;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigInteger;
+import javax.annotation.Nullable;
 import java.time.LocalDateTime;
 
 import static org.cardanofoundation.rosetta.common.util.RosettaConstants.RosettaErrorType;
@@ -23,6 +24,16 @@ public class ExceptionFactory {
                 Details.builder().message(("Requested block %d is no longer the tip (current tip %d). Only the current "
                         + "reward balance is known: request the current tip, or omit block_identifier for the current "
                         + "balance.").formatted(requestedBlock, tipBlock)).build()));
+    }
+
+    /**
+     * The reward calculation of the block's epoch has not finished yet (it runs at each epoch transition): the
+     * withdrawable reward balance would miss that epoch's rewards. Retriable.
+     */
+    public static ApiException stakeRewardsNotCalculatedYet(@Nullable Integer epoch) {
+        return new ApiException(RosettaErrorType.STAKE_REWARDS_NOT_CALCULATED_YET.toRosettaError(true,
+                Details.builder().message(("The rewards of epoch %d are still being calculated; "
+                        + "retry in a few minutes.").formatted(epoch)).build()));
     }
 
     public static ApiException genesisBlockNotFound() {

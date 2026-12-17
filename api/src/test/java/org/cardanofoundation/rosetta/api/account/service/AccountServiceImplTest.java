@@ -25,8 +25,7 @@ import org.cardanofoundation.rosetta.api.block.service.LedgerBlockService;
 import org.cardanofoundation.rosetta.api.common.model.TokenRegistryCurrencyData;
 import org.cardanofoundation.rosetta.api.common.service.TokenRegistryService;
 import org.cardanofoundation.rosetta.common.mapper.DataMapper;
-import org.cardanofoundation.rosetta.client.YaciHttpGateway;
-import org.cardanofoundation.rosetta.client.model.domain.StakeAccountInfo;
+import org.cardanofoundation.rosetta.api.account.model.repository.StakeRewardRepository.WithdrawableReward;
 import org.cardanofoundation.rosetta.common.exception.ApiException;
 import org.cardanofoundation.rosetta.common.util.Constants;
 import org.cardanofoundation.rosetta.common.util.RosettaConstants.RosettaErrorType;
@@ -45,9 +44,6 @@ class AccountServiceImplTest {
 
   @Mock
   LedgerBlockService ledgerBlockService;
-
-  @Mock
-  YaciHttpGateway yaciHttpGateway;
 
   @Mock
   TokenRegistryService tokenRegistryService;
@@ -74,7 +70,7 @@ class AccountServiceImplTest {
     dataMapper = new DataMapper(tokenRegistryMapper);
 
     accountMapper = new AccountMapperImpl(new AccountMapperUtil(dataMapper));
-    accountService = new AccountServiceImpl(ledgerAccountService, ledgerBlockService, accountMapper, yaciHttpGateway, addressBalanceMapper, tokenRegistryService);
+    accountService = new AccountServiceImpl(ledgerAccountService, ledgerBlockService, accountMapper, addressBalanceMapper, tokenRegistryService);
   }
 
   @Test
@@ -124,14 +120,8 @@ class AccountServiceImplTest {
     // The requested block is the tip, the only block a stake balance can be given for, see issue 953
     when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(block);
 
-    StakeAccountInfo stakeAccountInfo = StakeAccountInfo.builder()
-            .stakeAddress(accountAddress)
-            .withdrawableAmount(BigInteger.valueOf(1_000_000L))
-            .controlledAmount(BigInteger.valueOf(1_000_000L).add(BigInteger.valueOf(1_000_000L)))
-            .build();
-
-    when(yaciHttpGateway.getStakeAccountRewards(eq(accountAddress)))
-            .thenReturn(stakeAccountInfo);
+    when(ledgerAccountService.findWithdrawableReward(eq(accountAddress), anyLong()))
+            .thenReturn(new WithdrawableReward(1, true, BigInteger.valueOf(1_000_000L)));
 
     AccountBalanceResponse actual = accountService.getAccountBalance(accountBalanceRequest);
 
@@ -142,7 +132,7 @@ class AccountServiceImplTest {
     assertEquals(blockIdentifier.getIndex(), actual.getBlockIdentifier().getIndex());
     assertEquals(blockIdentifier.getHash(), actual.getBlockIdentifier().getHash());
     verify(ledgerBlockService).findBlockIdentifier(1L, HASH);
-    verify(yaciHttpGateway).getStakeAccountRewards(accountAddress);
+    verify(ledgerAccountService).findWithdrawableReward(eq(accountAddress), anyLong());
     verify(accountBalanceRequest).getAccountIdentifier();
     verify(accountBalanceRequest).getBlockIdentifier();
     verify(accountBalanceRequest).getCurrencies();
@@ -235,14 +225,8 @@ class AccountServiceImplTest {
 
     when(ledgerBlockService.findLatestBlockIdentifier()).thenReturn(block);
 
-    StakeAccountInfo stakeAccountInfo = StakeAccountInfo.builder()
-            .stakeAddress(accountAddress)
-            .withdrawableAmount(BigInteger.valueOf(1_000_000L))
-            .controlledAmount(BigInteger.valueOf(1_000_000L).add(BigInteger.valueOf(1_000_000L)))
-            .build();
-
-    when(yaciHttpGateway.getStakeAccountRewards(eq(accountAddress)))
-            .thenReturn(stakeAccountInfo);
+    when(ledgerAccountService.findWithdrawableReward(eq(accountAddress), anyLong()))
+            .thenReturn(new WithdrawableReward(1, true, BigInteger.valueOf(1_000_000L)));
 
     AccountBalanceResponse actual = accountService.getAccountBalance(accountBalanceRequest);
 
@@ -252,7 +236,7 @@ class AccountServiceImplTest {
     assertEquals("ADA", actual.getBalances().get(0).getCurrency().getSymbol());
 
     verify(ledgerBlockService).findBlockIdentifier(1L, HASH);
-    verify(yaciHttpGateway).getStakeAccountRewards(accountAddress);
+    verify(ledgerAccountService).findWithdrawableReward(eq(accountAddress), anyLong());
     verify(accountBalanceRequest).getAccountIdentifier();
     verify(accountBalanceRequest).getBlockIdentifier();
     verify(accountBalanceRequest).getCurrencies();
@@ -311,14 +295,8 @@ class AccountServiceImplTest {
             accountBalanceRequest, blockIdentifier, accountAddress);
     BlockIdentifierExtended block = getMockedBlockIdentifierExtended();
 
-    StakeAccountInfo stakeAccountInfo = StakeAccountInfo.builder()
-            .stakeAddress(accountAddress)
-            .withdrawableAmount(BigInteger.valueOf(1_000_000L))
-            .controlledAmount(BigInteger.valueOf(1_000_000L).add(BigInteger.valueOf(1_000_000L)))
-            .build();
-
-    when(yaciHttpGateway.getStakeAccountRewards(eq(accountAddress)))
-            .thenReturn(stakeAccountInfo);
+    when(ledgerAccountService.findWithdrawableReward(eq(accountAddress), anyLong()))
+            .thenReturn(new WithdrawableReward(1, true, BigInteger.valueOf(1_000_000L)));
 
     when(ledgerBlockService.findBlockIdentifier(1L, HASH)).thenReturn(Optional.of(block));
 
@@ -333,7 +311,7 @@ class AccountServiceImplTest {
     assertEquals("1000000", actual.getBalances().get(0).getValue());
     assertEquals("ADA", actual.getBalances().get(0).getCurrency().getSymbol());
     verify(ledgerBlockService).findBlockIdentifier(1L, HASH);
-    verify(yaciHttpGateway).getStakeAccountRewards(accountAddress);
+    verify(ledgerAccountService).findWithdrawableReward(eq(accountAddress), anyLong());
     verify(accountBalanceRequest).getAccountIdentifier();
     verify(accountBalanceRequest).getBlockIdentifier();
     verify(accountBalanceRequest).getCurrencies();

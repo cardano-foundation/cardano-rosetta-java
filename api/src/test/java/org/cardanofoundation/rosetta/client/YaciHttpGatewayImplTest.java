@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.cardanofoundation.rosetta.client.model.domain.DiscoveredPeer;
-import org.cardanofoundation.rosetta.client.model.domain.StakeAccountInfo;
 import org.cardanofoundation.rosetta.common.exception.ApiException;
 import org.cardanofoundation.rosetta.common.util.RosettaConstants;
 
@@ -49,68 +48,6 @@ class YaciHttpGatewayImplTest {
     void setUp() {
         yaciHttpGateway.httpRequestTimeoutSeconds = this.httpRequestTimeoutSeconds;
         yaciHttpGateway.yaciBaseUrl = this.yaciBaseUrl;
-    }
-
-    @Test
-    void getStakeAccountRewards_Success() throws Exception {
-        String jsonResponse = "{\"stakeAddress\": \"stake1u9p...\", \"balance\": 1000}";
-        StakeAccountInfo expectedResponse = new StakeAccountInfo();
-
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
-        when(httpResponse.statusCode()).thenReturn(200);
-        when(httpResponse.body()).thenReturn(jsonResponse);
-        //when(objectMapper.readValue(jsonResponse, StakeAccountInfo.class)).thenReturn(expectedResponse);
-
-        StakeAccountInfo actualResponse = yaciHttpGateway.getStakeAccountRewards(stakeAddress);
-
-        assertEquals(expectedResponse, actualResponse);
-
-        ArgumentCaptor<HttpRequest> requestCaptor = ArgumentCaptor.forClass(HttpRequest.class);
-        verify(httpClient, times(1)).send(requestCaptor.capture(), any(HttpResponse.BodyHandler.class));
-        assertEquals(yaciBaseUrl + "/rosetta/account/by-stake-address/" + stakeAddress, requestCaptor.getValue().uri().toString());
-    }
-
-    @Test
-    void getStakeAccountRewards_BadRequest_ThrowsApiException() throws Exception {
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
-        when(httpResponse.statusCode()).thenReturn(400);
-
-        ApiException exception = assertThrows(ApiException.class, () -> yaciHttpGateway.getStakeAccountRewards(stakeAddress));
-        assertEquals(RosettaConstants.RosettaErrorType.GATEWAY_ERROR.toRosettaError(false).getCode(), exception.getError().getCode());
-    }
-
-    @Test
-    void getStakeAccountRewards_ServerError_ThrowsApiException() throws Exception {
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
-        when(httpResponse.statusCode()).thenReturn(500);
-
-        ApiException exception = assertThrows(ApiException.class, () -> yaciHttpGateway.getStakeAccountRewards(stakeAddress));
-        assertEquals(RosettaConstants.RosettaErrorType.GATEWAY_ERROR.toRosettaError(true).getCode(), exception.getError().getCode());
-    }
-
-    @Test
-    void getStakeAccountRewards_IOException_ThrowsApiException() throws Exception {
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(new IOException("Network error"));
-
-        ApiException exception = assertThrows(ApiException.class, () -> yaciHttpGateway.getStakeAccountRewards(stakeAddress));
-        assertEquals(RosettaConstants.RosettaErrorType.GATEWAY_ERROR.toRosettaError(false).getCode(), exception.getError().getCode());
-    }
-
-    @Test
-    void getStakeAccountRewards_InterruptedException_ThrowsApiException() throws Exception {
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(new InterruptedException("Request interrupted"));
-
-        ApiException exception = assertThrows(ApiException.class, () -> yaciHttpGateway.getStakeAccountRewards(stakeAddress));
-        assertEquals(RosettaConstants.RosettaErrorType.GATEWAY_ERROR.toRosettaError(false).getCode(), exception.getError().getCode());
-    }
-
-    @Test
-    void getStakeAccountRewards_UnexpectedStatusCode_ThrowsApiException() throws Exception {
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
-        when(httpResponse.statusCode()).thenReturn(403);
-
-        ApiException exception = assertThrows(ApiException.class, () -> yaciHttpGateway.getStakeAccountRewards(stakeAddress));
-        assertEquals(RosettaConstants.RosettaErrorType.GATEWAY_ERROR.toRosettaError(false).getCode(), exception.getError().getCode());
     }
 
     @Test

@@ -22,6 +22,7 @@ import org.cardanofoundation.rosetta.api.account.model.entity.AddressUtxoEntity;
 import org.cardanofoundation.rosetta.api.account.model.repository.AddressBalanceCurrentRepository;
 import org.cardanofoundation.rosetta.api.account.model.repository.AddressUtxoRepository;
 import org.cardanofoundation.rosetta.api.account.service.aggregate.BalanceAggregateState;
+import org.cardanofoundation.rosetta.api.account.model.repository.StakeRewardRepository;
 import org.cardanofoundation.rosetta.common.util.Formatters;
 
 @Slf4j
@@ -34,6 +35,7 @@ public class LedgerAccountServiceImpl implements LedgerAccountService {
   private final AddressUtxoEntityToUtxo addressUtxoEntityToUtxo;
   private final AddressBalanceCurrentRepository addressBalanceCurrentRepository;
   private final BalanceAggregateState balanceAggregateState;
+  private final StakeRewardRepository stakeRewardRepository;
 
   @Value("${cardano.rosetta.BALANCE_AGGREGATE_ENABLED:false}")
   private boolean balanceAggregateEnabled;
@@ -57,6 +59,11 @@ public class LedgerAccountServiceImpl implements LedgerAccountService {
     List<AddressUtxoEntity> unspendUtxosByAddressAndBlock = addressUtxoRepository.findUnspentUtxosByAddressAndBlock(
         address, number);
     return mapAndGroupAddressUtxoEntityToAddressBalance(unspendUtxosByAddressAndBlock);
+  }
+
+  @Override
+  public StakeRewardRepository.WithdrawableReward findWithdrawableReward(String stakeAddress, long number) {
+    return stakeRewardRepository.findWithdrawableReward(stakeAddress, number);
   }
 
   private static List<AddressBalance> mapAndGroupAddressUtxoEntityToAddressBalance(
