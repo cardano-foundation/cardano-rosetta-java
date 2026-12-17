@@ -7,6 +7,15 @@ description: Performance measurement methodologies and results
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
+import MidDockerCompose242 from './test-results/2.4.2/mid_profile/docker-compose.md';
+import MidKubernetes242 from './test-results/2.4.2/mid_profile/kubernetes.md';
+import MidDockerCompose241 from './test-results/2.4.1/mid_profile/docker-compose.md';
+import MidDockerCompose240 from './test-results/2.4.0/mid_profile/docker-compose.md';
+import MidKubernetes240 from './test-results/2.4.0/mid_profile/kubernetes.md';
+import MidDockerCompose232 from './test-results/2.3.2/mid_profile/docker-compose.md';
+import MidKubernetes232 from './test-results/2.3.2/mid_profile/kubernetes.md';
+import MidDockerCompose231 from './test-results/2.3.1/mid_profile/docker-compose.md';
+import MidKubernetes231 from './test-results/2.3.1/mid_profile/kubernetes.md';
 import MidDockerCompose210 from './test-results/2.1.0/mid_profile/docker-compose.md';
 import MidDockerCompose200 from './test-results/2.0.0/mid_profile/docker-compose.md';
 
@@ -59,6 +68,167 @@ Load tests are conducted using Apache Bench (ab) with a ramp-up strategy, progre
 :::tip
 To better understand the environments in which these results were obtained, please refer to our [hardware profiles documentation](../install-and-deploy/hardware-profiles).
 :::
+
+<details>
+<summary>
+### v2.4.2 (Nov 18, 2026)
+</summary>
+- [Release Notes](https://github.com/cardano-foundation/cardano-rosetta-java/releases/tag/2.4.2)
+
+<details>
+<summary>
+ **Mid-level Hardware Profile**
+</summary>
+**Machine Specs:** 8 vCPUs, 47GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=8; threads=8; visible RAM=47GiB; disk=3936GiB; free=1789GiB; environment=Docker Compose 5.6.1; kernel=Linux 6.12.113+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_docker_compose242" label="Docker Compose" default>
+    <MidDockerCompose242 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+
+<details>
+<summary>
+ **Kubernetes (k3s)**
+</summary>
+**Machine Specs:** 16 vCPUs, 94GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=16; threads=16; visible RAM=94GiB; disk=3935GiB; free=1236GiB; environment=k3s version v1.34.5+k3s1 (c2661bc1); kernel=Linux 6.12.117+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_kubernetes242" label="Kubernetes" default>
+    <MidKubernetes242 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+</details>
+
+<details>
+<summary>
+### v2.4.1 (Nov 6, 2026)
+</summary>
+- [Release Notes](https://github.com/cardano-foundation/cardano-rosetta-java/releases/tag/2.4.1)
+
+<details>
+<summary>
+ **Mid-level Hardware Profile**
+</summary>
+**Machine Specs:** 8 vCPUs, 47GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=8; threads=8; visible RAM=47GiB; disk=3936GiB; free=1799GiB; environment=Docker Compose 5.6.1; kernel=Linux 6.12.113+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_docker_compose241" label="Docker Compose" default>
+    <MidDockerCompose241 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+</details>
+
+<details>
+<summary>
+### v2.4.0 (Oct 22, 2026)
+</summary>
+- [Release Notes](https://github.com/cardano-foundation/cardano-rosetta-java/releases/tag/2.4.0)
+
+<details>
+<summary>
+ **Mid-level Hardware Profile**
+</summary>
+**Machine Specs:** 8 vCPUs, 47GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=8; threads=8; visible RAM=47GiB; disk=3936GiB; free=2877GiB; environment=Docker Compose 5.0.0; kernel=Linux 6.12.57+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_docker_compose240" label="Docker Compose" default>
+    <MidDockerCompose240 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+
+<details>
+<summary>
+ **Kubernetes (k3s)**
+</summary>
+**Machine Specs:** 16 vCPUs, 94GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=16; threads=16; visible RAM=94GiB; disk=3935GiB; free=1616GiB; environment=k3s version v1.34.5+k3s1 (c2661bc1); kernel=Linux 6.12.113+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_kubernetes240" label="Kubernetes" default>
+    <MidKubernetes240 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+</details>
+
+<details>
+<summary>
+### v2.3.2 (Oct 1, 2026)
+</summary>
+- [Release Notes](https://github.com/cardano-foundation/cardano-rosetta-java/releases/tag/2.3.2)
+
+<details>
+<summary>
+ **Mid-level Hardware Profile**
+</summary>
+**Machine Specs:** 8 vCPUs, 47GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=8; threads=8; visible RAM=47GiB; disk=3936GiB; free=1663GiB; environment=Docker Compose 5.0.0; kernel=Linux 6.12.57+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_docker_compose232" label="Docker Compose" default>
+    <MidDockerCompose232 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+
+<details>
+<summary>
+ **Kubernetes (k3s)**
+</summary>
+**Machine Specs:** 16 vCPUs, 94GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=16; threads=16; visible RAM=94GiB; disk=3935GiB; free=1113GiB; environment=k3s version v1.34.5+k3s1 (c2661bc1); kernel=Linux 6.12.111+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_kubernetes232" label="Kubernetes" default>
+    <MidKubernetes232 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+</details>
+
+<details>
+<summary>
+### v2.3.1 (Sep 21, 2026)
+</summary>
+- [Release Notes](https://github.com/cardano-foundation/cardano-rosetta-java/releases/tag/2.3.1)
+
+<details>
+<summary>
+ **Mid-level Hardware Profile**
+</summary>
+**Machine Specs:** 8 vCPUs, 47GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=8; threads=8; visible RAM=47GiB; disk=3936GiB; free=1689GiB; environment=Docker Compose 5.0.0; kernel=Linux 6.12.57+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_docker_compose231" label="Docker Compose" default>
+    <MidDockerCompose231 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+
+<details>
+<summary>
+ **Kubernetes (k3s)**
+</summary>
+**Machine Specs:** 16 vCPUs, 94GB RAM; CPU=QEMU Virtual CPU version 2.5+; cores=16; threads=16; visible RAM=94GiB; disk=3935GiB; free=1421GiB; environment=k3s version v1.34.5+k3s1 (c2661bc1); kernel=Linux 6.12.107+deb13-amd64
+<details>
+<Tabs>
+  <TabItem value="mid_kubernetes231" label="Kubernetes" default>
+    <MidKubernetes231 />
+  </TabItem>
+</Tabs>
+</details>
+</details>
+</details>
 
 <details>
 <summary>
