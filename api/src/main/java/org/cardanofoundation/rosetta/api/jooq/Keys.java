@@ -4,6 +4,8 @@
 package org.cardanofoundation.rosetta.api.jooq;
 
 
+import org.cardanofoundation.rosetta.api.jooq.tables.AccountConfig;
+import org.cardanofoundation.rosetta.api.jooq.tables.AddressBalanceCurrent;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressUtxo;
 import org.cardanofoundation.rosetta.api.jooq.tables.Block;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip26Metadata;
@@ -12,6 +14,8 @@ import org.cardanofoundation.rosetta.api.jooq.tables.InvalidTransaction;
 import org.cardanofoundation.rosetta.api.jooq.tables.Transaction;
 import org.cardanofoundation.rosetta.api.jooq.tables.TransactionSize;
 import org.cardanofoundation.rosetta.api.jooq.tables.TxInput;
+import org.cardanofoundation.rosetta.api.jooq.tables.records.AccountConfigRecord;
+import org.cardanofoundation.rosetta.api.jooq.tables.records.AddressBalanceCurrentRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.AddressUtxoRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.BlockRecord;
 import org.cardanofoundation.rosetta.api.jooq.tables.records.Cip26MetadataRecord;
@@ -37,6 +41,8 @@ public class Keys {
     // UNIQUE and PRIMARY KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final UniqueKey<AccountConfigRecord> ACCOUNT_CONFIG_PKEY = Internal.createUniqueKey(AccountConfig.ACCOUNT_CONFIG, DSL.name("account_config_pkey"), new TableField[] { AccountConfig.ACCOUNT_CONFIG.CONFIG_ID }, true);
+    public static final UniqueKey<AddressBalanceCurrentRecord> ADDRESS_BALANCE_CURRENT_PKEY = Internal.createUniqueKey(AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT, DSL.name("address_balance_current_pkey"), new TableField[] { AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT.ADDRESS, AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT.UNIT }, true);
     public static final UniqueKey<AddressUtxoRecord> ADDRESS_UTXO_PKEY = Internal.createUniqueKey(AddressUtxo.ADDRESS_UTXO, DSL.name("address_utxo_pkey"), new TableField[] { AddressUtxo.ADDRESS_UTXO.OUTPUT_INDEX, AddressUtxo.ADDRESS_UTXO.TX_HASH }, true);
     public static final UniqueKey<BlockRecord> BLOCK_PKEY = Internal.createUniqueKey(Block.BLOCK, DSL.name("block_pkey"), new TableField[] { Block.BLOCK.HASH }, true);
     public static final UniqueKey<Cip26MetadataRecord> CIP26_METADATA_PKEY = Internal.createUniqueKey(Cip26Metadata.CIP26_METADATA, DSL.name("cip26_metadata_pkey"), new TableField[] { Cip26Metadata.CIP26_METADATA.SUBJECT }, true);

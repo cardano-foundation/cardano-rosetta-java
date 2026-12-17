@@ -7,6 +7,8 @@ package org.cardanofoundation.rosetta.api.jooq;
 import java.util.Arrays;
 import java.util.List;
 
+import org.cardanofoundation.rosetta.api.jooq.tables.AccountConfig;
+import org.cardanofoundation.rosetta.api.jooq.tables.AddressBalanceCurrent;
 import org.cardanofoundation.rosetta.api.jooq.tables.AddressUtxo;
 import org.cardanofoundation.rosetta.api.jooq.tables.Block;
 import org.cardanofoundation.rosetta.api.jooq.tables.Cip26Metadata;
@@ -33,6 +35,16 @@ public class Public extends SchemaImpl {
      * The reference instance of <code>public</code>
      */
     public static final Public PUBLIC = new Public();
+
+    /**
+     * The table <code>public.account_config</code>.
+     */
+    public final AccountConfig ACCOUNT_CONFIG = AccountConfig.ACCOUNT_CONFIG;
+
+    /**
+     * The table <code>public.address_balance_current</code>.
+     */
+    public final AddressBalanceCurrent ADDRESS_BALANCE_CURRENT = AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT;
 
     /**
      * The table <code>public.address_utxo</code>.
@@ -90,6 +102,8 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
+            AccountConfig.ACCOUNT_CONFIG,
+            AddressBalanceCurrent.ADDRESS_BALANCE_CURRENT,
             AddressUtxo.ADDRESS_UTXO,
             Block.BLOCK,
             Cip26Metadata.CIP26_METADATA,

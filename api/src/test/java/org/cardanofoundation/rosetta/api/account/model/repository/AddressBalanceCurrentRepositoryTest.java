@@ -1,6 +1,5 @@
 package org.cardanofoundation.rosetta.api.account.model.repository;
 
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.List;
 
@@ -19,7 +18,7 @@ class AddressBalanceCurrentRepositoryTest {
   private static final String TOKEN = "b0d07d45fe9514f80213f4020e5a61241458be626841cde717cb38a7" + "6e7574636f696e";
 
   private static Row row(long lastProcessedBlock, String unit, long quantity, long block) {
-    return new Row(lastProcessedBlock, unit, BigDecimal.valueOf(quantity), block);
+    return new Row(lastProcessedBlock, unit, BigInteger.valueOf(quantity), block);
   }
 
   @Nested

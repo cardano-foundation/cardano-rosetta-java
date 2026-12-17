@@ -1,18 +1,20 @@
 package org.cardanofoundation.rosetta.api.account.model.repository;
 
-import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 
-import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
 import org.cardanofoundation.rosetta.api.account.model.domain.AddressBalance;
+
+import static org.cardanofoundation.rosetta.api.jooq.Tables.ACCOUNT_CONFIG;
+import static org.cardanofoundation.rosetta.api.jooq.Tables.ADDRESS_BALANCE_CURRENT;
 
 /**
  * Reads yaci-store's current balance per (address, unit) ({@code address_balance_current}, account module,
@@ -29,27 +31,19 @@ public class AddressBalanceCurrentRepository {
 
   static final String LAST_PROCESSED_BLOCK_CONFIG_ID = "last_account_balance_processed_block";
 
-  // one row per unit, or one row with a null unit when the address has no balance rows; none if not synced yet
-  private static final String CURRENT_BALANCE_SQL = """
-      SELECT cfg.block AS last_processed_block, b.unit, b.quantity, b.block
-      FROM account_config cfg
-      LEFT JOIN address_balance_current b ON b.address = ?
-      WHERE cfg.config_id = ?
-      """;
-
   private final DSLContext dsl;
 
   /**
    * The balances of {@code address} at block {@code blockNumber}, or empty when the current balance table cannot tell.
    */
   public Optional<List<AddressBalance>> findBalanceAtBlock(String address, long blockNumber) {
-    List<Row> rows = dsl.resultQuery(CURRENT_BALANCE_SQL, address, LAST_PROCESSED_BLOCK_CONFIG_ID)
-        .fetch(r -> Row.builder()
-            .lastProcessedBlock(r.get(0, Long.class))
-            .unit(r.get(1, String.class))
-            .quantity(r.get(2, BigDecimal.class))
-            .block(r.get(3, Long.class))
-            .build());
+    // one row per unit, or one row with a null unit when the address has no balance rows; none if not synced yet
+    List<Row> rows = dsl.select(ACCOUNT_CONFIG.BLOCK, ADDRESS_BALANCE_CURRENT.UNIT, ADDRESS_BALANCE_CURRENT.QUANTITY,
+            ADDRESS_BALANCE_CURRENT.BLOCK)
+        .from(ACCOUNT_CONFIG)
+        .leftJoin(ADDRESS_BALANCE_CURRENT).on(ADDRESS_BALANCE_CURRENT.ADDRESS.eq(address))
+        .where(ACCOUNT_CONFIG.CONFIG_ID.eq(LAST_PROCESSED_BLOCK_CONFIG_ID))
+        .fetch(r -> new Row(r.value1(), r.value2(), r.value3(), r.value4()));
 
     return balancesAtBlock(address, blockNumber, rows);
   }
@@ -74,7 +68,7 @@ public class AddressBalanceCurrentRepository {
         balances.add(AddressBalance.builder()
             .address(address)
             .unit(row.unit())
-            .quantity(row.quantity().toBigIntegerExact())
+            .quantity(row.quantity())
             .number(row.block())
             .build());
       }
@@ -83,10 +77,9 @@ public class AddressBalanceCurrentRepository {
     return Optional.of(balances);
   }
 
-  @Builder
   record Row(@Nullable Long lastProcessedBlock,
              @Nullable String unit,
-             @Nullable BigDecimal quantity,
+             @Nullable BigInteger quantity,
              @Nullable Long block) {
   }
 
