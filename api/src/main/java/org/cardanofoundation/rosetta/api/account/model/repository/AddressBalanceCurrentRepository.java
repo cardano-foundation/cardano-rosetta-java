@@ -2,6 +2,7 @@ package org.cardanofoundation.rosetta.api.account.model.repository;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -15,6 +16,8 @@ import org.cardanofoundation.rosetta.api.account.model.domain.AddressBalance;
 
 import static org.cardanofoundation.rosetta.api.jooq.Tables.ACCOUNT_CONFIG;
 import static org.cardanofoundation.rosetta.api.jooq.Tables.ADDRESS_BALANCE_CURRENT;
+import static org.cardanofoundation.rosetta.api.jooq.Tables.ADDRESS_UTXO;
+import static org.cardanofoundation.rosetta.api.jooq.Tables.BLOCK;
 
 /**
  * Reads yaci-store's current balance per (address, unit) ({@code address_balance_current}, account module,
@@ -75,6 +78,48 @@ public class AddressBalanceCurrentRepository {
     }
 
     return Optional.of(balances);
+  }
+
+  // --- reads for the safeguard (BalanceAggregateCheck) ---
+
+  /** The last block the account module has processed, if any. */
+  public Optional<Long> findLastProcessedBlock() {
+    return dsl.select(ACCOUNT_CONFIG.BLOCK).from(ACCOUNT_CONFIG)
+        .where(ACCOUNT_CONFIG.CONFIG_ID.eq(LAST_PROCESSED_BLOCK_CONFIG_ID))
+        .fetchOptional(ACCOUNT_CONFIG.BLOCK);
+  }
+
+  public Optional<Long> findSlotOfBlock(long blockNumber) {
+    return dsl.select(BLOCK.SLOT).from(BLOCK).where(BLOCK.NUMBER.eq(blockNumber)).fetchOptional(BLOCK.SLOT);
+  }
+
+  /** Addresses that received outputs in the slot range {@code [fromSlot, toSlot]} ({@code idx_address_utxo_slot}). */
+  public List<String> findAddressesReceivingOutputs(long fromSlot, long toSlot, int limit) {
+    return dsl.selectDistinct(ADDRESS_UTXO.OWNER_ADDR).from(ADDRESS_UTXO)
+        .where(ADDRESS_UTXO.SLOT.between(fromSlot, toSlot), ADDRESS_UTXO.OWNER_ADDR.isNotNull())
+        .limit(limit)
+        .fetch(ADDRESS_UTXO.OWNER_ADDR);
+  }
+
+  /** Addresses of {@code address_balance_current} from {@code startKey} on, in key order (primary-key range scan). */
+  public List<String> findAddressesFrom(String startKey, int limit) {
+    return dsl.selectDistinct(ADDRESS_BALANCE_CURRENT.ADDRESS).from(ADDRESS_BALANCE_CURRENT)
+        .where(ADDRESS_BALANCE_CURRENT.ADDRESS.ge(startKey))
+        .orderBy(ADDRESS_BALANCE_CURRENT.ADDRESS)
+        .limit(limit)
+        .fetch(ADDRESS_BALANCE_CURRENT.ADDRESS);
+  }
+
+  /** The current balance rows of {@code addresses}. */
+  public List<CurrentRow> findCurrentRows(Collection<String> addresses) {
+    return dsl.select(ADDRESS_BALANCE_CURRENT.ADDRESS, ADDRESS_BALANCE_CURRENT.UNIT, ADDRESS_BALANCE_CURRENT.QUANTITY,
+            ADDRESS_BALANCE_CURRENT.BLOCK)
+        .from(ADDRESS_BALANCE_CURRENT)
+        .where(ADDRESS_BALANCE_CURRENT.ADDRESS.in(addresses))
+        .fetch(r -> new CurrentRow(r.value1(), r.value2(), r.value3(), r.value4()));
+  }
+
+  public record CurrentRow(String address, String unit, @Nullable BigInteger quantity, @Nullable Long block) {
   }
 
   record Row(@Nullable Long lastProcessedBlock,

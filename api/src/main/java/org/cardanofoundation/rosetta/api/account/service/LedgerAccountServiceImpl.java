@@ -21,6 +21,7 @@ import org.cardanofoundation.rosetta.api.account.model.domain.Utxo;
 import org.cardanofoundation.rosetta.api.account.model.entity.AddressUtxoEntity;
 import org.cardanofoundation.rosetta.api.account.model.repository.AddressBalanceCurrentRepository;
 import org.cardanofoundation.rosetta.api.account.model.repository.AddressUtxoRepository;
+import org.cardanofoundation.rosetta.api.account.service.aggregate.BalanceAggregateState;
 import org.cardanofoundation.rosetta.common.util.Formatters;
 
 @Slf4j
@@ -32,6 +33,7 @@ public class LedgerAccountServiceImpl implements LedgerAccountService {
   private final AddressUtxoRepository addressUtxoRepository;
   private final AddressUtxoEntityToUtxo addressUtxoEntityToUtxo;
   private final AddressBalanceCurrentRepository addressBalanceCurrentRepository;
+  private final BalanceAggregateState balanceAggregateState;
 
   @Value("${cardano.rosetta.BALANCE_AGGREGATE_ENABLED:false}")
   private boolean balanceAggregateEnabled;
@@ -39,13 +41,19 @@ public class LedgerAccountServiceImpl implements LedgerAccountService {
   @Override
   public List<AddressBalance> findBalanceByAddressAndBlock(String address, Long number) {
     log.debug("Finding balance for address {} at block {}", address, number);
-    if (balanceAggregateEnabled) {
+    // used only after the safeguard (BalanceAggregateVerifier) checked it against the unspent outputs
+    if (balanceAggregateEnabled && balanceAggregateState.isUsable()) {
       Optional<List<AddressBalance>> current = addressBalanceCurrentRepository.findBalanceAtBlock(address, number);
       if (current.isPresent()) {
         return current.get();
       }
       log.debug("Current balance of {} does not apply to block {}, summing the unspent outputs", address, number);
     }
+    return sumUnspentOutputs(address, number);
+  }
+
+  @Override
+  public List<AddressBalance> sumUnspentOutputs(String address, long number) {
     List<AddressUtxoEntity> unspendUtxosByAddressAndBlock = addressUtxoRepository.findUnspentUtxosByAddressAndBlock(
         address, number);
     return mapAndGroupAddressUtxoEntityToAddressBalance(unspendUtxosByAddressAndBlock);

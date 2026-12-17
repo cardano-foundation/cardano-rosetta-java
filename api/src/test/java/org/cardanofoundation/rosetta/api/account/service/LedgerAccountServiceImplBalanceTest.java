@@ -18,6 +18,7 @@ import org.cardanofoundation.rosetta.api.account.model.domain.Amt;
 import org.cardanofoundation.rosetta.api.account.model.entity.AddressUtxoEntity;
 import org.cardanofoundation.rosetta.api.account.model.repository.AddressBalanceCurrentRepository;
 import org.cardanofoundation.rosetta.api.account.model.repository.AddressUtxoRepository;
+import org.cardanofoundation.rosetta.api.account.service.aggregate.BalanceAggregateState;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -37,6 +38,8 @@ class LedgerAccountServiceImplBalanceTest {
   private AddressUtxoEntityToUtxo addressUtxoEntityToUtxo;
   @Mock
   private AddressBalanceCurrentRepository addressBalanceCurrentRepository;
+  @Mock
+  private BalanceAggregateState balanceAggregateState;
   @InjectMocks
   private LedgerAccountServiceImpl ledgerAccountService;
 
@@ -68,6 +71,7 @@ class LedgerAccountServiceImplBalanceTest {
     @Test
     void returnsTheCurrentBalanceWhenItApplies() {
       ReflectionTestUtils.setField(ledgerAccountService, "balanceAggregateEnabled", true);
+      when(balanceAggregateState.isUsable()).thenReturn(true);
       List<AddressBalance> current = List.of(AddressBalance.builder()
           .address(ADDRESS).unit("lovelace").quantity(BigInteger.TEN).number(95L).build());
       when(addressBalanceCurrentRepository.findBalanceAtBlock(ADDRESS, BLOCK)).thenReturn(Optional.of(current));
@@ -79,6 +83,7 @@ class LedgerAccountServiceImplBalanceTest {
     @Test
     void sumsTheUnspentOutputsWhenTheCurrentBalanceDoesNotApply() {
       ReflectionTestUtils.setField(ledgerAccountService, "balanceAggregateEnabled", true);
+      when(balanceAggregateState.isUsable()).thenReturn(true);
       when(addressBalanceCurrentRepository.findBalanceAtBlock(ADDRESS, BLOCK)).thenReturn(Optional.empty());
       unspentOutputOf(7);
 
@@ -86,6 +91,18 @@ class LedgerAccountServiceImplBalanceTest {
 
       assertThat(balances).extracting(AddressBalance::quantity).containsExactly(BigInteger.valueOf(7));
       verify(addressUtxoRepository).findUnspentUtxosByAddressAndBlock(ADDRESS, BLOCK);
+    }
+
+    @Test
+    void sumsTheUnspentOutputsWhileTheSafeguardHasNotVerifiedTheTable() {
+      ReflectionTestUtils.setField(ledgerAccountService, "balanceAggregateEnabled", true);
+      when(balanceAggregateState.isUsable()).thenReturn(false);
+      unspentOutputOf(7);
+
+      List<AddressBalance> balances = ledgerAccountService.findBalanceByAddressAndBlock(ADDRESS, BLOCK);
+
+      assertThat(balances).extracting(AddressBalance::quantity).containsExactly(BigInteger.valueOf(7));
+      verifyNoInteractions(addressBalanceCurrentRepository);
     }
   }
 
