@@ -1,3 +1,6 @@
+- **Hardware Profile:** mid_profile
+- **Machine Specs:** 16 cores, 16 threads, 96GB RAM, 3.9TB HDD, QEMU Virtual CPU v2.5+
+
 The performance metrics in this table were measured against an SLA of 1000 ms.
 
 | ID | Endpoint                              | Max Concurrency | p95 (ms) | p99 (ms) | Non-2xx | Error Rate (%) | Reqs/sec   |
