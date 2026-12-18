@@ -33,6 +33,14 @@ on:
       source_sha:
         required: true
         type: string
+      reuse_data:
+        description: >-
+          Restore the compressed pre-synced backups for the target Rosetta
+          major line and Cardano node minor line instead of syncing from
+          scratch.
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -90,7 +98,6 @@ jobs:
       - name: Validate K8s runner and cluster
         run: |
           set -euo pipefail
-
           for command in ab cp curl git helm jq k3s kubectl lscpu mktemp python3 realpath sudo tee; do
             command -v "$command"
           done
@@ -138,6 +145,7 @@ jobs:
     with:
       deployment: kubernetes
       baseline_tag: ${{ inputs.upgrade_from_tag }}
+      reuse_data: ${{ inputs.reuse_data }}
 
   upgrade:
     needs: baseline
@@ -202,6 +210,7 @@ jobs:
       target_mithril_image: ${{ inputs.candidate_mithril_image }}
       target_postgres_image: ${{ inputs.candidate_postgres_image }}
       target_source_sha: ${{ inputs.source_sha }}
+      reuse_data: ${{ inputs.reuse_data }}
 
   performance:
     needs:

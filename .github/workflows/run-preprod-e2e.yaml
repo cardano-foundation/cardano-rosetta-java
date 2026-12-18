@@ -1,6 +1,6 @@
 name: Preprod E2E
 
-run-name: Preprod E2E - ${{ inputs.release_tag }}${{ inputs.reuse_data && ' (reused data)' || '' }}
+run-name: Preprod E2E - ${{ inputs.release_tag }}${{ inputs.reuse_data && ' (pre-synced data)' || '' }}
 
 # Standalone entry point for the Preprod E2E step of release testing, so a
 # failed or interrupted step can be repeated without repeating the Mainnet
@@ -18,9 +18,9 @@ on:
         required: true
         type: string
       reuse_data:
-        description: Keep the existing release-test data and skip the clean resync (refused unless it reached LIVE with the same images)
+        description: Restore the compressed pre-synced backups for the candidate Rosetta major line and Cardano node minor line instead of syncing from scratch
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:

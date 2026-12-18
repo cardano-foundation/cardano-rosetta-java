@@ -1,0 +1,106 @@
+name: Backup pre-synced release data
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Self-hosted runner label that owns the data host
+        required: true
+        type: string
+      expected_host:
+        description: Hostname the data host must report
+        required: true
+        type: string
+      data_root:
+        description: Directory holding the active sql_data and node_data directories
+        required: true
+        type: string
+      backup_root:
+        description: Directory where the .tar.zst backups are written
+        required: true
+        type: string
+      rosetta_version:
+        description: Rosetta version or image reference for the SQL major line
+        required: true
+        type: string
+      cardano_node_version:
+        description: Cardano node version or image reference for the node minor line
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Self-hosted runner label that owns the data host
+        required: true
+        type: string
+      expected_host:
+        description: Hostname the data host must report
+        required: true
+        type: string
+      data_root:
+        description: Directory holding the active sql_data and node_data directories
+        required: true
+        type: string
+      backup_root:
+        description: Directory where the .tar.zst backups are written
+        required: true
+        type: string
+      rosetta_version:
+        description: Rosetta version or image reference for the SQL major line
+        required: true
+        type: string
+      cardano_node_version:
+        description: Cardano node version or image reference for the node minor line
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_SCRIPTS: ${{ github.workspace }}/.release-automation/.github/scripts
+
+jobs:
+  backup:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 240
+    env:
+      EXPECTED_HOST: ${{ inputs.expected_host }}
+    steps:
+      - name: Check out immutable automation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .release-automation
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Validate the host and data directories
+        env:
+          DATA_ROOT: ${{ inputs.data_root }}
+          BACKUP_ROOT: ${{ inputs.backup_root }}
+        run: |
+          set -euo pipefail
+          for command in docker sudo tar zstd realpath; do
+            command -v "$command"
+          done
+          sudo -n true
+          source "$RELEASE_SCRIPTS/release_test_runtime.sh"
+          require_release_host
+          for path in "$DATA_ROOT" "$BACKUP_ROOT"; do
+            [[ -d "$path" && ! -L "$path" && "$(realpath -e "$path")" == "$path" ]] || {
+              echo "Expected a canonical directory: $path" >&2
+              exit 1
+            }
+          done
+
+      - name: Back up the active data directories
+        env:
+          DATA_ROOT: ${{ inputs.data_root }}
+          BACKUP_ROOT: ${{ inputs.backup_root }}
+          ROSETTA_VERSION: ${{ inputs.rosetta_version }}
+          NODE_VERSION_REF: ${{ inputs.cardano_node_version }}
+        run: |
+          set -euo pipefail
+          source "$RELEASE_SCRIPTS/release_test_backup.sh"
+          backup_presynced_compose_data "$DATA_ROOT" "$BACKUP_ROOT" "$ROSETTA_VERSION" "$NODE_VERSION_REF"
