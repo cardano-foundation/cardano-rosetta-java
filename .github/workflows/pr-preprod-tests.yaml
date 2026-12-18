@@ -14,15 +14,23 @@ permissions:
 
 jobs:
   test-on-preprod:
+    outputs:
+      sql_restored: ${{ steps.restore.outputs.sql_restored }}
+      node_restored: ${{ steps.restore.outputs.node_restored }}
+      rosetta_version: ${{ steps.restore.outputs.rosetta_version }}
+      node_version: ${{ steps.restore.outputs.node_version }}
+      reached_live: ${{ steps.wait_live.outputs.reached_live }}
     runs-on: [preview-server-colo2]
     concurrency:
       group: preprod-host-deployment
       cancel-in-progress: false
-    timeout-minutes: 60
+    timeout-minutes: 240
     env:
       # Share the PR image tag between build and cleanup.
       RELEASE_VERSION: pr-${{ github.event.pull_request.number }}-${{ github.sha }}
       REMOVE_SPENT_UTXOS: "false"
+      CARDANO_NODE_DIR: /opt/cardano-rosetta-java/preprod/node_data
+      DB_PATH: /opt/cardano-rosetta-java/preprod/sql_data
       DB_PORT: "5433"
       TOKEN_REGISTRY_ENABLED: "true"
       TOKEN_REGISTRY_BASE_URL: https://preprod.tokens.cardano.org/api
@@ -67,6 +75,31 @@ jobs:
             -f docker-compose.yaml \
             down
 
+      - name: Restore pre-synced data
+        id: restore
+        run: |
+          set -euo pipefail
+          cd /home/integration/git/cardano-rosetta-java
+
+          DATA_ROOT=/opt/cardano-rosetta-java/preprod
+          DB_PATH="$DATA_ROOT/sql_data"
+          CARDANO_NODE_DIR="$DATA_ROOT/node_data"
+          for path in "$DB_PATH" "$CARDANO_NODE_DIR"; do
+            [[ ! -L "$path" && -d "$path" && "$(realpath -e "$path")" == "$path" ]] || {
+              echo "Expected a canonical data directory: $path" >&2
+              exit 1
+            }
+          done
+
+          candidate_version=$(sed -n 's/^RELEASE_VERSION=//p' .env.docker-compose-preprod | tail -n 1)
+          node_version=$(sed -n 's/^CARDANO_NODE_VERSION=//p' .env.docker-compose-preprod | tail -n 1)
+          echo "rosetta_version=$candidate_version" >> "$GITHUB_OUTPUT"
+          echo "node_version=$node_version" >> "$GITHUB_OUTPUT"
+
+          source "$GITHUB_WORKSPACE/.github/scripts/release_test_presync.sh"
+          sudo find "$DB_PATH" "$CARDANO_NODE_DIR" -xdev -mindepth 1 -delete
+          restore_presynced_compose_data "$candidate_version" "$node_version"
+
       - name: Build and start services with PR code
         id: deployment
         run: |
@@ -80,7 +113,8 @@ jobs:
             up --build -d --wait
 
       - name: Wait for API to sync
-        timeout-minutes: 10
+        id: wait_live
+        timeout-minutes: 240
         run: |
           echo "Waiting for API to be ready..."
 
@@ -120,6 +154,7 @@ jobs:
                 -d '{"network_identifier": {"blockchain": "cardano", "network": "preprod"}}' | \
                 jq -r '.current_block_identifier.index')
               echo "Current block: $CURRENT_BLOCK"
+              echo "reached_live=true" >> "$GITHUB_OUTPUT"
               break
             fi
 
@@ -322,3 +357,15 @@ jobs:
               issue_number: prNumber,
               body: comment
             });
+
+  backup:
+    needs: test-on-preprod
+    if: ${{ always() && !cancelled() && needs.test-on-preprod.outputs.reached_live == 'true' && (needs.test-on-preprod.outputs.sql_restored == 'false' || needs.test-on-preprod.outputs.node_restored == 'false') }}
+    uses: ./.github/workflows/backup-presynced-data.yaml
+    with:
+      runner: preview-server-colo2
+      expected_host: zur2-s-d-102.colo2.cf-systems.internal
+      data_root: /opt/cardano-rosetta-java/preprod
+      backup_root: /opt/cardano-rosetta-java/preprod
+      rosetta_version: ${{ needs.test-on-preprod.outputs.rosetta_version }}
+      cardano_node_version: ${{ needs.test-on-preprod.outputs.node_version }}

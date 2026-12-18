@@ -8,6 +8,11 @@ on:
         description: GitHub release tag, for example 2.4.0
         required: true
         type: string
+      reuse_data:
+        description: Restore the compressed pre-synced backups instead of clean-syncing from scratch
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -38,6 +43,7 @@ jobs:
       candidate_postgres_image: ${{ needs.validate.outputs.postgres_image }}
       prerelease_tag: ${{ needs.validate.outputs.prerelease_tag }}
       source_sha: ${{ needs.validate.outputs.source_sha }}
+      reuse_data: ${{ inputs.reuse_data }}
 
   mainnet-k8s:
     needs: validate
@@ -56,6 +62,7 @@ jobs:
       upgrade_api_image: ${{ needs.validate.outputs.upgrade_api_image }}
       upgrade_from_tag: ${{ needs.validate.outputs.upgrade_from_tag }}
       upgrade_indexer_image: ${{ needs.validate.outputs.upgrade_indexer_image }}
+      reuse_data: ${{ inputs.reuse_data }}
 
   mainnet-compose:
     needs: validate
@@ -74,6 +81,7 @@ jobs:
       upgrade_api_image: ${{ needs.validate.outputs.upgrade_api_image }}
       upgrade_from_tag: ${{ needs.validate.outputs.upgrade_from_tag }}
       upgrade_indexer_image: ${{ needs.validate.outputs.upgrade_indexer_image }}
+      reuse_data: ${{ inputs.reuse_data }}
 
   summary:
     if: ${{ always() }}
